@@ -6,78 +6,112 @@ const WORKS = [
   {
     code: '01',
     title: 'Tactile Hardware UI Kit',
-    category: 'UI / Motion',
+    category: 'Website',
     desc: 'ชุดคอมโพเนนต์สไตล์ฮาร์ดแวร์เน้นแสงเงา Dot-Matrix LED และปุ่มกดแบบมีมิติ',
     tags: ['React', 'Framer Motion', 'Tailwind'],
   },
   {
     code: '02',
-    title: 'Interactive Physics Playground',
-    category: '3D & Animation',
-    desc: 'สนามทดลองคำสั่ง Spring และ Cubic-Bezier สำหรับนักออกแบบและนักพัฒนา',
-    tags: ['TypeScript', 'Physics', 'SVG'],
+    title: 'Motion & Speed Ramp Pack',
+    category: 'Motion / Edit',
+    desc: 'รวมพรีเซ็ตจังหวะการเคลื่อนที่และ Speed Ramp สำหรับทั้งเว็บและงานตัดต่อวิดีโอ',
+    tags: ['Spring', 'Keyframes', 'Curves'],
   },
   {
     code: '03',
-    title: 'Structured Knowledge Vault',
-    category: 'Dataset / Notes',
-    desc: 'คลังสรุปความรู้เรื่อง Frontend Architecture, Shaders และ Micro-interactions',
-    tags: ['Markdown', 'Search', 'Design System'],
+    title: 'Interactive 3D Experiments',
+    category: '3D / Interactive',
+    desc: 'ทดลองสร้างวัตถุโต้ตอบ 3 มิติบนเว็บที่ลื่นไหล 60fps และปรับค่าได้แบบเรียลไทม์',
+    tags: ['TypeScript', '3D Tilt', 'SVG'],
   },
 ];
 
 const KNOWLEDGE_ITEMS = [
   {
     id: 'k1',
-    tag: 'Motion',
+    tag: 'Web Motion',
     title: 'ทำไม Spring ถึงดูเป็นธรรมชาติกว่า Cubic-Bezier?',
     summary:
-      'Spring คำนวณจากแรงดึงและแรงเสียดทาน (Stiffness/Damping) จึงรักษาความต่อเนื่องของความเร็วได้แม้ผู้ใช้ขัดจังหวะกลางคัน',
+      'Spring คำนวณจากแรงดึงและแรงเสียดทาน จึงรักษาความต่อเนื่องของความเร็วได้แม้ผู้ใช้กดขัดจังหวะกลางคัน',
   },
   {
     id: 'k2',
-    tag: 'UI Craft',
-    title: 'สูตรแสงเงา Tactile Dark Surface',
+    tag: 'ตัดต่อ',
+    title: 'หลักการ Speed Ramp ให้เปลี่ยนซีนเนียนตา',
     summary:
-      'ใช้ Top Specular Highlight 1px สีขาวโปร่งแสง 12% คู่กับ Inner Bottom Shadow เพื่อสร้างขอบโลหะด้านบนการ์ดสีเข้ม',
+      'เร่งความเร็วช่วงกลางคลิปแล้วค่อย ๆ ชะลอเข้าจุดโฟกัสของซีนถัดไป (Ease-In-Out) ช่วยลดอาการภาพกระตุก',
   },
   {
     id: 'k3',
-    tag: '3D / Perf',
-    title: 'ทำแอนิเมชัน 60fps บนเว็บโดยไม่กระตุก',
+    tag: 'UI Craft',
+    title: 'สูตรแสงเงา Tactile Dark Surface',
     summary:
-      'แอนิเมตเฉพาะ GPU-composited properties อย่าง transform และ opacity หลีกเลี่ยงการเปลี่ยน width/top โดยตรงในลูปหนัก ๆ',
+      'ใช้ขอบสว่างด้านบน 1px โปร่งแสง 12% คู่กับเงาเข้มด้านล่าง ช่วยให้การ์ดสีเข้มดูมีมิติจับต้องได้',
   },
 ];
 
-export const WorksAndKnowledge: React.FC = () => {
-  const [activeTag, setActiveTag] = useState<string>('All');
-  const tags = ['All', 'Motion', 'UI Craft', '3D / Perf'];
+interface WorksAndKnowledgeProps {
+  isDark: boolean;
+}
 
-  const filteredKnowledge =
-    activeTag === 'All'
-      ? KNOWLEDGE_ITEMS
-      : KNOWLEDGE_ITEMS.filter((item) => item.tag === activeTag);
+export const WorksAndKnowledge: React.FC<WorksAndKnowledgeProps> = ({ isDark }) => {
+  const [workFilter, setWorkFilter] = useState<string>('All');
+  const workCategories = ['All', 'Website', 'Motion / Edit', '3D / Interactive'];
+
+  const filteredWorks =
+    workFilter === 'All' ? WORKS : WORKS.filter((w) => w.category === workFilter);
 
   return (
-    <div className="w-full max-w-[920px] mx-auto mt-16 px-4 space-y-16 pb-20">
+    <div className="mx-auto max-w-[1040px] px-4 space-y-16 py-10 pb-24">
       {/* Works Section */}
       <section id="works">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-neutral-500 mb-2">
-          <Layers className="h-3.5 w-3.5" />
-          Selected Works
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <div
+              className={`flex items-center gap-2 text-xs font-semibold uppercase tracking-wider mb-1 ${
+                isDark ? 'text-[#B8F227]' : 'text-neutral-500'
+              }`}
+            >
+              <Layers className="h-3.5 w-3.5" />
+              Selected Works
+            </div>
+            <h2
+              className={`text-2xl font-bold tracking-tight ${
+                isDark ? 'text-white' : 'text-neutral-900'
+              }`}
+            >
+              ผลงานและการทดลอง
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap gap-1.5">
+            {workCategories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setWorkFilter(cat)}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition cursor-pointer ${
+                  workFilter === cat
+                    ? 'bg-[#15171B] text-white border border-white/15 shadow-sm'
+                    : isDark
+                      ? 'bg-white/6 text-white/65 hover:bg-white/12'
+                      : 'bg-black/5 text-neutral-600 hover:bg-black/10'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
         </div>
-        <h2 className="text-2xl font-bold tracking-tight text-neutral-900 mb-6">
-          ผลงานและการทดลอง
-        </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {WORKS.map((work) => (
+          {filteredWorks.map((work) => (
             <motion.div
               key={work.code}
+              layout
               whileHover={{ y: -4 }}
               transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-              className="hardware-chassis rounded-[24px] p-5 text-white flex flex-col justify-between gap-4"
+              className="tactile-dark rounded-[24px] p-5 text-white flex flex-col justify-between gap-4"
             >
               <div>
                 <div className="flex items-center justify-between text-xs font-mono text-white/40 mb-3">
@@ -87,9 +121,7 @@ export const WorksAndKnowledge: React.FC = () => {
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-[#F59E0B] mb-1">
                   {work.category}
                 </div>
-                <h3 className="text-lg font-semibold text-white leading-snug">
-                  {work.title}
-                </h3>
+                <h3 className="text-lg font-semibold text-white leading-snug">{work.title}</h3>
                 <p className="text-xs text-white/60 mt-2 leading-relaxed">{work.desc}</p>
               </div>
 
@@ -108,50 +140,49 @@ export const WorksAndKnowledge: React.FC = () => {
         </div>
       </section>
 
-      {/* Knowledge Section */}
-      <section id="knowledge">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-neutral-500 mb-2">
-              <BookOpen className="h-3.5 w-3.5" />
-              Knowledge Base
-            </div>
-            <h2 className="text-2xl font-bold tracking-tight text-neutral-900">
-              ชุดข้อมูลความรู้ & โน้ตเทคนิค
-            </h2>
-          </div>
-
-          <div className="flex flex-wrap gap-1.5">
-            {tags.map((tag) => (
-              <button
-                key={tag}
-                type="button"
-                onClick={() => setActiveTag(tag)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition cursor-pointer ${
-                  activeTag === tag
-                    ? 'bg-[#15171B] text-white shadow-sm'
-                    : 'bg-black/5 text-neutral-600 hover:bg-black/10'
-                }`}
-              >
-                {tag}
-              </button>
-            ))}
-          </div>
+      {/* Knowledge Notes */}
+      <section id="notes">
+        <div
+          className={`flex items-center gap-2 text-xs font-semibold uppercase tracking-wider mb-1 ${
+            isDark ? 'text-[#B8F227]' : 'text-neutral-500'
+          }`}
+        >
+          <BookOpen className="h-3.5 w-3.5" />
+          Knowledge Notes
         </div>
+        <h2
+          className={`text-2xl font-bold tracking-tight mb-6 ${
+            isDark ? 'text-white' : 'text-neutral-900'
+          }`}
+        >
+          โน้ตความรู้สั้น ๆ เข้าใจง่าย
+        </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {filteredKnowledge.map((item) => (
+          {KNOWLEDGE_ITEMS.map((item) => (
             <div
               key={item.id}
-              className="rounded-[22px] bg-white border border-black/8 p-5 shadow-[0_12px_30px_-12px_rgba(0,0,0,0.08)]"
+              className={`rounded-[22px] p-5 border transition-colors ${
+                isDark
+                  ? 'bg-white/4 border-white/8 text-white'
+                  : 'bg-white border-black/8 text-neutral-900 shadow-[0_12px_30px_-12px_rgba(0,0,0,0.08)]'
+              }`}
             >
-              <span className="inline-block rounded-full bg-[#B8F227]/25 px-2.5 py-0.5 text-[11px] font-semibold text-neutral-900 mb-3">
+              <span
+                className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-semibold mb-3 ${
+                  isDark
+                    ? 'bg-[#B8F227]/20 text-[#B8F227]'
+                    : 'bg-[#B8F227]/30 text-neutral-900'
+                }`}
+              >
                 {item.tag}
               </span>
-              <h3 className="text-base font-semibold text-neutral-900 leading-snug">
-                {item.title}
-              </h3>
-              <p className="text-xs text-neutral-600 mt-2 leading-relaxed">
+              <h3 className="text-base font-semibold leading-snug">{item.title}</h3>
+              <p
+                className={`text-xs mt-2 leading-relaxed ${
+                  isDark ? 'text-white/65' : 'text-neutral-600'
+                }`}
+              >
                 {item.summary}
               </p>
             </div>
