@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    font-family: "Inter", "Noto Sans Thai", system-ui, -apple-system, sans-serif;
+  }
+
+  code, pre, .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+}
+
+/* Tactile Hardware Chassis */
+.hardware-chassis {
+  background: linear-gradient(165deg, #212429 0%, #15171b 45%, #111316 100%);
+  box-shadow:
+    0 42px 84px -20px rgba(15, 18, 24, 0.42),
+    0 20px 40px -15px rgba(15, 18, 24, 0.28),
+    0 2px 6px rgba(0, 0, 0, 0.25),
+    inset 0 1px 1px rgba(255, 255, 255, 0.14),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Halftone dot-matrix glow in top-left corner */
+.halftone-glow {
+  background-image: radial-gradient(circle, rgba(168, 230, 55, 0.26) 1.35px, transparent 1.45px);
+  background-size: 9px 9px;
+  mask-image: radial-gradient(ellipse 68% 72% at 14% 14%, #000 0%, rgba(0, 0, 0, 0.45) 45%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 68% 72% at 14% 14%, #000 0%, rgba(0, 0, 0, 0.45) 45%, transparent 78%);
+}
+
+/* Recessed Glass/Dark Inset Module */
+.recessed-module {
+  background: linear-gradient(180deg, rgba(10, 12, 14, 0.68) 0%, rgba(16, 18, 22, 0.56) 100%);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.65),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.055),
+    0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/* Amber radial backlight inside recessed module */
+.amber-backlight {
+  background: radial-gradient(ellipse 75% 55% at 42% 88%, rgba(245, 158, 11, 0.16) 0%, transparent 72%);
+}
+
+/* Recessed Progress Track */
+.recessed-track {
+  background: linear-gradient(180deg, #0b0d10 0%, #121519 100%);
+  box-shadow:
+    inset 0 3px 8px rgba(0, 0, 0, 0.85),
+    inset 0 1px 2px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.055);
+}
+
+/* 3D Glowing Lime-Green Pill */
+.lime-pill {
+  background: linear-gradient(90deg, #eefb66 0%, #c8f52e 45%, #84e81d 100%);
+  box-shadow:
+    0 0 28px 3px rgba(145, 240, 35, 0.44),
+    0 0 10px 1px rgba(184, 242, 39, 0.35),
+    inset 0 2px 3px rgba(255, 255, 255, 0.65),
+    inset 0 -3px 5px rgba(45, 105, 0, 0.42);
+}
+
+/* Tactile Circular Button */
+.tactile-circle-btn {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.05) 100%);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.tactile-circle-btn:hover {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.08) 100%);
+}
+.tactile-circle-btn:active {
+  transform: scale(0.94);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
+}
