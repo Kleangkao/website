@@ -90,6 +90,11 @@ export const MotionPlayground: React.FC = () => {
     setPlayCount((c) => c + 1);
   };
 
+  const customTransition =
+    bounce > 0
+      ? { type: 'spring' as const, duration, bounce }
+      : { duration, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] };
+
   const codeOutput =
     mode === 'web'
       ? bounce > 0
@@ -103,27 +108,35 @@ export const MotionPlayground: React.FC = () => {
     setTimeout(() => setCopied(false), 1500);
   };
 
+  // Dynamic SVG curve path based on bounce
+  const peakY = Math.max(4, 24 - bounce * 26);
+  const svgCurve =
+    bounce > 0
+      ? `M 8 68 C 20 12, 34 ${peakY}, 50 18 C 60 14, 66 16, 76 16`
+      : `M 8 68 C 18 22, 36 16, 76 16`;
+
   return (
     <section id="playground" className="mx-auto max-w-[1040px] px-4 py-6">
       <div className="ci-chassis relative overflow-hidden rounded-[28px] p-6 sm:p-8 text-white">
         <div className="ci-halftone pointer-events-none absolute inset-0 opacity-75" />
         <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/18 to-transparent" />
+        <div className="ci-screw absolute top-3.5 left-3.5 opacity-60" />
+        <div className="ci-screw absolute top-3.5 right-3.5 opacity-60" />
 
-        {/* Header Row inside Chassis */}
+        {/* Header Row */}
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div className="flex items-center gap-4">
             <DotMatrixText text="LAB" dotSize={2.6} gap={1.1} charGap={4} />
             <div>
-              <div className="font-mono text-[11px] uppercase tracking-wider text-[#F59E0B]">
-                EDITABLE MOTION PLAYGROUND
+              <div className="font-mono text-[11px] uppercase tracking-widest text-[#F59E0B]">
+                EDITABLE MOTION INSTRUMENT
               </div>
               <h2 className="text-lg sm:text-xl font-bold tracking-tight text-white">
-                ทดลองปรับแต่งจังหวะ Motion ด้วยตัวเอง
+                ทดลองปรับแต่ง &amp; เปรียบเทียบ Motion
               </h2>
             </div>
           </div>
 
-          {/* Mode Segmented Track */}
           <div className="ci-track inline-flex rounded-full p-1 self-start sm:self-auto">
             <button
               type="button"
@@ -153,7 +166,7 @@ export const MotionPlayground: React.FC = () => {
         </div>
 
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Left: Presets + Editable Sliders */}
+          {/* Left: Presets + Sliders + Live Curve */}
           <div className="lg:col-span-5 space-y-4">
             <div className="grid grid-cols-2 gap-2.5">
               {visiblePresets.map((p) => {
@@ -178,13 +191,31 @@ export const MotionPlayground: React.FC = () => {
               })}
             </div>
 
-            <p className="text-xs text-white/60 leading-relaxed">{activePreset.desc}</p>
+            {/* Live Curve + Description */}
+            <div className="ci-recessed rounded-[18px] p-3.5 flex items-center gap-3.5">
+              <svg
+                width="84"
+                height="76"
+                viewBox="0 0 84 76"
+                className="shrink-0 rounded-xl bg-black/45 border border-white/5"
+              >
+                <line x1="8" y1="68" x2="76" y2="16" stroke="rgba(255,255,255,0.14)" strokeDasharray="3 3" strokeWidth="1" />
+                <path
+                  d={svgCurve}
+                  fill="none"
+                  stroke="#B8F227"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <p className="text-xs text-white/65 leading-relaxed">{activePreset.desc}</p>
+            </div>
 
             {/* Editable Sliders */}
-            <div className="ci-recessed rounded-[20px] p-4 space-y-3.5">
+            <div className="ci-recessed rounded-[20px] p-4 space-y-3">
               <div>
                 <div className="flex justify-between text-xs mb-1">
-                  <span className="text-white/70">Duration (ความเร็ว)</span>
+                  <span className="text-white/70">Duration</span>
                   <span className="font-mono text-[#B8F227]">{duration.toFixed(2)}s</span>
                 </div>
                 <input
@@ -203,7 +234,7 @@ export const MotionPlayground: React.FC = () => {
 
               <div>
                 <div className="flex justify-between text-xs mb-1">
-                  <span className="text-white/70">Bounce / Overshoot (ความเด้ง)</span>
+                  <span className="text-white/70">Bounce / Overshoot</span>
                   <span className="font-mono text-[#F59E0B]">{Math.round(bounce * 100)}%</span>
                 </div>
                 <input
@@ -222,7 +253,7 @@ export const MotionPlayground: React.FC = () => {
 
               <div>
                 <div className="flex justify-between text-xs mb-1">
-                  <span className="text-white/70">Start Scale (ขนาดเริ่มต้น)</span>
+                  <span className="text-white/70">Start Scale</span>
                   <span className="font-mono text-white/85">{Math.round(scaleFrom * 100)}%</span>
                 </div>
                 <input
@@ -241,16 +272,16 @@ export const MotionPlayground: React.FC = () => {
             </div>
           </div>
 
-          {/* Right: Live Preview Stage & Output */}
+          {/* Right: Live Preview Stage + A/B Recessed Track Comparison */}
           <div className="lg:col-span-7 flex flex-col justify-between gap-4">
-            <div className="ci-recessed relative flex-1 min-h-[240px] rounded-[22px] p-6 flex flex-col items-center justify-center overflow-hidden">
+            <div className="ci-recessed relative flex-1 min-h-[200px] rounded-[22px] p-6 flex flex-col items-center justify-center overflow-hidden">
               <div className="ci-amber-glow pointer-events-none absolute inset-0" />
 
               <motion.div
-                key={playCount}
+                key={`stage-${playCount}`}
                 initial={{
                   scale: scaleFrom,
-                  y: 26,
+                  y: 24,
                   opacity: 0.2,
                   rotate: activePreset.rotateDeg,
                 }}
@@ -260,12 +291,8 @@ export const MotionPlayground: React.FC = () => {
                   opacity: 1,
                   rotate: 0,
                 }}
-                transition={
-                  bounce > 0
-                    ? { type: 'spring', duration, bounce }
-                    : { duration, ease: [0.16, 1, 0.3, 1] }
-                }
-                className="ci-lime-pill relative z-10 flex items-center gap-2.5 rounded-2xl px-6 py-4 text-neutral-950 font-bold text-base shadow-xl"
+                transition={customTransition}
+                className="ci-lime-pill relative z-10 flex items-center gap-2.5 rounded-2xl px-6 py-3.5 text-neutral-950 font-bold text-base shadow-xl"
               >
                 <Sparkles className="h-5 w-5" />
                 <span>{mode === 'web' ? 'UI Element' : 'Title Layer'}</span>
@@ -274,7 +301,7 @@ export const MotionPlayground: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setPlayCount((c) => c + 1)}
-                className="ci-circle-btn absolute bottom-4 right-4 z-10 flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-white cursor-pointer"
+                className="ci-circle-btn absolute bottom-3.5 right-3.5 z-10 flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-white cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 เล่นซ้ำ
@@ -283,14 +310,47 @@ export const MotionPlayground: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setPlayCount((c) => c + 1)}
-                className="ci-circle-btn absolute top-4 right-4 z-10 flex h-9 w-9 items-center justify-center rounded-full text-[#B8F227] cursor-pointer"
+                className="ci-circle-btn absolute top-3.5 right-3.5 z-10 flex h-9 w-9 items-center justify-center rounded-full text-[#B8F227] cursor-pointer"
                 title="Play"
               >
                 <Play className="h-4 w-4 fill-[#B8F227]" />
               </button>
             </div>
 
-            <div className="ci-track flex items-center justify-between gap-3 rounded-full px-5 py-3">
+            {/* A/B Recessed Track Comparison: Custom vs Linear */}
+            <div className="ci-recessed rounded-[20px] p-4 space-y-2.5">
+              <div className="flex items-center justify-between font-mono text-[10px] tracking-wider text-white/45">
+                <span>LIVE TRACK COMPARISON</span>
+                <span>YOUR CURVE VS LINEAR</span>
+              </div>
+
+              <div className="ci-track relative h-10 rounded-full p-1 flex items-center">
+                <motion.div
+                  key={`track-custom-${playCount}`}
+                  initial={{ width: '14%' }}
+                  animate={{ width: '82%' }}
+                  transition={customTransition}
+                  className="ci-lime-pill h-full rounded-full flex items-center justify-end pr-3 font-mono text-[10px] font-bold text-neutral-950"
+                >
+                  YOU
+                </motion.div>
+              </div>
+
+              <div className="ci-track relative h-10 rounded-full p-1 flex items-center">
+                <motion.div
+                  key={`track-linear-${playCount}`}
+                  initial={{ width: '14%' }}
+                  animate={{ width: '82%' }}
+                  transition={{ duration, ease: 'linear' }}
+                  className="ci-amber-pill h-full rounded-full flex items-center justify-end pr-3 font-mono text-[10px] font-bold text-neutral-950"
+                >
+                  LIN
+                </motion.div>
+              </div>
+            </div>
+
+            {/* Copyable Spec Bar */}
+            <div className="ci-track flex items-center justify-between gap-3 rounded-full px-5 py-2.5">
               <code className="text-xs text-white/85 truncate">{codeOutput}</code>
               <button
                 type="button"

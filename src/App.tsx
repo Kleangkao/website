@@ -10,7 +10,7 @@ export function App() {
   return (
     <div
       className={`min-h-screen transition-colors duration-300 ${
-        isDark ? 'dark-mode bg-[#0C0E11] text-white' : 'bg-[#EEF1F5] text-[#141619]'
+        isDark ? 'ci-canvas-dark text-white' : 'ci-canvas-light text-[#141619]'
       }`}
     >
       {/* Unified CI Floating Header */}
