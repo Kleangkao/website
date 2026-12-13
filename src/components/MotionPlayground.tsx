@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Play, Copy, Check, Film, Globe, RotateCcw, Sparkles } from 'lucide-react';
+import { DotMatrixText } from './DotMatrixText';
 
 type Mode = 'web' | 'video';
 
@@ -11,10 +12,9 @@ interface Preset {
   tag: string;
   desc: string;
   duration: number;
-  bounce: number; // 0 = smooth, 1 = bouncy/overshoot
+  bounce: number;
   scaleFrom: number;
   rotateDeg: number;
-  editSpec: string;
 }
 
 const PRESETS: Preset[] = [
@@ -28,7 +28,6 @@ const PRESETS: Preset[] = [
     bounce: 0.45,
     scaleFrom: 0.72,
     rotateDeg: -4,
-    editSpec: 'Framer Motion: type: "spring", duration: 0.65, bounce: 0.45',
   },
   {
     id: 'web-smooth',
@@ -40,7 +39,6 @@ const PRESETS: Preset[] = [
     bounce: 0,
     scaleFrom: 0.92,
     rotateDeg: 0,
-    editSpec: 'CSS: cubic-bezier(0.16, 1, 0.3, 1)',
   },
   {
     id: 'vid-whip',
@@ -52,7 +50,6 @@ const PRESETS: Preset[] = [
     bounce: 0.2,
     scaleFrom: 0.6,
     rotateDeg: -8,
-    editSpec: 'Keyframe Graph: Outgoing Velocity 85% → Incoming Influence 75%',
   },
   {
     id: 'vid-title',
@@ -64,15 +61,10 @@ const PRESETS: Preset[] = [
     bounce: 0.6,
     scaleFrom: 0.5,
     rotateDeg: 3,
-    editSpec: 'Scale: 50% → 108% → 100% (Easy Ease + Overshoot)',
   },
 ];
 
-interface MotionPlaygroundProps {
-  isDark: boolean;
-}
-
-export const MotionPlayground: React.FC<MotionPlaygroundProps> = ({ isDark }) => {
+export const MotionPlayground: React.FC = () => {
   const [mode, setMode] = useState<Mode>('web');
   const [selectedId, setSelectedId] = useState<string>('web-pop');
   const [duration, setDuration] = useState<number>(0.65);
@@ -112,71 +104,57 @@ export const MotionPlayground: React.FC<MotionPlaygroundProps> = ({ isDark }) =>
   };
 
   return (
-    <section id="playground" className="mx-auto max-w-[1040px] px-4 py-12">
-      {/* Header + Mode Switch */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-        <div>
-          <span
-            className={`font-mono text-xs font-semibold uppercase tracking-wider ${
-              isDark ? 'text-[#B8F227]' : 'text-neutral-500'
-            }`}
-          >
-            Interactive Playground
-          </span>
-          <h2
-            className={`text-2xl sm:text-3xl font-bold tracking-tight mt-1 ${
-              isDark ? 'text-white' : 'text-neutral-900'
-            }`}
-          >
-            ลองปรับแต่งจังหวะ Motion ด้วยตัวเอง
-          </h2>
-        </div>
+    <section id="playground" className="mx-auto max-w-[1040px] px-4 py-6">
+      <div className="ci-chassis relative overflow-hidden rounded-[28px] p-6 sm:p-8 text-white">
+        <div className="ci-halftone pointer-events-none absolute inset-0 opacity-75" />
+        <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/18 to-transparent" />
 
-        {/* Mode Segmented Control */}
-        <div
-          className={`inline-flex rounded-full p-1 border ${
-            isDark ? 'bg-white/6 border-white/10' : 'bg-black/5 border-black/8'
-          }`}
-        >
-          <button
-            type="button"
-            onClick={() => handleModeChange('web')}
-            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition cursor-pointer ${
-              mode === 'web'
-                ? 'bg-[#15171B] text-white shadow-sm'
-                : isDark
-                  ? 'text-white/60 hover:text-white'
-                  : 'text-neutral-600 hover:text-neutral-950'
-            }`}
-          >
-            <Globe className="h-3.5 w-3.5" />
-            Web Motion
-          </button>
-          <button
-            type="button"
-            onClick={() => handleModeChange('video')}
-            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition cursor-pointer ${
-              mode === 'video'
-                ? 'bg-[#15171B] text-white shadow-sm'
-                : isDark
-                  ? 'text-white/60 hover:text-white'
-                  : 'text-neutral-600 hover:text-neutral-950'
-            }`}
-          >
-            <Film className="h-3.5 w-3.5" />
-            ตัดต่อ / Keyframe
-          </button>
-        </div>
-      </div>
+        {/* Header Row inside Chassis */}
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div className="flex items-center gap-4">
+            <DotMatrixText text="LAB" dotSize={2.6} gap={1.1} charGap={4} />
+            <div>
+              <div className="font-mono text-[11px] uppercase tracking-wider text-[#F59E0B]">
+                EDITABLE MOTION PLAYGROUND
+              </div>
+              <h2 className="text-lg sm:text-xl font-bold tracking-tight text-white">
+                ทดลองปรับแต่งจังหวะ Motion ด้วยตัวเอง
+              </h2>
+            </div>
+          </div>
 
-      {/* Main Tactile Console */}
-      <div className="tactile-dark relative overflow-hidden rounded-[28px] p-5 sm:p-7 text-white">
-        <div className="halftone-glow pointer-events-none absolute inset-0 opacity-75" />
+          {/* Mode Segmented Track */}
+          <div className="ci-track inline-flex rounded-full p-1 self-start sm:self-auto">
+            <button
+              type="button"
+              onClick={() => handleModeChange('web')}
+              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition cursor-pointer ${
+                mode === 'web'
+                  ? 'ci-lime-pill text-neutral-950'
+                  : 'text-white/60 hover:text-white'
+              }`}
+            >
+              <Globe className="h-3.5 w-3.5" />
+              Web Motion
+            </button>
+            <button
+              type="button"
+              onClick={() => handleModeChange('video')}
+              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition cursor-pointer ${
+                mode === 'video'
+                  ? 'ci-lime-pill text-neutral-950'
+                  : 'text-white/60 hover:text-white'
+              }`}
+            >
+              <Film className="h-3.5 w-3.5" />
+              ตัดต่อ / Keyframe
+            </button>
+          </div>
+        </div>
 
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left: Presets + Editable Sliders */}
-          <div className="lg:col-span-5 space-y-5">
-            {/* Preset Pills */}
+          <div className="lg:col-span-5 space-y-4">
             <div className="grid grid-cols-2 gap-2.5">
               {visiblePresets.map((p) => {
                 const active = p.id === activePreset.id;
@@ -185,10 +163,10 @@ export const MotionPlayground: React.FC<MotionPlaygroundProps> = ({ isDark }) =>
                     key={p.id}
                     type="button"
                     onClick={() => applyPreset(p)}
-                    className={`rounded-2xl p-3 text-left transition cursor-pointer border ${
+                    className={`rounded-[18px] p-3 text-left transition cursor-pointer border ${
                       active
-                        ? 'bg-white/12 border-[#B8F227]/60 shadow-[0_0_16px_rgba(184,242,39,0.15)]'
-                        : 'bg-black/30 border-white/6 hover:bg-white/6'
+                        ? 'ci-recessed border-[#B8F227]/60 shadow-[0_0_16px_rgba(184,242,39,0.12)]'
+                        : 'bg-black/25 border-white/6 hover:bg-white/6'
                     }`}
                   >
                     <div className="font-mono text-[10px] font-bold tracking-wider text-[#F59E0B]">
@@ -200,12 +178,12 @@ export const MotionPlayground: React.FC<MotionPlaygroundProps> = ({ isDark }) =>
               })}
             </div>
 
-            <p className="text-xs text-white/65 leading-relaxed">{activePreset.desc}</p>
+            <p className="text-xs text-white/60 leading-relaxed">{activePreset.desc}</p>
 
             {/* Editable Sliders */}
-            <div className="recessed-module rounded-[20px] p-4 space-y-4">
+            <div className="ci-recessed rounded-[20px] p-4 space-y-3.5">
               <div>
-                <div className="flex justify-between text-xs mb-1.5">
+                <div className="flex justify-between text-xs mb-1">
                   <span className="text-white/70">Duration (ความเร็ว)</span>
                   <span className="font-mono text-[#B8F227]">{duration.toFixed(2)}s</span>
                 </div>
@@ -224,7 +202,7 @@ export const MotionPlayground: React.FC<MotionPlaygroundProps> = ({ isDark }) =>
               </div>
 
               <div>
-                <div className="flex justify-between text-xs mb-1.5">
+                <div className="flex justify-between text-xs mb-1">
                   <span className="text-white/70">Bounce / Overshoot (ความเด้ง)</span>
                   <span className="font-mono text-[#F59E0B]">{Math.round(bounce * 100)}%</span>
                 </div>
@@ -243,7 +221,7 @@ export const MotionPlayground: React.FC<MotionPlaygroundProps> = ({ isDark }) =>
               </div>
 
               <div>
-                <div className="flex justify-between text-xs mb-1.5">
+                <div className="flex justify-between text-xs mb-1">
                   <span className="text-white/70">Start Scale (ขนาดเริ่มต้น)</span>
                   <span className="font-mono text-white/85">{Math.round(scaleFrom * 100)}%</span>
                 </div>
@@ -265,10 +243,9 @@ export const MotionPlayground: React.FC<MotionPlaygroundProps> = ({ isDark }) =>
 
           {/* Right: Live Preview Stage & Output */}
           <div className="lg:col-span-7 flex flex-col justify-between gap-4">
-            <div className="recessed-module relative flex-1 min-h-[240px] rounded-[22px] p-6 flex flex-col items-center justify-center overflow-hidden">
-              <div className="amber-backlight pointer-events-none absolute inset-0" />
+            <div className="ci-recessed relative flex-1 min-h-[240px] rounded-[22px] p-6 flex flex-col items-center justify-center overflow-hidden">
+              <div className="ci-amber-glow pointer-events-none absolute inset-0" />
 
-              {/* Animated Cute Preview Pill */}
               <motion.div
                 key={playCount}
                 initial={{
@@ -288,17 +265,16 @@ export const MotionPlayground: React.FC<MotionPlaygroundProps> = ({ isDark }) =>
                     ? { type: 'spring', duration, bounce }
                     : { duration, ease: [0.16, 1, 0.3, 1] }
                 }
-                className="lime-pill relative z-10 flex items-center gap-2.5 rounded-2xl px-6 py-4 text-neutral-950 font-bold text-base shadow-xl"
+                className="ci-lime-pill relative z-10 flex items-center gap-2.5 rounded-2xl px-6 py-4 text-neutral-950 font-bold text-base shadow-xl"
               >
                 <Sparkles className="h-5 w-5" />
                 <span>{mode === 'web' ? 'UI Element' : 'Title Layer'}</span>
               </motion.div>
 
-              {/* Bottom Replay Button */}
               <button
                 type="button"
                 onClick={() => setPlayCount((c) => c + 1)}
-                className="tactile-circle-btn absolute bottom-4 right-4 z-10 flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-white cursor-pointer"
+                className="ci-circle-btn absolute bottom-4 right-4 z-10 flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-white cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 เล่นซ้ำ
@@ -307,15 +283,14 @@ export const MotionPlayground: React.FC<MotionPlaygroundProps> = ({ isDark }) =>
               <button
                 type="button"
                 onClick={() => setPlayCount((c) => c + 1)}
-                className="tactile-circle-btn absolute top-4 right-4 z-10 flex h-9 w-9 items-center justify-center rounded-full text-[#B8F227] cursor-pointer"
+                className="ci-circle-btn absolute top-4 right-4 z-10 flex h-9 w-9 items-center justify-center rounded-full text-[#B8F227] cursor-pointer"
                 title="Play"
               >
                 <Play className="h-4 w-4 fill-[#B8F227]" />
               </button>
             </div>
 
-            {/* Copyable Spec / Code Bar */}
-            <div className="recessed-track flex items-center justify-between gap-3 rounded-full px-5 py-3">
+            <div className="ci-track flex items-center justify-between gap-3 rounded-full px-5 py-3">
               <code className="text-xs text-white/85 truncate">{codeOutput}</code>
               <button
                 type="button"

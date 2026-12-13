@@ -10,49 +10,51 @@
   }
 }
 
-/* Tactile Matte-Dark Surface (from reference image) */
-.tactile-dark {
-  background: linear-gradient(165deg, #212429 0%, #15171b 48%, #101215 100%);
+/* === KLEANGKAO CI DESIGN SYSTEM === */
+
+/* Primary Matte Obsidian Chassis */
+.ci-chassis {
+  background: linear-gradient(165deg, #21242a 0%, #15171c 48%, #101216 100%);
   box-shadow:
-    0 32px 64px -18px rgba(15, 18, 24, 0.34),
+    0 34px 68px -18px rgba(15, 18, 24, 0.34),
     0 14px 28px -12px rgba(15, 18, 24, 0.22),
     inset 0 1px 1px rgba(255, 255, 255, 0.13),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.6);
+    inset 0 -2px 4px rgba(0, 0, 0, 0.65);
   border: 1px solid rgba(255, 255, 255, 0.065);
 }
 
-.dark-mode .tactile-dark {
+.dark-mode .ci-chassis {
   box-shadow:
-    0 24px 48px -16px rgba(0, 0, 0, 0.75),
+    0 24px 48px -16px rgba(0, 0, 0, 0.78),
     inset 0 1px 1px rgba(255, 255, 255, 0.11),
-    inset 0 -2px 4px rgba(0, 0, 0, 0.7);
+    inset 0 -2px 4px rgba(0, 0, 0, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* Halftone dot-matrix glow */
-.halftone-glow {
-  background-image: radial-gradient(circle, rgba(168, 230, 55, 0.24) 1.3px, transparent 1.45px);
+/* Halftone Dot-Matrix Ambient Glow */
+.ci-halftone {
+  background-image: radial-gradient(circle, rgba(168, 230, 55, 0.25) 1.3px, transparent 1.45px);
   background-size: 9px 9px;
-  mask-image: radial-gradient(ellipse 68% 72% at 14% 14%, #000 0%, rgba(0, 0, 0, 0.42) 45%, transparent 78%);
-  -webkit-mask-image: radial-gradient(ellipse 68% 72% at 14% 14%, #000 0%, rgba(0, 0, 0, 0.42) 45%, transparent 78%);
+  mask-image: radial-gradient(ellipse 68% 72% at 12% 12%, #000 0%, rgba(0, 0, 0, 0.42) 45%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 68% 72% at 12% 12%, #000 0%, rgba(0, 0, 0, 0.42) 45%, transparent 78%);
 }
 
-/* Recessed Glass/Dark Inset Module */
-.recessed-module {
-  background: linear-gradient(180deg, rgba(10, 12, 14, 0.68) 0%, rgba(16, 18, 22, 0.56) 100%);
+/* Recessed Glass/Dark Sub-Module */
+.ci-recessed {
+  background: linear-gradient(180deg, rgba(10, 12, 15, 0.72) 0%, rgba(16, 18, 22, 0.58) 100%);
   box-shadow:
-    inset 0 2px 6px rgba(0, 0, 0, 0.65),
+    inset 0 2px 6px rgba(0, 0, 0, 0.68),
     inset 0 0 0 1px rgba(255, 255, 255, 0.055),
     0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
-/* Amber radial backlight */
-.amber-backlight {
-  background: radial-gradient(ellipse 75% 55% at 42% 88%, rgba(245, 158, 11, 0.16) 0%, transparent 72%);
+/* Warm Amber Radial Backlight */
+.ci-amber-glow {
+  background: radial-gradient(ellipse 75% 58% at 42% 88%, rgba(245, 158, 11, 0.16) 0%, transparent 72%);
 }
 
-/* Recessed Track */
-.recessed-track {
+/* Deep Recessed Track */
+.ci-track {
   background: linear-gradient(180deg, #0b0d10 0%, #121519 100%);
   box-shadow:
     inset 0 3px 8px rgba(0, 0, 0, 0.85),
@@ -61,7 +63,7 @@
 }
 
 /* 3D Glowing Lime-Green Pill */
-.lime-pill {
+.ci-lime-pill {
   background: linear-gradient(90deg, #eefb66 0%, #c8f52e 45%, #84e81d 100%);
   box-shadow:
     0 0 24px 2px rgba(145, 240, 35, 0.42),
@@ -71,15 +73,15 @@
 }
 
 /* Tactile Circular Button */
-.tactile-circle-btn {
+.ci-circle-btn {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.05) 100%);
   box-shadow:
     0 2px 6px rgba(0, 0, 0, 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
-.tactile-circle-btn:hover {
+.ci-circle-btn:hover {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.08) 100%);
 }
-.tactile-circle-btn:active {
+.ci-circle-btn:active {
   transform: scale(0.94);
 }
