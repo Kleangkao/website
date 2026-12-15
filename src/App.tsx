@@ -1,10 +1,8 @@
 import { useState, useEffect } from 'react';
 import {
-  ACCENT_PALETTES,
   getLocalDecimalHour,
   getSkyPaletteAtHour,
   formatHourToClock,
-  type AccentId,
 } from './utils/timeTheme';
 import { PixelSky } from './components/PixelSky';
 import { HeroSection } from './components/HeroSection';
@@ -14,7 +12,6 @@ import { WorksShowcase } from './components/WorksShowcase';
 export function App() {
   const [manualHour, setManualHour] = useState<number | null>(null);
   const [liveHour, setLiveHour] = useState<number>(() => getLocalDecimalHour());
-  const [accentId, setAccentId] = useState<AccentId>('ice');
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
@@ -29,7 +26,7 @@ export function App() {
 
   const currentHour = manualHour === null ? liveHour : manualHour;
   const palette = getSkyPaletteAtHour(currentHour);
-  const accent = ACCENT_PALETTES[accentId];
+  const { accent } = palette;
   const isLight = palette.isDarkText;
 
   return (
@@ -38,7 +35,7 @@ export function App() {
         isLight ? 'text-[#0b2858]' : 'text-[#f6faff]'
       }`}
     >
-      {/* Continuous 24h Sky + Glow Orb + Visible Square-Dot Matrix + Sparse Finagotchi Clouds */}
+      {/* Continuous 24h Sky + Glow Orb + Visible Square-Dot Matrix + Sparse Finagotchi Clouds + Refined Pixel Sun */}
       <PixelSky palette={palette} />
 
       {/* Adaptive Floating Pill Header */}
@@ -63,7 +60,7 @@ export function App() {
             <span className="opacity-55 font-mono normal-case">james.kleangkao.inc</span>
           </nav>
 
-          {/* Accent-Synced Live Clock Pill */}
+          {/* Adaptive Accent Live Clock Pill */}
           <a
             href="#combo-lab"
             style={{ backgroundColor: accent.ctaBg, color: accent.ctaText }}
@@ -79,8 +76,6 @@ export function App() {
       <main className="relative z-10">
         <HeroSection
           palette={palette}
-          accent={accent}
-          onSelectAccent={setAccentId}
           isAutoTime={manualHour === null}
           onSelectAuto={() => setManualHour(null)}
           onScrubHour={(h) => setManualHour(h)}

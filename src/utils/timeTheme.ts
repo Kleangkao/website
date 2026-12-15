@@ -1,14 +1,10 @@
-// Continuous 24-hour atmospheric sky interpolation engine + 3 Curated Accent Palettes for live comparison
+// Continuous 24-hour atmospheric sky interpolation engine with 4-Color Adaptive CI:
+// - Morning (06:00–09:00): Finagotchi Sky Blue + Ice Blue (#8DC9F6) & Deep Navy (#0B2858)
+// - Midday (10:00–15:30): Sunlit Orange + Golden Yellow + High-Contrast Deep Navy (#0B2858) & Crisp Cream (#FFFDF5)
+// - Night (19:30–04:30): Deep Midnight Navy + Luminous Ice Blue (#8DC9F6)
 
-export type AccentId = 'ice' | 'coral' | 'mint';
-
-export interface AccentPalette {
-  id: AccentId;
-  name: string;
-  nameTh: string;
-  descTh: string;
+export interface AdaptiveAccent {
   ctaBg: string;
-  ctaHover: string;
   ctaText: string;
   ctaBadgeBg: string;
   ctaBadgeText: string;
@@ -16,51 +12,6 @@ export interface AccentPalette {
   cardAccentBg: string;
   cardAccentText: string;
 }
-
-export const ACCENT_PALETTES: Record<AccentId, AccentPalette> = {
-  ice: {
-    id: 'ice',
-    name: 'Ice Blue',
-    nameTh: 'A: ฟ้าไอซ์ & น้ำเงินเข้ม (สไตล์ Finagotchi)',
-    descTh: 'สะอาด เรียบหรู กลมกลืนกับท้องฟ้าและเมฆพิกเซลมากที่สุด',
-    ctaBg: '#8dc9f6',
-    ctaHover: '#b2daf9',
-    ctaText: '#0b2858',
-    ctaBadgeBg: '#0b2858',
-    ctaBadgeText: '#8dc9f6',
-    dotAccent: '#8dc9f6',
-    cardAccentBg: 'linear-gradient(135deg, #2b8cff 0%, #1455b8 100%)',
-    cardAccentText: '#ffffff',
-  },
-  coral: {
-    id: 'coral',
-    name: 'Warm Coral',
-    nameTh: 'B: ส้มคอรัล & ครีมอบอุ่น (Editorial Studio)',
-    descTh: 'เข้ากับแดดสีส้มตอนกลางวัน และตัดกับฟ้ากลางคืนได้สวยละมุน',
-    ctaBg: '#ff7a59',
-    ctaHover: '#ff9075',
-    ctaText: '#ffffff',
-    ctaBadgeBg: '#1c1917',
-    ctaBadgeText: '#ffcfb8',
-    dotAccent: '#ff7a59',
-    cardAccentBg: 'linear-gradient(135deg, #ff7a59 0%, #e65239 100%)',
-    cardAccentText: '#ffffff',
-  },
-  mint: {
-    id: 'mint',
-    name: 'Soft Mint',
-    nameTh: 'C: มิ้นต์-พิสตาชิโอ (นุ่มกว่านีออนเดิม)',
-    descTh: 'ลดความแสบตาจากเหลืองนีออนเดิม ให้ดูครีเอทีฟและทันสมัยขึ้น',
-    ctaBg: '#b8f28a',
-    ctaHover: '#ccf7a8',
-    ctaText: '#0b1f1a',
-    ctaBadgeBg: '#0b1f1a',
-    ctaBadgeText: '#b8f28a',
-    dotAccent: '#b8f28a',
-    cardAccentBg: 'linear-gradient(135deg, #b8f28a 0%, #7de09c 100%)',
-    cardAccentText: '#0b1f1a',
-  },
-};
 
 export interface SkyPalette {
   hour: number;
@@ -80,6 +31,7 @@ export interface SkyPalette {
   moonOpacity: number;
   starOpacity: number;
   isDarkText: boolean;
+  accent: AdaptiveAccent;
 }
 
 interface Keyframe {
@@ -311,18 +263,43 @@ export function getSkyPaletteAtHour(rawHour: number): SkyPalette {
   const lum = (0.299 * skyTop[0] + 0.587 * skyTop[1] + 0.114 * skyTop[2]) / 255;
   const isDarkText = lum > 0.62;
 
+  const isMiddayWarm = hour >= 9.2 && hour < 17;
+
   let labelTh = 'กลางคืน · น้ำเงินเข้ม';
   let labelEn = 'Midnight Blue';
   if (hour >= 5 && hour < 9.2) {
     labelTh = 'เช้ามืด · ฟ้าสาง';
     labelEn = 'Morning Blue';
-  } else if (hour >= 9.2 && hour < 17) {
+  } else if (isMiddayWarm) {
     labelTh = 'กลางวัน · ส้มแดดจ้า';
     labelEn = 'Sunlit Amber';
   } else if (hour >= 17 && hour < 19.2) {
     labelTh = 'พลบค่ำ · ทไวไลท์';
     labelEn = 'Twilight';
   }
+
+  // Adaptive 4-Color CI:
+  // - Morning & Night: Crisp Ice Blue (#8DC9F6) + Deep Navy (#0B2858)
+  // - Midday Orange-Yellow: Crisp Warm Cream (#FFFDF5) + Deep Navy (#0B2858) so it pops cleanly without blending into orange!
+  const accent: AdaptiveAccent = isMiddayWarm
+    ? {
+        ctaBg: '#fffdf5',
+        ctaText: '#0b2858',
+        ctaBadgeBg: '#0b2858',
+        ctaBadgeText: '#fde067',
+        dotAccent: '#fffdf5',
+        cardAccentBg: 'linear-gradient(135deg, #0b2858 0%, #1d4e9e 100%)',
+        cardAccentText: '#ffffff',
+      }
+    : {
+        ctaBg: '#8dc9f6',
+        ctaText: '#0b2858',
+        ctaBadgeBg: '#0b2858',
+        ctaBadgeText: '#8dc9f6',
+        dotAccent: '#8dc9f6',
+        cardAccentBg: 'linear-gradient(135deg, #2b8cff 0%, #1455b8 100%)',
+        cardAccentText: '#ffffff',
+      };
 
   return {
     hour,
@@ -342,5 +319,6 @@ export function getSkyPaletteAtHour(rawHour: number): SkyPalette {
     moonOpacity: lerp(k1.moonOpacity, k2.moonOpacity, s),
     starOpacity: lerp(k1.starOpacity, k2.starOpacity, s),
     isDarkText,
+    accent,
   };
 }

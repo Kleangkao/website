@@ -111,7 +111,7 @@ const PixelCloud: React.FC<{
   );
 };
 
-// Crisp 8-bit Pixel Sun
+// Refined 20x20 Crisp 8-bit Pixel Sun (rounded disc + delicate stepped rays + warm two-tone shading)
 const PixelSun: React.FC<{ opacity: number; xPct: number; yPct: number }> = ({
   opacity,
   xPct,
@@ -121,23 +121,49 @@ const PixelSun: React.FC<{ opacity: number; xPct: number; yPct: number }> = ({
     className="absolute -translate-x-1/2 -translate-y-1/2 transition-opacity duration-500"
     style={{ left: `${xPct}%`, top: `${yPct}%`, opacity }}
   >
+    {/* Soft multi-layered solar atmosphere */}
     <div
-      className="absolute -inset-16 rounded-full blur-3xl pointer-events-none"
+      className="absolute -inset-20 rounded-full blur-3xl pointer-events-none"
       style={{
         background:
-          'radial-gradient(circle, rgba(255,248,196,0.72) 0%, rgba(255,180,60,0.28) 52%, transparent 74%)',
+          'radial-gradient(circle, rgba(255,250,210,0.78) 0%, rgba(255,196,76,0.34) 45%, transparent 72%)',
       }}
     />
     <svg
-      viewBox="0 0 12 12"
+      viewBox="0 0 20 20"
       shapeRendering="crispEdges"
-      className="relative w-16 h-16 sm:w-24 sm:h-24"
+      className="relative w-20 h-20 sm:w-28 sm:h-28"
       aria-hidden="true"
     >
-      <rect x="4" y="1" width="4" height="10" fill="#FFF7D6" />
-      <rect x="1" y="4" width="10" height="4" fill="#FFF7D6" />
-      <rect x="2" y="2" width="8" height="8" fill="#FFE680" />
-      <rect x="3" y="3" width="6" height="6" fill="#FFFBEB" />
+      {/* Delicate 8-bit Cardinal & Diagonal Rays */}
+      <rect x="9" y="0" width="2" height="2" fill="#FFF7D6" opacity="0.9" />
+      <rect x="9" y="18" width="2" height="2" fill="#FFE082" opacity="0.85" />
+      <rect x="0" y="9" width="2" height="2" fill="#FFF7D6" opacity="0.9" />
+      <rect x="18" y="9" width="2" height="2" fill="#FFF7D6" opacity="0.9" />
+      <rect x="3" y="3" width="1" height="1" fill="#FFF7D6" opacity="0.75" />
+      <rect x="16" y="3" width="1" height="1" fill="#FFF7D6" opacity="0.75" />
+      <rect x="3" y="16" width="1" height="1" fill="#FFE082" opacity="0.7" />
+      <rect x="16" y="16" width="1" height="1" fill="#FFE082" opacity="0.7" />
+
+      {/* Outer Warm Golden Ring (smooth rounded pixel circle) */}
+      <path
+        d="M7 4h6v1h2v2h1v6h-1v2h-2v1H7v-1H5v-2H4V7h1V5h2V4z"
+        fill="#FFD54F"
+      />
+      {/* Bright Sunlit Core */}
+      <path
+        d="M7 5h6v1h1v1h1v6h-1v1h-1v1H7v-1H6v-1H5V7h1V6h1V5z"
+        fill="#FFF3B0"
+      />
+      {/* Top-Left Specular Pixel Highlight */}
+      <path d="M7 6h4v1H7V6zM6 7h2v2H6V7z" fill="#FFFFFF" />
+      {/* Subtle Warm Bottom Shade matching PixelCloud two-tone craft */}
+      <path
+        d="M7 4h6v1h2v2h1v6h-1v2h-2v1H7v-1H5v-2H4V7h1V5h2V4z"
+        fill="#F59E0B"
+        opacity="0.35"
+        style={{ clipPath: 'inset(72% 0 0 0)' }}
+      />
     </svg>
   </div>
 );

@@ -1,18 +1,21 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, Clock, Sparkles, Volume2, Layers, Film, Zap, Wand2, Palette } from 'lucide-react';
 import {
-  ACCENT_PALETTES,
-  formatHourToClock,
-  type AccentId,
-  type AccentPalette,
-  type SkyPalette,
-} from '../utils/timeTheme';
+  ArrowUpRight,
+  Clock,
+  Sparkles,
+  Volume2,
+  Layers,
+  Film,
+  Zap,
+  Wand2,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
+import { formatHourToClock, type SkyPalette } from '../utils/timeTheme';
 
 interface HeroSectionProps {
   palette: SkyPalette;
-  accent: AccentPalette;
-  onSelectAccent: (id: AccentId) => void;
   isAutoTime: boolean;
   onSelectAuto: () => void;
   onScrubHour: (hour: number) => void;
@@ -42,19 +45,76 @@ const WHEEL_CARDS: WheelCard[] = [
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
   palette,
-  accent,
-  onSelectAccent,
   isAutoTime,
   onSelectAuto,
   onScrubHour,
 }) => {
   const isLight = palette.isDarkText;
+  const { accent } = palette;
   const clockStr = formatHourToClock(palette.hour);
   const count = WHEEL_CARDS.length;
   const stepAngle = 360 / count;
 
+  // Interactive 3D Wheel state: auto-spins smoothly, pauses on hover, supports drag & arrow nudge
+  const [angle, setAngle] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const draggingRef = useRef(false);
+  const lastXRef = useRef(0);
+  const targetOffsetRef = useRef(0);
+
+  useEffect(() => {
+    let rafId: number;
+    let lastTs = performance.now();
+
+    const tick = (ts: number) => {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      setAngle((prev) => {
+        let next = prev;
+        // Smoothly ease any arrow-button nudge
+        if (Math.abs(targetOffsetRef.current) > 0.05) {
+          const step = targetOffsetRef.current * Math.min(1, dt * 8);
+          next += step;
+          targetOffsetRef.current -= step;
+        }
+        // Auto-rotate gently when not hovered and not dragging
+        if (!isPaused && !draggingRef.current) {
+          next -= dt * 11; // ~11 deg/sec smooth continuous spin
+        }
+        return next;
+      });
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [isPaused]);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    draggingRef.current = true;
+    lastXRef.current = e.clientX;
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!draggingRef.current) return;
+    const dx = e.clientX - lastXRef.current;
+    lastXRef.current = e.clientX;
+    setAngle((prev) => prev + dx * 0.35);
+  };
+
+  const handlePointerUp = () => {
+    draggingRef.current = false;
+  };
+
+  const nudgeWheel = (dir: 1 | -1) => {
+    targetOffsetRef.current += dir * stepAngle;
+  };
+
   return (
-    <section className="mx-auto max-w-[1160px] px-5 pt-14 sm:pt-18 pb-10 text-center">
+    <section className="mx-auto max-w-[1160px] px-5 pt-14 sm:pt-20 pb-10 text-center">
       {/* Centered Editorial Headline */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -62,22 +122,22 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
         className="mx-auto max-w-3xl space-y-4"
       >
-        <h1 className="text-4xl sm:text-6xl lg:text-[72px] font-medium tracking-[-0.045em] leading-[1.02] text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.14)]">
+        <h1 className="text-4xl sm:text-6xl lg:text-[74px] font-medium tracking-[-0.045em] leading-[1.02] text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.16)]">
           Motion, video
           <br />
           <span className="opacity-85">&amp; craft within reach.</span>
         </h1>
 
-        <p className="text-sm sm:text-base text-white/90 max-w-xl mx-auto leading-relaxed drop-shadow-[0_1px_10px_rgba(0,0,0,0.12)]">
+        <p className="text-sm sm:text-base text-white/90 max-w-xl mx-auto leading-relaxed drop-shadow-[0_1px_10px_rgba(0,0,0,0.14)]">
           คลังผลงานและ <strong>Motion Combo Builder</strong> ของ kleangkao.inc
           ลองผสมท่าอนิเมชันพร้อมเสียงประกอบจริงได้ทันที ไม่ต้องจำชื่อเทคนิค
         </p>
 
-        {/* Dual Pill CTAs synced with selected Accent Palette */}
+        {/* Dual Pill CTAs synced with Adaptive 4-Color CI */}
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
           <a
             href="#works"
-            className="inline-flex items-center justify-center rounded-full min-h-[46px] px-6 text-xs sm:text-sm font-semibold uppercase tracking-wider bg-[#0b2858]/45 hover:bg-[#0b2858]/65 text-white border border-white/25 backdrop-blur-md transition"
+            className="inline-flex items-center justify-center rounded-full min-h-[46px] px-6 text-xs sm:text-sm font-semibold uppercase tracking-wider bg-[#0b2858]/50 hover:bg-[#0b2858]/70 text-white border border-white/25 backdrop-blur-md transition"
           >
             View Works
           </a>
@@ -98,103 +158,100 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </div>
       </motion.div>
 
-      {/* Compact & Balanced 3D Rotating Curved Card Wheel */}
-      <div className="wheel-scene relative mx-auto mt-8 sm:mt-10 h-[176px] sm:h-[192px] w-full max-w-[920px] flex items-center justify-center overflow-visible">
-        <div className="wheel-ring relative w-[124px] sm:w-[138px] h-[108px] sm:h-[118px]">
-          {WHEEL_CARDS.map((card, i) => {
-            const angle = i * stepAngle;
-            const isAccent = card.theme === 'accent';
-            const baseClass =
-              card.theme === 'dark'
-                ? 'bg-[#0c121e]/92 text-white border border-white/15 shadow-[0_18px_36px_rgba(4,12,28,0.42)]'
-                : card.theme === 'white'
-                  ? 'bg-white/95 text-[#0b192c] border border-white/80 shadow-[0_18px_36px_rgba(11,40,88,0.18)]'
-                  : 'border border-white/30 shadow-[0_18px_36px_rgba(11,40,88,0.28)]';
-
-            return (
-              <a
-                key={card.id}
-                href="#combo-lab"
-                className={`absolute inset-0 rounded-[16px] p-3 text-left flex flex-col justify-between transition-transform hover:scale-105 ${baseClass}`}
-                style={{
-                  transform: `rotateY(${angle}deg) translateZ(260px)`,
-                  backfaceVisibility: 'hidden',
-                  ...(isAccent
-                    ? { background: accent.cardAccentBg, color: accent.cardAccentText }
-                    : {}),
-                }}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[9px] font-bold tracking-wider opacity-70">
-                    {card.badge}
-                  </span>
-                  <span className="opacity-80">{card.icon}</span>
-                </div>
-
-                <div>
-                  <div className="text-lg font-bold tracking-tight leading-none">{card.metric}</div>
-                  <div className="text-[11px] font-semibold mt-1 leading-tight opacity-90">
-                    {card.title}
-                  </div>
-                </div>
-              </a>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Live Comparison Controls: 3 Curated Accent Palettes + 24h Sky Scrubber */}
-      <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-4 max-w-4xl mx-auto text-left">
-        {/* Left: 3 Best Accent Palette Comparison */}
+      {/* Compact Interactive 3D Curved Card Wheel (Hover to Pause · Drag or Click Arrows to Spin) */}
+      <div
+        className="relative mx-auto mt-8 sm:mt-10 max-w-[920px]"
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => {
+          setIsPaused(false);
+          draggingRef.current = false;
+        }}
+      >
         <div
-          className={`lg:col-span-6 rounded-[20px] p-4 space-y-2.5 ${
-            isLight ? 'atmo-panel-light text-[#0b2858]' : 'atmo-panel-dark text-white'
-          }`}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          className="wheel-scene relative h-[176px] sm:h-[192px] w-full flex items-center justify-center overflow-visible cursor-grab active:cursor-grabbing select-none touch-pan-y"
         >
-          <div className="flex items-center gap-2 text-xs font-bold">
-            <Palette className="h-3.5 w-3.5 opacity-75" />
-            <span>เทียบ 3 คู่สี Accent ที่ดีที่สุด</span>
-          </div>
+          <div
+            className="relative w-[124px] sm:w-[138px] h-[108px] sm:h-[118px]"
+            style={{
+              transformStyle: 'preserve-3d',
+              transform: `rotateY(${angle}deg)`,
+            }}
+          >
+            {WHEEL_CARDS.map((card, i) => {
+              const cardAngle = i * stepAngle;
+              const isAccent = card.theme === 'accent';
+              const baseClass =
+                card.theme === 'dark'
+                  ? 'bg-[#0c121e]/92 text-white border border-white/15 shadow-[0_18px_36px_rgba(4,12,28,0.42)]'
+                  : card.theme === 'white'
+                    ? 'bg-white/95 text-[#0b192c] border border-white/80 shadow-[0_18px_36px_rgba(11,40,88,0.18)]'
+                    : 'border border-white/25 shadow-[0_18px_36px_rgba(11,40,88,0.28)]';
 
-          <div className="grid grid-cols-3 gap-2">
-            {(Object.keys(ACCENT_PALETTES) as AccentId[]).map((id) => {
-              const p = ACCENT_PALETTES[id];
-              const active = accent.id === id;
               return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => onSelectAccent(id)}
-                  className={`rounded-xl p-2.5 text-left border transition cursor-pointer ${
-                    active
-                      ? isLight
-                        ? 'bg-[#0b2858] text-white border-transparent shadow'
-                        : 'bg-white text-[#0b2858] border-transparent shadow'
-                      : isLight
-                        ? 'bg-white/60 hover:bg-white border-[#0b2858]/12'
-                        : 'bg-white/8 hover:bg-white/15 border-white/12'
-                  }`}
+                <a
+                  key={card.id}
+                  href="#combo-lab"
+                  draggable={false}
+                  className={`absolute inset-0 rounded-[16px] p-3 text-left flex flex-col justify-between transition-transform hover:scale-105 ${baseClass}`}
+                  style={{
+                    transform: `rotateY(${cardAngle}deg) translateZ(260px)`,
+                    backfaceVisibility: 'hidden',
+                    ...(isAccent
+                      ? { background: accent.cardAccentBg, color: accent.cardAccentText }
+                      : {}),
+                  }}
                 >
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <span
-                      className="h-3 w-3 rounded-full border border-black/15"
-                      style={{ backgroundColor: p.ctaBg }}
-                    />
-                    <span className="text-[11px] font-bold">{p.name}</span>
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[9px] font-bold tracking-wider opacity-70">
+                      {card.badge}
+                    </span>
+                    <span className="opacity-80">{card.icon}</span>
                   </div>
-                  <div className="text-[10px] opacity-70 leading-tight">
-                    {id === 'ice' ? 'สะอาด Finagotchi' : id === 'coral' ? 'อุ่น Editorial' : 'มิ้นต์นุ่ม'}
+
+                  <div>
+                    <div className="text-lg font-bold tracking-tight leading-none">{card.metric}</div>
+                    <div className="text-[11px] font-semibold mt-1 leading-tight opacity-90">
+                      {card.title}
+                    </div>
                   </div>
-                </button>
+                </a>
               );
             })}
           </div>
-          <p className="text-[11px] opacity-75">{accent.descTh}</p>
         </div>
 
-        {/* Right: 24h Sky Time Scrubber */}
+        {/* Subtle Wheel Navigation Controls */}
+        <div className="mt-1 flex items-center justify-center gap-3 text-[11px] font-mono text-white/80">
+          <button
+            type="button"
+            onClick={() => nudgeWheel(1)}
+            aria-label="หมุนวงล้อไปทางซ้าย"
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0b2858]/45 hover:bg-[#0b2858]/70 border border-white/20 backdrop-blur-md cursor-pointer"
+          >
+            <ChevronLeft className="h-3.5 w-3.5" />
+          </button>
+          <span className="opacity-85 drop-shadow-[0_1px_4px_rgba(0,0,0,0.2)]">
+            {isPaused ? 'PAUSED · ลากเพื่อหมุนดูการ์ด' : 'ลากหรือชี้เมาส์เพื่อหยุดวงล้อ'}
+          </span>
+          <button
+            type="button"
+            onClick={() => nudgeWheel(-1)}
+            aria-label="หมุนวงล้อไปทางขวา"
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0b2858]/45 hover:bg-[#0b2858]/70 border border-white/20 backdrop-blur-md cursor-pointer"
+          >
+            <ChevronRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
+
+      {/* Clean Single 24h Sky Time Scrubber */}
+      <div className="mt-7 flex justify-center">
         <div
-          className={`lg:col-span-6 rounded-[20px] p-4 space-y-2.5 flex flex-col justify-between ${
+          className={`w-full max-w-xl rounded-[20px] p-4 space-y-2.5 text-left ${
             isLight ? 'atmo-panel-light text-[#0b2858]' : 'atmo-panel-dark text-white'
           }`}
         >
@@ -209,17 +266,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               {[
                 { label: 'Auto', action: onSelectAuto, active: isAutoTime },
                 {
-                  label: 'เช้า',
+                  label: 'เช้ามืด',
                   action: () => onScrubHour(6.5),
                   active: !isAutoTime && palette.hour >= 5 && palette.hour < 9,
                 },
                 {
-                  label: 'เที่ยง',
+                  label: 'กลางวัน',
                   action: () => onScrubHour(11.5),
                   active: !isAutoTime && palette.hour >= 9 && palette.hour < 17,
                 },
                 {
-                  label: 'มืด',
+                  label: 'กลางคืน',
                   action: () => onScrubHour(21.5),
                   active: !isAutoTime && (palette.hour >= 19 || palette.hour < 5),
                 },
@@ -228,11 +285,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   key={btn.label}
                   type="button"
                   onClick={btn.action}
-                  className={`rounded-lg px-2 py-1 text-[11px] font-semibold cursor-pointer ${
+                  className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
                     btn.active
                       ? isLight
                         ? 'bg-[#0b2858] text-white'
-                        : 'bg-white text-[#0b2858]'
+                        : 'bg-[#8dc9f6] text-[#0b2858]'
                       : isLight
                         ? 'bg-[#0b2858]/10 hover:bg-[#0b2858]/18'
                         : 'bg-white/12 hover:bg-white/22'
@@ -257,10 +314,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               style={{ accentColor: accent.ctaBg }}
             />
             <div className="flex justify-between font-mono text-[10px] opacity-60">
-              <span>00:00</span>
-              <span>06:30 ฟ้า</span>
+              <span>00:00 กลางคืน</span>
+              <span>06:30 ฟ้าสาง</span>
               <span>12:00 ส้ม-เหลือง</span>
-              <span>18:00</span>
+              <span>18:00 พลบค่ำ</span>
               <span>24:00</span>
             </div>
           </div>
