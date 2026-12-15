@@ -370,7 +370,7 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
             <span>Motion Playground · {totalCount} สูตรสำเร็จ</span>
           </div>
           <h2 className="text-2xl sm:text-4xl font-medium tracking-[-0.04em] leading-tight">
-            คลิกซ้าย เห็นผลขวา พร้อมชื่อเอฟเฟกต์ทันที
+            เห็นผลลัพธ์ด้านบน ปรับสูตรด้านล่างทันที
           </h2>
         </div>
 
@@ -435,13 +435,13 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
         </div>
       </div>
 
-      {/* COMPACT SPLIT COCKPIT: Left Scrollable Browser (5 cols) | Right Sticky Live Stage (7 cols) */}
+      {/* TOP RESULT STAGE / BOTTOM CONTROL DECK (CapCut / Editor Style) */}
       <div className={`rounded-[26px] p-4 sm:p-6 ${panelClass}`}>
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* LEFT PANEL: Switch between Presets Browser & Custom Mix without stretching the page */}
-          <div className="lg:col-span-5 flex flex-col gap-3.5">
+        <div className="flex flex-col-reverse gap-6">
+          {/* BOTTOM PANEL: Compact Control Deck (Presets Browser / Custom Mix) */}
+          <div className="flex flex-col gap-3.5 pt-5 border-t border-current/10">
             {/* Panel Mode Tabs */}
-            <div className="grid grid-cols-2 gap-1.5 rounded-xl p-1 bg-black/10 border border-current/10">
+            <div className="grid grid-cols-2 gap-1.5 rounded-xl p-1 bg-black/10 border border-current/10 max-w-md">
               <button
                 type="button"
                 onClick={() => setLeftMode('presets')}
@@ -474,9 +474,9 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
 
             {leftMode === 'presets' ? (
               <>
-                {/* Search + Image Count Filter */}
-                <div className="space-y-2">
-                  <div className="relative">
+                {/* Search + Image Count Filter in one compact row */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="relative flex-1 max-w-md">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 opacity-50" />
                     <input
                       type="text"
@@ -498,7 +498,7 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
                           key={String(cnt)}
                           type="button"
                           onClick={() => setInsertFilter(cnt)}
-                          className={`rounded-lg px-2.5 py-1 text-[11px] font-bold border cursor-pointer ${
+                          className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold border cursor-pointer ${
                             insertFilter === cnt
                               ? isLight
                                 ? 'bg-[#0b2858] text-white border-transparent'
@@ -515,8 +515,8 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
                   )}
                 </div>
 
-                {/* Compact Internal Scrollable Preset List (Zero page scroll!) */}
-                <div className="space-y-2 max-h-[430px] overflow-y-auto pr-1">
+                {/* Compact 3-Column Scrollable Preset Grid directly below Stage */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-[260px] overflow-y-auto pr-1">
                   {visiblePresets.map((preset) => {
                     const active = activePresetId === preset.id;
                     return (
@@ -884,8 +884,8 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
             )}
           </div>
 
-          {/* RIGHT PANEL (STICKY): Instant Live Stage + Exact Effect Names for AI Agents */}
-          <div className="lg:col-span-7 lg:sticky lg:top-20 flex flex-col gap-3.5">
+          {/* TOP PANEL: Full-Focus Live Result Stage + Exact Effect Names for AI Agents */}
+          <div className="flex flex-col gap-3.5">
             {/* Aspect Ratio & Safe Zone Toolbar */}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div
