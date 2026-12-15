@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   Search,
   Play,
@@ -13,8 +13,6 @@ import {
   Upload,
   Wand2,
   SlidersHorizontal,
-  ChevronDown,
-  ChevronUp,
   ExternalLink,
   Repeat,
   Layers,
@@ -22,6 +20,7 @@ import {
   Monitor,
   Smartphone,
   Scan,
+  Terminal,
 } from 'lucide-react';
 import { playSfx, type SfxType } from '../utils/sfx';
 import { GOOGLE_FONTS, loadGoogleFont, hexToRgbString } from '../utils/fontsAndColor';
@@ -62,6 +61,8 @@ const COLOR_SWATCHES = [
   { bg: '#ffffff', text: '#0b2858', name: 'Clean White' },
 ] as const;
 
+type LeftMode = 'presets' | 'custom';
+
 interface MotionComboBuilderProps {
   palette: SkyPalette;
   externalPreset?: { config: ComboMotionConfig; seq: number } | null;
@@ -71,6 +72,7 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
   palette,
   externalPreset,
 }) => {
+  const [leftMode, setLeftMode] = useState<LeftMode>('presets');
   const [combo, setCombo] = useState<ComboMotionConfig>(SUBTITLE_PRESETS[0].combo);
   const [activePresetId, setActivePresetId] = useState<string | null>(SUBTITLE_PRESETS[0].id);
   const [subtitleStyle, setSubtitleStyle] = useState<SubtitleStyleMode>(
@@ -79,10 +81,9 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
   const [aspect, setAspect] = useState<VideoAspect>('16:9');
   const [showSafeZone, setShowSafeZone] = useState(true);
   const [lang, setLang] = useState<LangMode>('th');
-  const [showAdvanced, setShowAdvanced] = useState(false);
   const [search, setSearch] = useState('');
 
-  // Subtitle 3-Line Continuous Loop (space-separated for authentic word-by-word kinetic beats)
+  // Subtitle 3-Line Continuous Loop
   const [subLines, setSubLines] = useState<[string, string, string]>([
     'หยุดเลื่อนนิ้ว ดูท่านี้ ก่อน!',
     'ซับไตเติ้ล เด้งชัด ทุกคำ',
@@ -98,7 +99,8 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
   const [subTextHex, setSubTextHex] = useState(SUBTITLE_PRESETS[0].defaultTextHex ?? '#0b192c');
   const [copiedColor, setCopiedColor] = useState(false);
 
-  // Multi-Image Insert State (1, 2, 3, or 4 images!)
+  // Multi-Image Insert State (All or 1..4)
+  const [insertFilter, setInsertFilter] = useState<'all' | InsertCount>('all');
   const [imageCount, setImageCount] = useState<InsertCount>(3);
   const [insertLayout, setInsertLayout] = useState<InsertLayout>('podium');
   const [staggerMs, setStaggerMs] = useState<number>(130);
@@ -110,7 +112,6 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
   const [copiedWording, setCopiedWording] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
 
-  // Apply preset clicked from Hero 3D Wheel or Docs
   useEffect(() => {
     if (!externalPreset) return;
     setCombo(externalPreset.config);
@@ -119,7 +120,6 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
     playSfx(externalPreset.config.sfx);
   }, [externalPreset]);
 
-  // Safe URL hydration for shared combos
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
@@ -190,23 +190,16 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
     playSfx(preset.combo.sfx);
   };
 
-  const handleSelectImageCount = (cnt: InsertCount) => {
-    setImageCount(cnt);
-    const firstForCount = INSERT_PRESETS.find((p) => p.imageCount === cnt);
-    if (firstForCount) {
-      applyCraftPreset(firstForCount);
-    } else {
-      triggerPlay();
-    }
-  };
-
   const switchCategory = (next: Category) => {
     setSearch('');
     if (next === 'subtitle') {
       applyCraftPreset(SUBTITLE_PRESETS[0]);
     } else {
-      const firstForCount = INSERT_PRESETS.find((p) => p.imageCount === imageCount) ?? INSERT_PRESETS[0];
-      applyCraftPreset(firstForCount);
+      const target =
+        insertFilter === 'all'
+          ? INSERT_PRESETS[0]
+          : (INSERT_PRESETS.find((p) => p.imageCount === insertFilter) ?? INSERT_PRESETS[0]);
+      applyCraftPreset(target);
     }
   };
 
@@ -261,68 +254,60 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
     : (GOOGLE_FONTS.find((f) => f.id === selectedFontId)?.cssFamily ?? '"Noto Sans Thai", sans-serif');
 
   const q = search.trim().toLowerCase();
-  const visibleEntrances = useMemo(
-    () =>
-      !q
-        ? ENTRANCE_EFFECTS
-        : ENTRANCE_EFFECTS.filter(
-            (e) =>
-              e.nameTh.toLowerCase().includes(q) ||
-              e.nameEn.toLowerCase().includes(q) ||
-              e.keywords.toLowerCase().includes(q)
-          ),
-    [q]
-  );
 
-  const visibleIdles = useMemo(
-    () =>
-      !q
-        ? IDLE_EFFECTS
-        : IDLE_EFFECTS.filter(
-            (i) =>
-              i.nameTh.toLowerCase().includes(q) ||
-              i.nameEn.toLowerCase().includes(q) ||
-              i.keywords.toLowerCase().includes(q)
-          ),
-    [q]
+  const visiblePresets = useMemo(() => {
+    const base =
+      combo.category === 'subtitle'
+        ? SUBTITLE_PRESETS
+        : insertFilter === 'all'
+          ? INSERT_PRESETS
+          : INSERT_PRESETS.filter((p) => p.imageCount === insertFilter);
+
+    if (!q) return base;
+    return base.filter(
+      (p) =>
+        p.nameTh.toLowerCase().includes(q) ||
+        p.sourceTag.toLowerCase().includes(q) ||
+        p.useCaseTh.toLowerCase().includes(q) ||
+        p.agentTerms.some((t) => t.toLowerCase().includes(q))
+    );
+  }, [combo.category, insertFilter, q]);
+
+  const activePresetObj = useMemo(
+    () => [...SUBTITLE_PRESETS, ...INSERT_PRESETS].find((p) => p.id === activePresetId) ?? null,
+    [activePresetId]
   );
 
   const timingObj = TIMING_CURVES.find((t) => t.id === combo.timing) ?? TIMING_CURVES[0];
   const sfxObj = SFX_META.find((s) => s.id === combo.sfx) ?? SFX_META[0];
 
-  const visiblePresets =
-    combo.category === 'subtitle'
-      ? SUBTITLE_PRESETS
-      : INSERT_PRESETS.filter((p) => p.imageCount === imageCount);
+  // Exact Effect Names to tell AI Agents / Editors
+  const effectTermsToTellAgent: string[] = useMemo(() => {
+    if (activePresetObj) return [...activePresetObj.agentTerms];
+    const terms: string[] = [];
+    if (combo.category === 'subtitle') {
+      terms.push(`Subtitle Style: ${subtitleStyle}`);
+    } else {
+      terms.push(`${imageCount}-Image ${insertLayout} (${aspect})`);
+      if (staggerMs > 0 && imageCount > 1) terms.push(`Stagger ${staggerMs}ms`);
+    }
+    combo.entrances.forEach((id) => {
+      const e = ENTRANCE_EFFECTS.find((x) => x.id === id);
+      if (e) terms.push(e.nameEn);
+    });
+    if (combo.entrances.length > 0) terms.push(`${timingObj.nameEn} Curve`);
+    combo.idles.forEach((id) => {
+      const i = IDLE_EFFECTS.find((x) => x.id === id);
+      if (i) terms.push(`${i.nameEn} Loop`);
+    });
+    if (combo.sfx !== 'none') terms.push(`${sfxObj.labelEn} SFX`);
+    return terms.length > 0 ? terms : ['Static (No Animation)'];
+  }, [activePresetObj, combo, subtitleStyle, imageCount, insertLayout, aspect, staggerMs, timingObj, sfxObj]);
 
-  const activeEntranceLabels = combo.entrances.map((id) => {
-    const f = ENTRANCE_EFFECTS.find((e) => e.id === id)!;
-    return lang === 'th' ? f.nameTh : f.nameEn;
-  });
-
-  const activeIdleLabels = combo.idles.map((id) => {
-    const f = IDLE_EFFECTS.find((i) => i.id === id)!;
-    return lang === 'th' ? f.nameTh : f.nameEn;
-  });
-
-  const summaryWording = [
-    combo.category === 'subtitle'
-      ? '[Subtitle]'
-      : `[Insert ${imageCount} ภาพ · ${insertLayout}${staggerMs > 0 ? ` · Stagger ${staggerMs}ms` : ''}]`,
-    combo.entrances.length > 0
-      ? combo.entrances.map((id) => ENTRANCE_EFFECTS.find((e) => e.id === id)!.nameEn).join(' + ')
-      : 'Static',
-    combo.entrances.length > 0 ? `(${timingObj.nameEn})` : '',
-    combo.idles.length > 0
-      ? `→ ${combo.idles.map((id) => IDLE_EFFECTS.find((i) => i.id === id)!.nameEn).join(' + ')}`
-      : '',
-    combo.sfx !== 'none' ? `+ ${sfxObj.labelEn} SFX` : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
+  const copyPayload = `${combo.category === 'subtitle' ? '[Subtitle]' : `[Insert ${imageCount} Images · ${aspect}]`} ${effectTermsToTellAgent.join(' + ')}`;
 
   const handleCopyWording = () => {
-    navigator.clipboard.writeText(summaryWording).catch(() => {});
+    navigator.clipboard.writeText(copyPayload).catch(() => {});
     setCopiedWording(true);
     setTimeout(() => setCopiedWording(false), 1500);
   };
@@ -366,62 +351,63 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
     ? `https://www.myinstants.com/en/search/?name=${sfxObj.myInstantsQuery}`
     : 'https://www.myinstants.com/en/categories/sound%20effects/us/';
 
+  const totalCount = SUBTITLE_PRESETS.length + INSERT_PRESETS.length;
+
   return (
     <motion.section
       id="combo-lab"
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.08 }}
-      transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-      className="mx-auto max-w-[1140px] px-5 py-14"
+      viewport={{ once: true, amount: 0.05 }}
+      transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+      className="mx-auto max-w-[1180px] px-4 sm:px-5 py-10"
     >
-      {/* Header + Category / Language / Reset */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-6">
-        <div className="space-y-1.5">
+      {/* Compact Header Bar */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
+        <div className="space-y-1">
           <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest opacity-75">
             <Wand2 className="h-3.5 w-3.5" />
-            <span>Craft Presets &amp; Motion Studio</span>
+            <span>Motion Playground · {totalCount} สูตรสำเร็จ</span>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-medium tracking-[-0.045em] leading-[1.04]">
-            สูตรสำเร็จพร้อมใช้ หรือผสมเอง
+          <h2 className="text-2xl sm:text-4xl font-medium tracking-[-0.04em] leading-tight">
+            คลิกซ้าย เห็นผลขวา พร้อมชื่อเอฟเฟกต์ทันที
           </h2>
-          <p className="text-sm opacity-80">
-            คัดสูตรที่ลงตัวจาก Remotion, HyperFrames และงานตัดต่อจริง (รองรับ Insert 1–4 ภาพ) เลือกใช้ทันทีหรือปรับต่อได้
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {/* Category Switch */}
           <div
-            className={`inline-flex rounded-2xl p-1 border ${
+            className={`inline-flex rounded-xl p-1 border ${
               isLight ? 'bg-white/75 border-[#0b2858]/14' : 'bg-white/10 border-white/18'
             }`}
           >
             <button
               type="button"
               onClick={() => switchCategory('subtitle')}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-bold transition cursor-pointer ${
                 combo.category === 'subtitle'
                   ? 'bg-[#0b2858] text-white shadow'
                   : 'opacity-75 hover:opacity-100'
               }`}
             >
-              <Type className="h-4 w-4" />
-              ซับไตเติ้ล
+              <Type className="h-3.5 w-3.5" />
+              ซับไตเติ้ล ({SUBTITLE_PRESETS.length})
             </button>
             <button
               type="button"
               onClick={() => switchCategory('insert')}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-bold transition cursor-pointer ${
                 combo.category === 'insert'
                   ? 'bg-[#0b2858] text-white shadow'
                   : 'opacity-75 hover:opacity-100'
               }`}
             >
-              <ImageIcon className="h-4 w-4" />
-              Insert ภาพ (1–4)
+              <ImageIcon className="h-3.5 w-3.5" />
+              Insert 1–4 ภาพ ({INSERT_PRESETS.length})
             </button>
           </div>
 
+          {/* TH / EN Switch */}
           <div
             className={`inline-flex rounded-xl p-1 border text-xs font-bold ${
               isLight ? 'bg-white/75 border-[#0b2858]/14' : 'bg-white/10 border-white/18'
@@ -446,499 +432,460 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
               EN
             </button>
           </div>
-
-          <button
-            type="button"
-            onClick={resetAll}
-            title="ล้างเอฟเฟกต์ทั้งหมด (เริ่มจาก 0)"
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold border cursor-pointer ${
-              isLight
-                ? 'bg-white/75 hover:bg-white border-[#0b2858]/14'
-                : 'bg-white/10 hover:bg-white/18 border-white/18'
-            }`}
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            ล้างทั้งหมด
-          </button>
         </div>
       </div>
 
-      {/* Main Studio Panel */}
-      <div className={`rounded-[28px] p-5 sm:p-8 space-y-7 ${panelClass}`}>
-        {/* TOP BAND: Curated Craft Presets Library (+ 1/2/3/4 Image Count Picker for Insert) */}
-        <div className="space-y-3 pb-6 border-b border-current/10">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider opacity-80">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>
-                {combo.category === 'subtitle'
-                  ? 'สูตรสำเร็จซับไตเติ้ล (คลิกเพื่อดูและแกะสูตร)'
-                  : 'สูตรสำเร็จ Insert ภาพ (เลือกจำนวนภาพ 1–4 ใบ)'}
-              </span>
+      {/* COMPACT SPLIT COCKPIT: Left Scrollable Browser (5 cols) | Right Sticky Live Stage (7 cols) */}
+      <div className={`rounded-[26px] p-4 sm:p-6 ${panelClass}`}>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* LEFT PANEL: Switch between Presets Browser & Custom Mix without stretching the page */}
+          <div className="lg:col-span-5 flex flex-col gap-3.5">
+            {/* Panel Mode Tabs */}
+            <div className="grid grid-cols-2 gap-1.5 rounded-xl p-1 bg-black/10 border border-current/10">
+              <button
+                type="button"
+                onClick={() => setLeftMode('presets')}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition cursor-pointer ${
+                  leftMode === 'presets'
+                    ? isLight
+                      ? 'bg-[#0b2858] text-white shadow'
+                      : 'bg-[#8dc9f6] text-[#0b2858] shadow'
+                    : 'opacity-75 hover:opacity-100'
+                }`}
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                คลังสูตร ({combo.category === 'subtitle' ? SUBTITLE_PRESETS.length : INSERT_PRESETS.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setLeftMode('custom')}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition cursor-pointer ${
+                  leftMode === 'custom'
+                    ? isLight
+                      ? 'bg-[#0b2858] text-white shadow'
+                      : 'bg-[#8dc9f6] text-[#0b2858] shadow'
+                    : 'opacity-75 hover:opacity-100'
+                }`}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                ผสมท่าเอง &amp; ปรับสี
+              </button>
             </div>
 
-            {combo.category === 'insert' && (
-              <div className="inline-flex items-center gap-1 rounded-xl p-1 bg-black/10 border border-current/10">
-                {([1, 2, 3, 4] as const).map((cnt) => (
+            {leftMode === 'presets' ? (
+              <>
+                {/* Search + Image Count Filter */}
+                <div className="space-y-2">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 opacity-50" />
+                    <input
+                      type="text"
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      placeholder="ค้นหาสูตร เช่น Hormozi, 3D, พิมพ์ดีด, Polaroid..."
+                      className={`w-full rounded-xl pl-8 pr-3 py-2 text-xs outline-none border ${
+                        isLight
+                          ? 'bg-white/90 border-[#0b2858]/14 text-[#0b2858]'
+                          : 'bg-black/25 border-white/14 text-white'
+                      }`}
+                    />
+                  </div>
+
+                  {combo.category === 'insert' && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {(['all', 1, 2, 3, 4] as const).map((cnt) => (
+                        <button
+                          key={String(cnt)}
+                          type="button"
+                          onClick={() => setInsertFilter(cnt)}
+                          className={`rounded-lg px-2.5 py-1 text-[11px] font-bold border cursor-pointer ${
+                            insertFilter === cnt
+                              ? isLight
+                                ? 'bg-[#0b2858] text-white border-transparent'
+                                : 'bg-[#8dc9f6] text-[#0b2858] border-transparent'
+                              : isLight
+                                ? 'bg-white/65 border-[#0b2858]/12'
+                                : 'bg-white/8 border-white/12'
+                          }`}
+                        >
+                          {cnt === 'all' ? 'ทั้งหมด' : `${cnt} ภาพ`}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Compact Internal Scrollable Preset List (Zero page scroll!) */}
+                <div className="space-y-2 max-h-[430px] overflow-y-auto pr-1">
+                  {visiblePresets.map((preset) => {
+                    const active = activePresetId === preset.id;
+                    return (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => applyCraftPreset(preset)}
+                        className={`w-full rounded-xl p-3 text-left border transition cursor-pointer ${
+                          active
+                            ? isLight
+                              ? 'bg-[#0b2858] text-white border-transparent shadow-md'
+                              : 'bg-[#8dc9f6] text-[#0b2858] border-transparent shadow-md'
+                            : isLight
+                              ? 'bg-white/75 hover:bg-white border-[#0b2858]/12'
+                              : 'bg-white/8 hover:bg-white/15 border-white/12'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs sm:text-sm font-bold leading-snug">
+                            {preset.nameTh}
+                          </span>
+                          <span className="font-mono text-[9px] font-bold opacity-65 shrink-0">
+                            {preset.sourceTag}
+                          </span>
+                        </div>
+                        <div className="text-[11px] opacity-75 mt-0.5 leading-snug">
+                          {preset.useCaseTh}
+                        </div>
+                      </button>
+                    );
+                  })}
+                  {visiblePresets.length === 0 && (
+                    <div className="py-8 text-center text-xs opacity-60">
+                      ไม่พบสูตรที่ค้นหา ลองพิมพ์คำอื่นหรือล้างช่องค้นหา
+                    </div>
+                  )}
+                </div>
+              </>
+            ) : (
+              /* CUSTOM MIX & FINE-TUNE PANE (Compact scrollable) */
+              <div className="space-y-4 max-h-[480px] overflow-y-auto pr-1">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold opacity-75">ผสมเอฟเฟกต์อิสระ (0 ถึงหลายท่า)</span>
                   <button
-                    key={cnt}
                     type="button"
-                    onClick={() => handleSelectImageCount(cnt)}
-                    className={`rounded-lg px-3 py-1 text-xs font-bold transition cursor-pointer ${
-                      imageCount === cnt
-                        ? isLight
-                          ? 'bg-[#0b2858] text-white shadow'
-                          : 'bg-[#8dc9f6] text-[#0b2858] shadow'
-                        : 'opacity-75 hover:opacity-100'
-                    }`}
+                    onClick={resetAll}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold opacity-75 hover:opacity-100 cursor-pointer"
                   >
-                    {cnt} ภาพ
+                    <RotateCcw className="h-3 w-3" />
+                    ล้างเป็น 0
                   </button>
-                ))}
+                </div>
+
+                {/* 1. Entrances */}
+                <div className="space-y-1.5">
+                  <div className="text-[11px] font-bold opacity-70">
+                    1. การเปิดตัว ({combo.entrances.length})
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {ENTRANCE_EFFECTS.map((item) => {
+                      const active = combo.entrances.includes(item.id);
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => toggleEntrance(item.id)}
+                          className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold border cursor-pointer ${
+                            active
+                              ? isLight
+                                ? 'bg-[#0b2858] text-white border-transparent'
+                                : 'bg-[#8dc9f6] text-[#0b2858] border-transparent'
+                              : isLight
+                                ? 'bg-white/70 border-[#0b2858]/12'
+                                : 'bg-white/8 border-white/12'
+                          }`}
+                        >
+                          {active ? '✓ ' : ''}
+                          {lang === 'th' ? item.nameTh : item.nameEn}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* 2. Timing */}
+                <div className="space-y-1.5">
+                  <div className="text-[11px] font-bold opacity-70">2. น้ำหนักจังหวะ</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {TIMING_CURVES.map((item) => {
+                      const active = combo.timing === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => {
+                            setActivePresetId(null);
+                            setCombo((c) => ({ ...c, timing: item.id }));
+                            triggerPlay();
+                          }}
+                          className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold border cursor-pointer ${
+                            active
+                              ? isLight
+                                ? 'bg-[#0b2858] text-white border-transparent'
+                                : 'bg-[#8dc9f6] text-[#0b2858] border-transparent'
+                              : isLight
+                                ? 'bg-white/70 border-[#0b2858]/12'
+                                : 'bg-white/8 border-white/12'
+                          }`}
+                        >
+                          {lang === 'th' ? item.nameTh : item.nameEn}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* 3. Idles */}
+                <div className="space-y-1.5">
+                  <div className="text-[11px] font-bold opacity-70">
+                    3. ขยับต่อเนื่อง ({combo.idles.length})
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {IDLE_EFFECTS.map((item) => {
+                      const active = combo.idles.includes(item.id);
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => toggleIdle(item.id)}
+                          className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold border cursor-pointer ${
+                            active
+                              ? isLight
+                                ? 'bg-[#0b2858] text-white border-transparent'
+                                : 'bg-[#8dc9f6] text-[#0b2858] border-transparent'
+                              : isLight
+                                ? 'bg-white/70 border-[#0b2858]/12'
+                                : 'bg-white/8 border-white/12'
+                          }`}
+                        >
+                          {active ? '✓ ' : ''}
+                          {lang === 'th' ? item.nameTh : item.nameEn}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* 4. SFX + MyInstants */}
+                <div className="space-y-1.5 pt-2 border-t border-current/10">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-bold opacity-70 inline-flex items-center gap-1">
+                      <Volume2 className="h-3 w-3" /> 4. เสียงประกอบ
+                    </span>
+                    <a
+                      href={myInstantsHref}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 font-semibold underline opacity-80 hover:opacity-100"
+                    >
+                      MyInstants <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {SFX_META.map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => {
+                          setCombo((c) => ({ ...c, sfx: s.id }));
+                          triggerPlay(s.id);
+                        }}
+                        className={`rounded-lg px-2.5 py-1 text-xs font-semibold border cursor-pointer ${
+                          combo.sfx === s.id
+                            ? isLight
+                              ? 'bg-[#0b2858] text-white border-transparent'
+                              : 'bg-[#8dc9f6] text-[#0b2858] border-transparent'
+                            : isLight
+                              ? 'bg-white/70 border-[#0b2858]/12'
+                              : 'bg-white/8 border-white/12'
+                        }`}
+                      >
+                        {lang === 'th' ? s.labelTh : s.labelEn}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Style Customization (Subtitle Fonts & RGB / Insert Frame & Upload) */}
+                <div className="space-y-3 pt-2 border-t border-current/10">
+                  {combo.category === 'subtitle' ? (
+                    <>
+                      <div className="space-y-1.5">
+                        <div className="text-[11px] font-bold opacity-70">แก้ข้อความ 3 ประโยค</div>
+                        <div className="space-y-1.5">
+                          {subLines.map((line, i) => (
+                            <input
+                              key={i}
+                              type="text"
+                              value={line}
+                              onChange={(e) => {
+                                const next: [string, string, string] = [
+                                  subLines[0],
+                                  subLines[1],
+                                  subLines[2],
+                                ];
+                                next[i] = e.target.value;
+                                setSubLines(next);
+                              }}
+                              className={`w-full rounded-lg px-2.5 py-1.5 text-xs outline-none border ${
+                                isLight
+                                  ? 'bg-white border-[#0b2858]/14 text-[#0b2858]'
+                                  : 'bg-black/30 border-white/14 text-white'
+                              }`}
+                            />
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <div className="text-[11px] font-bold opacity-70">ฟอนต์ (Google Fonts)</div>
+                        <div className="flex flex-wrap gap-1">
+                          {GOOGLE_FONTS.map((f) => (
+                            <button
+                              key={f.id}
+                              type="button"
+                              onClick={() => {
+                                setSelectedFontId(f.id);
+                                triggerPlay();
+                              }}
+                              className={`rounded-lg px-2 py-1 text-[11px] font-semibold border cursor-pointer ${
+                                selectedFontId === f.id
+                                  ? 'bg-[#0b2858] text-white border-transparent'
+                                  : isLight
+                                    ? 'bg-white border-[#0b2858]/12'
+                                    : 'bg-white/8 border-white/12'
+                              }`}
+                            >
+                              {f.label}
+                            </button>
+                          ))}
+                        </div>
+                        <div className="flex gap-1.5">
+                          <input
+                            type="text"
+                            value={customGoogleFont}
+                            onChange={(e) => setCustomGoogleFont(e.target.value)}
+                            placeholder="ชื่อ Google Font อื่น เช่น Sarabun..."
+                            className={`flex-1 rounded-lg px-2.5 py-1 text-xs outline-none border ${
+                              isLight
+                                ? 'bg-white border-[#0b2858]/14 text-[#0b2858]'
+                                : 'bg-black/30 border-white/14 text-white'
+                            }`}
+                          />
+                          <button
+                            type="button"
+                            onClick={handleApplyCustomFont}
+                            className="rounded-lg bg-[#0b2858] text-white px-2.5 py-1 text-[11px] font-bold cursor-pointer"
+                          >
+                            โหลด
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="font-bold opacity-70">สีไฮไลต์ / RGB</span>
+                          <button
+                            type="button"
+                            onClick={handleCopyColor}
+                            className="inline-flex items-center gap-1 font-semibold opacity-80 hover:opacity-100 cursor-pointer"
+                          >
+                            {copiedColor ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
+                            {copiedColor ? 'คัดลอกแล้ว' : 'คัดลอก RGB'}
+                          </button>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {COLOR_SWATCHES.map((sw) => (
+                            <button
+                              key={sw.name}
+                              type="button"
+                              onClick={() => {
+                                setSubBgHex(sw.bg);
+                                setSubTextHex(sw.text);
+                              }}
+                              className="h-5 w-5 rounded-full border border-black/20 cursor-pointer"
+                              style={{ backgroundColor: sw.bg }}
+                            />
+                          ))}
+                          <input
+                            type="color"
+                            value={subBgHex}
+                            onChange={(e) => setSubBgHex(e.target.value)}
+                            className="h-6 w-6 rounded cursor-pointer border-0 bg-transparent"
+                          />
+                          <span className="font-mono text-[10px] opacity-75">
+                            {hexToRgbString(subBgHex)}
+                          </span>
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex gap-1">
+                          {(['glass', 'polaroid', 'floating'] as const).map((fr) => (
+                            <button
+                              key={fr}
+                              type="button"
+                              onClick={() => {
+                                setInsertFrame(fr);
+                                triggerPlay();
+                              }}
+                              className={`rounded-lg px-2.5 py-1 text-xs font-semibold border cursor-pointer ${
+                                insertFrame === fr
+                                  ? 'bg-[#0b2858] text-white border-transparent'
+                                  : isLight
+                                    ? 'bg-white border-[#0b2858]/12'
+                                    : 'bg-white/8 border-white/12'
+                              }`}
+                            >
+                              {fr === 'glass' ? 'Glass' : fr === 'polaroid' ? 'Polaroid' : 'Clean'}
+                            </button>
+                          ))}
+                        </div>
+                        <input
+                          ref={fileInputRef}
+                          type="file"
+                          accept="image/*"
+                          onChange={handleImageUpload}
+                          className="hidden"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => fileInputRef.current?.click()}
+                          className="inline-flex items-center gap-1 rounded-lg bg-[#0b2858] text-white px-3 py-1.5 text-xs font-semibold cursor-pointer"
+                        >
+                          <Upload className="h-3 w-3" /> รูปตัวเอง
+                        </button>
+                      </div>
+
+                      {imageCount > 1 && (
+                        <div className="space-y-1">
+                          <div className="flex justify-between text-[11px]">
+                            <span className="opacity-75">Stagger ทีละใบ</span>
+                            <span className="font-mono font-semibold">{staggerMs}ms</span>
+                          </div>
+                          <input
+                            type="range"
+                            min={0}
+                            max={260}
+                            step={10}
+                            value={staggerMs}
+                            onChange={(e) => {
+                              setStaggerMs(Number(e.target.value));
+                              triggerPlay();
+                            }}
+                            className="w-full accent-[#0b2858] cursor-pointer"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
             )}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            {visiblePresets.map((preset) => {
-              const active = activePresetId === preset.id;
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  onClick={() => applyCraftPreset(preset)}
-                  className={`rounded-2xl p-3.5 text-left border transition cursor-pointer ${
-                    active
-                      ? isLight
-                        ? 'bg-[#0b2858] text-white border-transparent shadow-lg'
-                        : 'bg-[#8dc9f6] text-[#0b2858] border-transparent shadow-lg'
-                      : isLight
-                        ? 'bg-white/75 hover:bg-white border-[#0b2858]/12'
-                        : 'bg-white/8 hover:bg-white/14 border-white/12'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] font-bold opacity-70">
-                      {preset.sourceTag}
-                    </span>
-                    {preset.staggerMs ? (
-                      <span className="font-mono text-[10px] opacity-65">
-                        +{preset.staggerMs}ms
-                      </span>
-                    ) : null}
-                  </div>
-                  <div className="text-sm font-bold mt-1">{preset.nameTh}</div>
-                  <div className="text-[11px] opacity-75 mt-0.5 leading-snug">
-                    {preset.useCaseTh}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* BOTTOM BAND: Fine-tune Multi-Select Chips + Live Stage */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* LEFT: Multi-select Controls (6 cols) */}
-          <div className="lg:col-span-6 space-y-5">
-            {/* 1. Entrance Multi-Select */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-bold opacity-80">
-                  {lang === 'th' ? '1. การเปิดตัว (เลือกผสมหรือเอาออกได้อิสระ)' : '1. Entrance (Multi-select)'}
-                </span>
-                <span className="font-mono text-[11px] opacity-60">
-                  เลือกอยู่ {combo.entrances.length}
-                </span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {visibleEntrances.map((item) => {
-                  const active = combo.entrances.includes(item.id);
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => toggleEntrance(item.id)}
-                      title={item.descTh}
-                      className={`rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold border transition cursor-pointer ${
-                        active
-                          ? isLight
-                            ? 'bg-[#0b2858] text-white border-transparent shadow'
-                            : 'bg-[#8dc9f6] text-[#0b2858] border-transparent shadow'
-                          : isLight
-                            ? 'bg-white/70 hover:bg-white border-[#0b2858]/12'
-                            : 'bg-white/8 hover:bg-white/15 border-white/12'
-                      }`}
-                    >
-                      {active ? '✓ ' : ''}
-                      {lang === 'th' ? item.nameTh : item.nameEn}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* 2. Timing Curve */}
-            <div className="space-y-2">
-              <div className="text-xs font-bold opacity-80">
-                {lang === 'th' ? '2. น้ำหนักจังหวะ' : '2. Timing Feel'}
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {TIMING_CURVES.map((item) => {
-                  const active = combo.timing === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => {
-                        setActivePresetId(null);
-                        setCombo((c) => ({ ...c, timing: item.id }));
-                        triggerPlay();
-                      }}
-                      title={item.descTh}
-                      className={`rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold border transition cursor-pointer ${
-                        active
-                          ? isLight
-                            ? 'bg-[#0b2858] text-white border-transparent shadow'
-                            : 'bg-[#8dc9f6] text-[#0b2858] border-transparent shadow'
-                          : isLight
-                            ? 'bg-white/70 hover:bg-white border-[#0b2858]/12'
-                            : 'bg-white/8 hover:bg-white/15 border-white/12'
-                      }`}
-                    >
-                      {lang === 'th' ? item.nameTh : item.nameEn}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* 3. Idle Multi-Select */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-bold opacity-80">
-                  {lang === 'th' ? '3. ขยับต่อเนื่องหลังเข้า (เว้นว่างได้)' : '3. Continuous Loop (Optional)'}
-                </span>
-                <span className="font-mono text-[11px] opacity-60">
-                  เลือกอยู่ {combo.idles.length}
-                </span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {visibleIdles.map((item) => {
-                  const active = combo.idles.includes(item.id);
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => toggleIdle(item.id)}
-                      title={item.descTh}
-                      className={`rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold border transition cursor-pointer ${
-                        active
-                          ? isLight
-                            ? 'bg-[#0b2858] text-white border-transparent shadow'
-                            : 'bg-[#8dc9f6] text-[#0b2858] border-transparent shadow'
-                          : isLight
-                            ? 'bg-white/70 hover:bg-white border-[#0b2858]/12'
-                            : 'bg-white/8 hover:bg-white/15 border-white/12'
-                      }`}
-                    >
-                      {active ? '✓ ' : ''}
-                      {lang === 'th' ? item.nameTh : item.nameEn}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* 4. Sound Effects + MyInstants */}
-            <div className="space-y-2 pt-3 border-t border-current/10">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold opacity-80 inline-flex items-center gap-1.5">
-                  <Volume2 className="h-3.5 w-3.5" />
-                  {lang === 'th' ? '4. เสียงประกอบ' : '4. Sound Effect'}
-                </span>
-                <a
-                  href={myInstantsHref}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold opacity-75 hover:opacity-100 underline underline-offset-2"
-                >
-                  โหลดเสียงฟรี MyInstants
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-              </div>
-
-              <div className="flex flex-wrap gap-2">
-                {SFX_META.map((s) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => {
-                      setCombo((c) => ({ ...c, sfx: s.id }));
-                      triggerPlay(s.id);
-                    }}
-                    className={`rounded-xl px-3 py-1.5 text-xs font-semibold border cursor-pointer ${
-                      combo.sfx === s.id
-                        ? isLight
-                          ? 'bg-[#0b2858] text-white border-transparent'
-                          : 'bg-[#8dc9f6] text-[#0b2858] border-transparent'
-                        : isLight
-                          ? 'bg-white/70 border-[#0b2858]/12'
-                          : 'bg-white/8 border-white/12'
-                    }`}
-                  >
-                    {lang === 'th' ? s.labelTh : s.labelEn}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Expandable Advanced Drawer */}
-            <div className="pt-1">
-              <button
-                type="button"
-                onClick={() => setShowAdvanced((v) => !v)}
-                className={`w-full flex items-center justify-between rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold border transition cursor-pointer ${
-                  isLight
-                    ? 'bg-white/75 hover:bg-white border-[#0b2858]/15'
-                    : 'bg-white/8 hover:bg-white/14 border-white/15'
-                }`}
-              >
-                <span className="inline-flex items-center gap-2">
-                  <SlidersHorizontal className="h-4 w-4 opacity-75" />
-                  ปรับละเอียด (สี RGB, ฟอนต์ Google, ค้นหา, รูปตัวเอง)
-                </span>
-                {showAdvanced ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-              </button>
-
-              <AnimatePresence initial={false}>
-                {showAdvanced && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.25 }}
-                    className="overflow-hidden"
-                  >
-                    <div
-                      className={`mt-3 rounded-2xl p-4 space-y-4 border ${
-                        isLight ? 'bg-white/75 border-[#0b2858]/12' : 'bg-black/25 border-white/12'
-                      }`}
-                    >
-                      <div className="relative">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 opacity-50" />
-                        <input
-                          type="text"
-                          value={search}
-                          onChange={(e) => setSearch(e.target.value)}
-                          placeholder="ค้นหาท่า Motion เช่น เฟด, เบลอ, หมุน, ลอย, ซูม..."
-                          className={`w-full rounded-xl pl-8 pr-3 py-2 text-xs outline-none border ${
-                            isLight
-                              ? 'bg-white border-[#0b2858]/15 text-[#0b2858]'
-                              : 'bg-black/30 border-white/15 text-white'
-                          }`}
-                        />
-                      </div>
-
-                      {combo.category === 'subtitle' ? (
-                        <>
-                          <div className="space-y-2">
-                            <div className="text-xs font-bold opacity-75">แก้ข้อความ 3 ประโยค</div>
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                              {subLines.map((line, i) => (
-                                <input
-                                  key={i}
-                                  type="text"
-                                  value={line}
-                                  onChange={(e) => {
-                                    const next: [string, string, string] = [
-                                      subLines[0],
-                                      subLines[1],
-                                      subLines[2],
-                                    ];
-                                    next[i] = e.target.value;
-                                    setSubLines(next);
-                                  }}
-                                  placeholder={`ประโยค ${i + 1}`}
-                                  className={`rounded-xl px-3 py-2 text-xs font-medium outline-none border ${
-                                    isLight
-                                      ? 'bg-white border-[#0b2858]/15 text-[#0b2858]'
-                                      : 'bg-black/30 border-white/15 text-white'
-                                  }`}
-                                />
-                              ))}
-                            </div>
-                          </div>
-
-                          <div className="space-y-2">
-                            <div className="text-xs font-bold opacity-75">ฟอนต์ (Google Fonts)</div>
-                            <div className="flex flex-wrap gap-1.5">
-                              {GOOGLE_FONTS.map((f) => (
-                                <button
-                                  key={f.id}
-                                  type="button"
-                                  onClick={() => {
-                                    setSelectedFontId(f.id);
-                                    triggerPlay();
-                                  }}
-                                  className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold border cursor-pointer ${
-                                    selectedFontId === f.id
-                                      ? 'bg-[#0b2858] text-white border-transparent'
-                                      : isLight
-                                        ? 'bg-white border-[#0b2858]/12'
-                                        : 'bg-white/8 border-white/12'
-                                  }`}
-                                >
-                                  {f.label}
-                                </button>
-                              ))}
-                            </div>
-                            <div className="flex gap-2">
-                              <input
-                                type="text"
-                                value={customGoogleFont}
-                                onChange={(e) => setCustomGoogleFont(e.target.value)}
-                                placeholder="พิมพ์ชื่อ Google Font อื่น เช่น Sarabun, Pridi..."
-                                className={`flex-1 rounded-xl px-3 py-1.5 text-xs outline-none border ${
-                                  isLight
-                                    ? 'bg-white border-[#0b2858]/15 text-[#0b2858]'
-                                    : 'bg-black/30 border-white/15 text-white'
-                                }`}
-                              />
-                              <button
-                                type="button"
-                                onClick={handleApplyCustomFont}
-                                className="rounded-xl bg-[#0b2858] text-white px-3 py-1.5 text-xs font-bold cursor-pointer"
-                              >
-                                โหลดฟอนต์
-                              </button>
-                            </div>
-                          </div>
-
-                          <div className="space-y-2">
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs font-bold opacity-75">สีซับไตเติ้ล (HEX / RGB)</span>
-                              <button
-                                type="button"
-                                onClick={handleCopyColor}
-                                className="inline-flex items-center gap-1 text-[11px] font-semibold opacity-80 hover:opacity-100 cursor-pointer"
-                              >
-                                {copiedColor ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
-                                {copiedColor ? 'คัดลอกโค้ดสีแล้ว' : 'คัดลอก RGB / HEX'}
-                              </button>
-                            </div>
-
-                            <div className="flex flex-wrap items-center gap-3">
-                              {COLOR_SWATCHES.map((sw) => (
-                                <button
-                                  key={sw.name}
-                                  type="button"
-                                  onClick={() => {
-                                    setSubBgHex(sw.bg);
-                                    setSubTextHex(sw.text);
-                                  }}
-                                  title={sw.name}
-                                  className="h-6 w-6 rounded-full border border-black/20 cursor-pointer"
-                                  style={{ backgroundColor: sw.bg }}
-                                />
-                              ))}
-
-                              <label className="inline-flex items-center gap-1.5 text-xs font-mono">
-                                <span>พื้น:</span>
-                                <input
-                                  type="color"
-                                  value={subBgHex}
-                                  onChange={(e) => setSubBgHex(e.target.value)}
-                                  className="h-7 w-7 rounded cursor-pointer border-0 bg-transparent"
-                                />
-                                <span className="opacity-75">{hexToRgbString(subBgHex)}</span>
-                              </label>
-
-                              <label className="inline-flex items-center gap-1.5 text-xs font-mono">
-                                <span>อักษร:</span>
-                                <input
-                                  type="color"
-                                  value={subTextHex}
-                                  onChange={(e) => setSubTextHex(e.target.value)}
-                                  className="h-7 w-7 rounded cursor-pointer border-0 bg-transparent"
-                                />
-                              </label>
-                            </div>
-                          </div>
-                        </>
-                      ) : (
-                        <div className="space-y-3">
-                          <div className="flex flex-wrap items-center justify-between gap-3">
-                            <div className="flex items-center gap-1.5">
-                              {(['glass', 'polaroid', 'floating'] as const).map((fr) => (
-                                <button
-                                  key={fr}
-                                  type="button"
-                                  onClick={() => {
-                                    setInsertFrame(fr);
-                                    triggerPlay();
-                                  }}
-                                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold border cursor-pointer ${
-                                    insertFrame === fr
-                                      ? 'bg-[#0b2858] text-white border-transparent'
-                                      : isLight
-                                        ? 'bg-white border-[#0b2858]/12'
-                                        : 'bg-white/8 border-white/12'
-                                  }`}
-                                >
-                                  {fr === 'glass' ? 'Glass Card' : fr === 'polaroid' ? 'Polaroid' : 'Clean'}
-                                </button>
-                              ))}
-                            </div>
-
-                            <input
-                              ref={fileInputRef}
-                              type="file"
-                              accept="image/*"
-                              onChange={handleImageUpload}
-                              className="hidden"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => fileInputRef.current?.click()}
-                              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0b2858] text-white px-3.5 py-2 text-xs font-semibold cursor-pointer"
-                            >
-                              <Upload className="h-3.5 w-3.5" />
-                              อัปโหลดรูปตัวเอง
-                            </button>
-                          </div>
-
-                          {imageCount > 1 && (
-                            <div className="space-y-1">
-                              <div className="flex justify-between text-xs">
-                                <span className="opacity-75">ระยะห่างการเด้งทีละใบ (Stagger)</span>
-                                <span className="font-mono font-semibold">{staggerMs}ms</span>
-                              </div>
-                              <input
-                                type="range"
-                                min={0}
-                                max={260}
-                                step={10}
-                                value={staggerMs}
-                                onChange={(e) => {
-                                  setStaggerMs(Number(e.target.value));
-                                  triggerPlay();
-                                }}
-                                className="w-full accent-[#0b2858] cursor-pointer"
-                              />
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          </div>
-
-          {/* RIGHT: Aspect-Aware Live Preview Stage (16:9 Long / 9:16 Short) + Deconstruct + Share */}
-          <div className="lg:col-span-6 flex flex-col justify-between gap-4">
+          {/* RIGHT PANEL (STICKY): Instant Live Stage + Exact Effect Names for AI Agents */}
+          <div className="lg:col-span-7 lg:sticky lg:top-20 flex flex-col gap-3.5">
             {/* Aspect Ratio & Safe Zone Toolbar */}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div
@@ -959,7 +906,7 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
                   }`}
                 >
                   <Monitor className="h-3.5 w-3.5" />
-                  16:9 แนวนอน (Long)
+                  16:9 แนวนอน
                 </button>
                 <button
                   type="button"
@@ -974,7 +921,7 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
                   }`}
                 >
                   <Smartphone className="h-3.5 w-3.5" />
-                  9:16 แนวตั้ง (Short)
+                  9:16 แนวตั้ง
                 </button>
               </div>
 
@@ -994,8 +941,8 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
               </button>
             </div>
 
-            {/* Aspect-Aware Preview Container */}
-            <div className="flex items-center justify-center rounded-[24px] bg-[#040e22]/55 border border-white/10 p-4 min-h-[340px]">
+            {/* Live Stage Container */}
+            <div className="flex items-center justify-center rounded-[22px] bg-[#040e22]/55 border border-white/10 p-3.5 min-h-[300px]">
               <div
                 onClick={() => {
                   if (combo.category === 'subtitle') setActiveLineIdx((i) => (i + 1) % 3);
@@ -1003,8 +950,8 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
                 }}
                 className={`relative bg-[#071734] text-white border border-white/20 flex flex-col items-center justify-center overflow-hidden cursor-pointer select-none shadow-2xl transition-all duration-300 ${
                   aspect === '9:16'
-                    ? 'w-[228px] h-[405px] rounded-[28px] px-3 pt-14 pb-28'
-                    : 'w-full min-h-[290px] aspect-video rounded-[20px] p-6'
+                    ? 'w-[216px] h-[384px] rounded-[26px] px-3 pt-12 pb-24'
+                    : 'w-full min-h-[270px] aspect-video rounded-[18px] p-6'
                 }`}
               >
                 <div
@@ -1012,35 +959,22 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
                   style={{ '--dot-color': 'rgba(176, 209, 242, 1)', opacity: 0.08 } as React.CSSProperties}
                 />
 
-                {/* Authentic Safe Zone Overlay Guides */}
                 {showSafeZone && aspect === '9:16' && (
                   <div className="pointer-events-none absolute inset-0 z-20">
-                    {/* Top 14% platform tabs zone */}
-                    <div className="absolute inset-x-0 top-0 h-[14%] bg-rose-500/12 border-b border-dashed border-rose-300/45 flex items-end justify-center pb-1">
-                      <span className="font-mono text-[8px] text-rose-200/80">TOP 14% UI</span>
+                    <div className="absolute inset-x-0 top-0 h-[14%] bg-rose-500/12 border-b border-dashed border-rose-300/45 flex items-end justify-center pb-0.5">
+                      <span className="font-mono text-[8px] text-rose-200/80">TOP 14%</span>
                     </div>
-                    {/* Right 14% TikTok/Reels action buttons */}
-                    <div className="absolute top-[42%] right-0 bottom-[28%] w-[15%] bg-rose-500/12 border-l border-dashed border-rose-300/45 flex flex-col items-center justify-center gap-2">
-                      <span className="h-3.5 w-3.5 rounded-full bg-white/20" />
-                      <span className="h-3.5 w-3.5 rounded-full bg-white/20" />
-                      <span className="h-3.5 w-3.5 rounded-full bg-white/20" />
-                    </div>
-                    {/* Bottom 30% caption & username zone */}
-                    <div className="absolute inset-x-0 bottom-0 h-[28%] bg-rose-500/14 border-t border-dashed border-rose-300/45 flex items-start justify-center pt-1.5">
-                      <span className="font-mono text-[8px] text-rose-200/85">BOTTOM 30% CAPTION ZONE</span>
+                    <div className="absolute top-[42%] right-0 bottom-[28%] w-[15%] bg-rose-500/12 border-l border-dashed border-rose-300/45" />
+                    <div className="absolute inset-x-0 bottom-0 h-[28%] bg-rose-500/14 border-t border-dashed border-rose-300/45 flex items-start justify-center pt-1">
+                      <span className="font-mono text-[8px] text-rose-200/85">BOTTOM 30% UI</span>
                     </div>
                   </div>
                 )}
 
                 {showSafeZone && aspect === '16:9' && (
-                  <div className="pointer-events-none absolute inset-[5%] z-20 border border-dashed border-[#8dc9f6]/35 rounded-lg">
-                    <span className="absolute bottom-1.5 right-2 font-mono text-[8px] text-[#8dc9f6]/65">
-                      16:9 TITLE SAFE (5%)
-                    </span>
-                  </div>
+                  <div className="pointer-events-none absolute inset-[5%] z-20 border border-dashed border-[#8dc9f6]/35 rounded-lg" />
                 )}
 
-                {/* Top Stage Action Controls */}
                 <div className="absolute top-3 left-3 right-3 z-30 flex items-center justify-between gap-2">
                   {combo.category === 'subtitle' ? (
                     <button
@@ -1078,7 +1012,6 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
                   </button>
                 </div>
 
-                {/* Live Animated Content */}
                 {combo.category === 'subtitle' ? (
                   <SubtitleStage
                     playKey={playKey}
@@ -1105,105 +1038,71 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
               </div>
             </div>
 
-            {/* Format-Specific Video Editing Craft Tip */}
-            <div
-              className={`rounded-xl px-3.5 py-2.5 text-[11px] leading-relaxed border ${
-                isLight
-                  ? 'bg-[#0b2858]/6 border-[#0b2858]/10 text-[#0b2858]'
-                  : 'bg-white/8 border-white/12 text-[#d8e9f8]'
-              }`}
-            >
-              <strong>ทิปตัดต่อ ({aspect}):</strong>{' '}
-              {aspect === '9:16'
-                ? combo.category === 'subtitle'
-                  ? 'วิดีโอแนวตั้งควรวางซับให้อยู่เหนือโซนล่าง 30% และเว้นขอบขวา 15% เพื่อไม่ให้โดนปุ่ม TikTok/Reels บัง'
-                  : imageCount === 2
-                    ? 'Insert 2 ภาพบนมือถือควรวางซ้อนบน-ล่างแทนซ้าย-ขวา ภาพจะใหญ่และอ่านง่ายกว่า'
-                    : imageCount === 3
-                      ? 'Insert 3 ภาพบนมือถือควรเรียงแนวตั้งไล่ทีละใบ หรือกางพัดกระชับให้ใบกลางเด่นอยู่ใน Safe Zone'
-                      : imageCount === 4
-                        ? 'Insert 4 ภาพบนมือถือใช้ตาราง 2×2 ทรงกระชับเหนือโซนล่าง จะไม่โดนชื่อช่องบัง'
-                        : 'Insert 1 ภาพบนมือถือวางช่วงกลางค่อนบน เหลือพื้นที่ด้านล่างให้ซับไตเติ้ลหายใจ'
-                : combo.category === 'subtitle'
-                  ? 'วิดีโอแนวนอน 16:9 วางซับช่วงล่างได้เต็มพื้นที่ เว้นขอบปลอดภัย 5% รอบกรอบ'
-                  : imageCount === 2
-                    ? 'Insert 2 ภาพบน 16:9 ใช้ซ้าย-ขวาชนกันเหมาะที่สุดสำหรับเทียบ Before/After'
-                    : imageCount === 3
-                      ? 'Insert 3 ภาพบน 16:9 เรียงแถวแนวนอน 1→2→3 ไล่จังหวะ +120ms ดูเป็นลำดับเรื่องราว'
-                      : imageCount === 4
-                        ? 'Insert 4 ภาพบน 16:9 กางเป็นตาราง 2×2 หรือโปรย Polaroid กว้างเต็มเฟรมได้เต็มที่'
-                        : 'Insert 1 ภาพบน 16:9 ใช้ขนาดใหญ่พร้อมลอยเบา ๆ หรือซูมช้าแบบ Ken Burns'}
-            </div>
-
-            {/* Active Multi-Layer Deconstruct Strip */}
+            {/* EXACT EFFECT NAMES FOR AI AGENTS / SELF-LEARNING */}
             <div
               className={`rounded-2xl p-4 border space-y-3 ${
-                isLight ? 'bg-white/85 border-[#0b2858]/12' : 'bg-black/30 border-white/14'
+                isLight ? 'bg-white/90 border-[#0b2858]/12' : 'bg-black/35 border-white/14'
               }`}
             >
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider opacity-70">
-                  <Layers className="h-3.5 w-3.5" />
-                  แกะสูตรที่ผสมอยู่
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider opacity-80">
+                  <Terminal className="h-3.5 w-3.5" />
+                  ชื่อเอฟเฟกต์ที่ซีนนี้ใช้ (นำไปบอก AI Agent / ทำเป็นสกิลต่อได้)
                 </span>
-                <span className="font-mono text-[10px] opacity-60">
-                  {combo.entrances.length + combo.idles.length} เอฟเฟกต์
+                <span className="font-mono text-[10px] opacity-55">
+                  <Layers className="inline h-3 w-3 mr-1" />
+                  {effectTermsToTellAgent.length} ส่วนประกอบ
                 </span>
               </div>
 
-              <div className="flex flex-wrap gap-1.5 text-xs">
-                {activeEntranceLabels.length > 0 ? (
-                  activeEntranceLabels.map((lbl) => (
-                    <span
-                      key={lbl}
-                      className={`rounded-lg px-2.5 py-1 font-semibold ${
-                        isLight ? 'bg-[#0b2858] text-white' : 'bg-[#8dc9f6] text-[#0b2858]'
-                      }`}
-                    >
-                      {lbl}
-                    </span>
-                  ))
-                ) : (
-                  <span className="rounded-lg px-2.5 py-1 opacity-60 border border-current/15">
-                    ไม่ใส่ท่าเปิดตัว (นิ่ง)
-                  </span>
-                )}
-
-                {combo.entrances.length > 0 && (
-                  <span className="rounded-lg px-2.5 py-1 font-semibold border border-current/20">
-                    จังหวะ: {lang === 'th' ? timingObj.nameTh : timingObj.nameEn}
-                  </span>
-                )}
-
-                {activeIdleLabels.map((lbl) => (
+              <div className="flex flex-wrap gap-1.5">
+                {effectTermsToTellAgent.map((term) => (
                   <span
-                    key={lbl}
-                    className={`rounded-lg px-2.5 py-1 font-semibold ${
-                      isLight ? 'bg-[#0b2858]/12 text-[#0b2858]' : 'bg-white/15 text-white'
+                    key={term}
+                    className={`rounded-lg px-2.5 py-1 font-mono text-[11px] font-semibold ${
+                      isLight
+                        ? 'bg-[#0b2858] text-white'
+                        : 'bg-[#8dc9f6]/20 text-[#cfe6ff] border border-[#8dc9f6]/35'
                     }`}
                   >
-                    → {lbl}
+                    {term}
                   </span>
                 ))}
-
-                {combo.sfx !== 'none' && (
-                  <span className="rounded-lg px-2.5 py-1 font-semibold border border-current/20">
-                    เสียง: {lang === 'th' ? sfxObj.labelTh : sfxObj.labelEn}
-                  </span>
-                )}
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-current/10">
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
-                    onClick={handleShareLink}
+                    onClick={handleCopyWording}
                     className="inline-flex items-center gap-1.5 rounded-xl bg-[#0b2858] hover:bg-[#174386] text-white px-4 py-2 text-xs font-bold shadow cursor-pointer"
+                  >
+                    {copiedWording ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-[#8dc9f6]" />
+                        คัดลอกชื่อเอฟเฟกต์แล้ว!
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        คัดลอกชื่อเอฟเฟกต์
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleShareLink}
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold border cursor-pointer ${
+                      isLight
+                        ? 'bg-white border-[#0b2858]/15 hover:bg-[#0b2858]/5'
+                        : 'bg-white/10 border-white/15 hover:bg-white/18'
+                    }`}
                   >
                     {copiedShare ? (
                       <>
-                        <Check className="h-3.5 w-3.5 text-[#8dc9f6]" />
-                        คัดลอกลิงก์แชร์แล้ว!
+                        <Check className="h-3.5 w-3.5 text-emerald-500" />
+                        คัดลอกลิงก์แล้ว
                       </>
                     ) : (
                       <>
@@ -1212,32 +1111,10 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
                       </>
                     )}
                   </button>
-
-                  <button
-                    type="button"
-                    onClick={handleCopyWording}
-                    className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold border cursor-pointer ${
-                      isLight
-                        ? 'bg-white border-[#0b2858]/15 hover:bg-[#0b2858]/5'
-                        : 'bg-white/10 border-white/15 hover:bg-white/18'
-                    }`}
-                  >
-                    {copiedWording ? (
-                      <>
-                        <Check className="h-3.5 w-3.5 text-emerald-500" />
-                        คัดลอกแล้ว
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5" />
-                        คัดลอกสูตร
-                      </>
-                    )}
-                  </button>
                 </div>
 
                 <span className="font-mono text-[10px] opacity-55">
-                  TODO: AI Prompt ไส้ใน (รอบถัดไป)
+                  TODO: Format Export / Prompt ไส้ใน
                 </span>
               </div>
             </div>

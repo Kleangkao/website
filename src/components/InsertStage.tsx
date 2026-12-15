@@ -102,6 +102,11 @@ export const InsertStage: React.FC<InsertStageProps> = ({
     if (layout === 'cutout' && imageCount === 1) {
       return { rotate: -3, rotateY: 0, x: 0, y: 0, scale: 1 };
     }
+    if (layout === 'crossSwap' && imageCount === 2) {
+      return idx === 0
+        ? { rotate: -4, rotateY: 0, x: isVertical ? -10 : -16, y: -8, scale: 0.94 }
+        : { rotate: 3, rotateY: 0, x: isVertical ? 10 : 16, y: 10, scale: 1.04 };
+    }
     if (layout === 'fan' && imageCount === 2) {
       if (isVertical) {
         return { rotate: idx === 0 ? -5 : 5, rotateY: 0, x: idx === 0 ? -8 : 8, y: 0, scale: 1 };
@@ -168,27 +173,31 @@ export const InsertStage: React.FC<InsertStageProps> = ({
     ? imageCount === 1
       ? 'flex items-center justify-center'
       : imageCount === 2
-        ? layout === 'fan'
-          ? 'flex flex-col items-center justify-center -space-y-4'
+        ? layout === 'fan' || layout === 'crossSwap'
+          ? 'flex flex-col items-center justify-center -space-y-6'
           : 'flex flex-col items-center justify-center gap-2.5'
         : imageCount === 3
           ? layout === 'fan'
             ? 'flex items-center justify-center -space-x-6'
             : 'flex flex-col items-center justify-center gap-2'
-          : 'grid grid-cols-2 gap-2 max-w-[196px]'
+          : layout === 'moodboard'
+            ? 'grid grid-cols-3 gap-1.5 max-w-[196px]'
+            : 'grid grid-cols-2 gap-2 max-w-[196px]'
     : imageCount === 1
       ? 'flex items-center justify-center'
       : imageCount === 2
-        ? layout === 'fan'
-          ? 'flex items-center justify-center -space-x-4'
+        ? layout === 'fan' || layout === 'crossSwap'
+          ? 'flex items-center justify-center -space-x-6'
           : 'grid grid-cols-2 gap-4 max-w-[350px]'
         : imageCount === 3
           ? layout === 'fan'
             ? 'flex items-center justify-center -space-x-5'
             : 'grid grid-cols-3 gap-2.5 max-w-[400px]'
-          : layout === 'scatter'
-            ? 'grid grid-cols-2 gap-2 max-w-[310px]'
-            : 'grid grid-cols-2 gap-3 max-w-[320px]';
+          : layout === 'moodboard'
+            ? 'grid grid-cols-3 gap-2 max-w-[360px]'
+            : layout === 'scatter'
+              ? 'grid grid-cols-2 gap-2 max-w-[310px]'
+              : 'grid grid-cols-2 gap-3 max-w-[320px]';
 
   const cardSizeClass = isVertical
     ? imageCount === 1
@@ -199,14 +208,18 @@ export const InsertStage: React.FC<InsertStageProps> = ({
           ? layout === 'fan'
             ? 'w-20'
             : 'w-36'
-          : 'w-[90px]'
+          : layout === 'moodboard'
+            ? 'w-full'
+            : 'w-[90px]'
     : imageCount === 1
       ? 'w-56'
       : imageCount === 2
         ? 'w-36 sm:w-40'
         : imageCount === 3
           ? 'w-28 sm:w-32'
-          : 'w-32 sm:w-36';
+          : layout === 'moodboard'
+            ? 'w-full'
+            : 'w-32 sm:w-36';
 
   const thumbHeight = isVertical
     ? imageCount === 1
@@ -231,6 +244,13 @@ export const InsertStage: React.FC<InsertStageProps> = ({
       className={`relative z-10 w-full flex items-center justify-center ${containerClass}`}
       style={{ perspective: '900px' }}
     >
+      {/* Spotlight halo behind single spotlight preset */}
+      {imageCount === 1 && layout === 'spotlight' && (
+        <div
+          className="pointer-events-none absolute h-44 w-44 rounded-full blur-3xl opacity-55"
+          style={{ background: 'radial-gradient(circle, #8dc9f6 0%, transparent 70%)' }}
+        />
+      )}
       {/* Viral VS Divider Badge for 2-image comparison */}
       {imageCount === 2 && layout === 'vsSplit' && (
         <motion.span
