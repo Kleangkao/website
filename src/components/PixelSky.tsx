@@ -249,13 +249,13 @@ export const PixelSky: React.FC<PixelSkyProps> = ({ palette }) => {
           }}
         />
 
-        {/* Authentic Conic-Gradient 8px Square-Dot Matrix */}
+        {/* Authentic Finagotchi Square-Dot Matrix — subtle opacity & fades out smoothly on scroll */}
         <div
-          className="square-dot-matrix absolute inset-0"
+          className="square-dot-matrix absolute inset-0 transition-opacity duration-300"
           style={
             {
               '--dot-color': rgbStr(palette.dotColor),
-              opacity: palette.dotOpacity,
+              opacity: Math.min(0.085, palette.dotOpacity) * Math.max(0, 1 - scrollY / 520),
             } as React.CSSProperties
           }
         />
