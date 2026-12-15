@@ -22,43 +22,24 @@ import {
 import { playSfx, type SfxType } from '../utils/sfx';
 import { GOOGLE_FONTS, loadGoogleFont, hexToRgbString } from '../utils/fontsAndColor';
 import type { SkyPalette } from '../utils/timeTheme';
+import {
+  MOTION_ADDONS,
+  isCategory,
+  isEntranceId,
+  isFeelId,
+  isIdleId,
+  isSfxType,
+  isInsertFrame,
+  type Category,
+  type ComboMotionConfig,
+  type EntranceId,
+  type FeelId,
+  type IdleId,
+  type InsertFrame,
+  type LangMode,
+} from '../types/combo';
 
-type Category = 'subtitle' | 'insert';
-type InsertFrame = 'glass' | 'polaroid' | 'floating';
-type LangMode = 'th' | 'en';
-
-interface MotionAddon {
-  id: string;
-  group: 'entrance' | 'feel' | 'idle';
-  categories: Category[];
-  nameTh: string;
-  nameEn: string;
-  keywords: string;
-  explainTh: string;
-}
-
-const MOTION_ADDONS: MotionAddon[] = [
-  // Entrance
-  { id: 'popup', group: 'entrance', categories: ['subtitle', 'insert'], nameTh: 'ป๊อปอัพ', nameEn: 'Pop-up', keywords: 'pop up popup scale เด้ง โผล่ ขยาย', explainTh: 'ขยายตัวขึ้นมาจากขนาดเล็ก' },
-  { id: 'popin', group: 'entrance', categories: ['subtitle'], nameTh: 'ป๊อปอิน', nameEn: 'Pop-in', keywords: 'pop in zoom เข้า กระชับ', explainTh: 'หดจากใหญ่ลงมาพอดีกรอบ' },
-  { id: 'slideUp', group: 'entrance', categories: ['subtitle', 'insert'], nameTh: 'สไลด์ขึ้น', nameEn: 'Slide Up', keywords: 'slide up bottom เลื่อนขึ้น ล่าง บน', explainTh: 'เลื่อนขึ้นมาจากด้านล่าง' },
-  { id: 'slideDown', group: 'entrance', categories: ['subtitle'], nameTh: 'สไลด์ลง', nameEn: 'Slide Down', keywords: 'slide down top เลื่อนลง บน ล่าง', explainTh: 'เลื่อนลงมาจากด้านบน' },
-  { id: 'slideLeft', group: 'entrance', categories: ['insert'], nameTh: 'สไลด์ข้าง', nameEn: 'Slide Side', keywords: 'slide side left เลื่อนข้าง', explainTh: 'สไลด์พุ่งเข้ามาจากด้านข้าง' },
-  { id: 'fadeIn', group: 'entrance', categories: ['subtitle', 'insert'], nameTh: 'เฟดเข้า', nameEn: 'Fade In', keywords: 'fade in opacity เฟด ค่อยๆ', explainTh: 'ค่อย ๆ ปรากฏจากโปร่งใส' },
-
-  // Feel
-  { id: 'bounce', group: 'feel', categories: ['subtitle', 'insert'], nameTh: 'เด้งดึ๋ง', nameEn: 'Spring Bounce', keywords: 'bounce spring เด้ง น่ารัก', explainTh: 'เลยจุดหมายเล็กน้อยแล้วเด้งกลับ' },
-  { id: 'smooth', group: 'feel', categories: ['subtitle', 'insert'], nameTh: 'นุ่มนวล', nameEn: 'Smooth Ease', keywords: 'smooth ease out นุ่ม ลื่น', explainTh: 'เข้าไวแล้วค่อย ๆ ชะลอหยุดนิ่ง' },
-  { id: 'snap', group: 'feel', categories: ['subtitle', 'insert'], nameTh: 'ฉับไว', nameEn: 'Fast Snap', keywords: 'snap fast quick เร็ว ตัดต่อ', explainTh: 'เข้าจุดหมายรวดเร็วทันใจ' },
-
-  // Idle
-  { id: 'none', group: 'idle', categories: ['subtitle', 'insert'], nameTh: 'นิ่งหลังเข้า', nameEn: 'Static Hold', keywords: 'none static นิ่ง', explainTh: 'หยุดนิ่งหลังแอนิเมชันเข้าเสร็จ' },
-  { id: 'float', group: 'idle', categories: ['subtitle', 'insert'], nameTh: 'ลอยเบา ๆ', nameEn: 'Gentle Float', keywords: 'float hover ลอย ขยับ', explainTh: 'ลอยขึ้นลงเบา ๆ ต่อเนื่อง' },
-  { id: 'slowScale', group: 'idle', categories: ['insert'], nameTh: 'ซูมเข้าช้า ๆ', nameEn: 'Slow Scale-up', keywords: 'scale zoom ken burns ช้า ซูม', explainTh: 'ค่อย ๆ ซูมขยายช้า ๆ แบบภาพยนตร์' },
-  { id: 'wiggle', group: 'idle', categories: ['subtitle', 'insert'], nameTh: 'ขยับเอียง', nameEn: 'Micro Wiggle', keywords: 'wiggle tilt เอียง ขยับ', explainTh: 'เอียงซ้ายขวาเบา ๆ เพิ่มลูกเล่น' },
-];
-
-const SFX_LIST: { id: SfxType; labelTh: string; labelEn: string; myInstantsQuery: string }[] = [
+const SFX_LIST: readonly { id: SfxType; labelTh: string; labelEn: string; myInstantsQuery: string }[] = [
   { id: 'pop', labelTh: 'ป๊อป', labelEn: 'Pop', myInstantsQuery: 'pop' },
   { id: 'whoosh', labelTh: 'วูบ', labelEn: 'Whoosh', myInstantsQuery: 'whoosh' },
   { id: 'click', labelTh: 'คลิก', labelEn: 'Click', myInstantsQuery: 'mouse+click' },
@@ -71,19 +52,30 @@ const COLOR_SWATCHES = [
   { bg: '#fde067', text: '#1c1917', name: 'Warm Gold' },
   { bg: '#ffffff', text: '#0b192c', name: 'Clean White' },
   { bg: '#0f172a', text: '#ffffff', name: 'Dark Pill' },
-];
+] as const;
 
 interface MotionComboBuilderProps {
   palette: SkyPalette;
+  externalPreset?: { config: ComboMotionConfig; seq: number } | null;
 }
 
-export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette }) => {
-  const [category, setCategory] = useState<Category>('subtitle');
+export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
+  palette,
+  externalPreset,
+}) => {
+  const [combo, setCombo] = useState<ComboMotionConfig>({
+    category: 'subtitle',
+    entrance: 'popup',
+    withFade: true,
+    feel: 'bounce',
+    idle: 'none',
+    sfx: 'pop',
+  });
   const [lang, setLang] = useState<LangMode>('th');
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [search, setSearch] = useState('');
 
-  // Subtitle 3-Line Continuous Loop State
+  // Subtitle 3-Line Continuous Loop
   const [subLines, setSubLines] = useState<[string, string, string]>([
     'สวัสดีทุกคน!',
     'ลองผสมท่า Motion กัน',
@@ -92,7 +84,7 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
   const [activeLineIdx, setActiveLineIdx] = useState(0);
   const [autoLoopSub, setAutoLoopSub] = useState(true);
 
-  // Subtitle Font & RGB Color State
+  // Subtitle Font & RGB Color
   const [selectedFontId, setSelectedFontId] = useState('noto');
   const [customGoogleFont, setCustomGoogleFont] = useState('');
   const [subBgHex, setSubBgHex] = useState('#8dc9f6');
@@ -104,83 +96,81 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
   const [customImageUrl, setCustomImageUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Motion Add-ons + SFX
-  const [entrance, setEntrance] = useState('popup');
-  const [withFade, setWithFade] = useState(true);
-  const [feel, setFeel] = useState('bounce');
-  const [idle, setIdle] = useState('none');
-  const [sfx, setSfx] = useState<SfxType>('pop');
-
   const [playKey, setPlayKey] = useState(0);
   const [copiedWording, setCopiedWording] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
 
-  // Hydrate shared combo from URL query params
+  // Apply preset clicked from Hero 3D Wheel
+  useEffect(() => {
+    if (!externalPreset) return;
+    setCombo(externalPreset.config);
+    setPlayKey((k) => k + 1);
+    playSfx(externalPreset.config.sfx);
+  }, [externalPreset]);
+
+  // Safe URL hydration with runtime type guards (no unsafe `as` casts)
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
-      const cat = params.get('cat');
-      if (cat === 'subtitle' || cat === 'insert') setCategory(cat);
-      const ent = params.get('ent');
-      if (ent) setEntrance(ent);
-      const fl = params.get('feel');
-      if (fl) setFeel(fl);
-      const idl = params.get('idle');
-      if (idl) setIdle(idl);
-      const fd = params.get('fade');
-      if (fd === '0' || fd === '1') setWithFade(fd === '1');
-      const sx = params.get('sfx') as SfxType | null;
-      if (sx && SFX_LIST.some((s) => s.id === sx)) setSfx(sx);
+      setCombo((prev) => {
+        const cat = params.get('cat');
+        const ent = params.get('ent');
+        const fl = params.get('feel');
+        const idl = params.get('idle');
+        const fd = params.get('fade');
+        const sx = params.get('sfx');
+        return {
+          category: isCategory(cat) ? cat : prev.category,
+          entrance: isEntranceId(ent) ? ent : prev.entrance,
+          feel: isFeelId(fl) ? fl : prev.feel,
+          idle: isIdleId(idl) ? idl : prev.idle,
+          withFade: fd === '0' ? false : fd === '1' ? true : prev.withFade,
+          sfx: isSfxType(sx) ? sx : prev.sfx,
+        };
+      });
       const bg = params.get('bg');
       if (bg && /^#[0-9a-fA-F]{6}$/.test(bg)) setSubBgHex(bg);
       const tc = params.get('tc');
       if (tc && /^#[0-9a-fA-F]{6}$/.test(tc)) setSubTextHex(tc);
       const fn = params.get('font');
       if (fn) setSelectedFontId(fn);
+      const fr = params.get('frame');
+      if (isInsertFrame(fr)) setInsertFrame(fr);
     } catch {
-      // Ignore in sandboxed iframe
+      // Ignore URL parse errors in sandboxed iframes
     }
   }, []);
 
-  // Load selected Google Font dynamically
   useEffect(() => {
     const found = GOOGLE_FONTS.find((f) => f.id === selectedFontId);
     if (found) loadGoogleFont(found.googleFamily);
   }, [selectedFontId]);
 
-  // Continuous 3-line subtitle loop timer (shows continuity!)
   useEffect(() => {
-    if (category !== 'subtitle' || !autoLoopSub) return;
+    if (combo.category !== 'subtitle' || !autoLoopSub) return;
     const interval = setInterval(() => {
       setActiveLineIdx((prev) => (prev + 1) % 3);
       setPlayKey((k) => k + 1);
     }, 2100);
     return () => clearInterval(interval);
-  }, [category, autoLoopSub]);
+  }, [combo.category, autoLoopSub]);
 
   const isLight = palette.isDarkText;
   const panelClass = isLight ? 'atmo-panel-light text-[#0b2858]' : 'atmo-panel-dark text-white';
 
-  const switchCategory = (next: Category) => {
-    setCategory(next);
-    setSearch('');
-    if (next === 'subtitle') {
-      setEntrance('popup');
-      setFeel('bounce');
-      setIdle('none');
-      setSfx('pop');
-    } else {
-      setEntrance('slideUp');
-      setFeel('bounce');
-      setIdle('float');
-      setSfx('whoosh');
-    }
-    setPlayKey((k) => k + 1);
-  };
-
   const triggerPlay = (overrideSfx?: SfxType) => {
     setPlayKey((k) => k + 1);
-    playSfx(overrideSfx ?? sfx);
+    playSfx(overrideSfx ?? combo.sfx);
+  };
+
+  const switchCategory = (next: Category) => {
+    setSearch('');
+    const nextConfig: ComboMotionConfig =
+      next === 'subtitle'
+        ? { category: 'subtitle', entrance: 'popup', withFade: true, feel: 'bounce', idle: 'none', sfx: 'pop' }
+        : { category: 'insert', entrance: 'slideUp', withFade: true, feel: 'bounce', idle: 'float', sfx: 'whoosh' };
+    setCombo(nextConfig);
+    setPlayKey((k) => k + 1);
   };
 
   const handleApplyCustomFont = () => {
@@ -204,7 +194,7 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
   const filteredAddons = useMemo(() => {
     const q = search.trim().toLowerCase();
     return MOTION_ADDONS.filter((a) => {
-      if (!a.categories.includes(category)) return false;
+      if (!a.categories.includes(combo.category)) return false;
       if (!q) return true;
       return (
         a.nameTh.toLowerCase().includes(q) ||
@@ -212,49 +202,49 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
         a.keywords.toLowerCase().includes(q)
       );
     });
-  }, [category, search]);
+  }, [combo.category, search]);
 
   const getInitial = () => ({
-    opacity: withFade || entrance === 'fadeIn' ? 0 : 1,
-    scale: entrance === 'popup' ? 0.58 : entrance === 'popin' ? 1.24 : 1,
-    y: entrance === 'slideUp' ? 52 : entrance === 'slideDown' ? -48 : 0,
-    x: entrance === 'slideLeft' ? -64 : 0,
+    opacity: combo.withFade || combo.entrance === 'fadeIn' ? 0 : 1,
+    scale: combo.entrance === 'popup' ? 0.58 : combo.entrance === 'popin' ? 1.24 : 1,
+    y: combo.entrance === 'slideUp' ? 52 : combo.entrance === 'slideDown' ? -48 : 0,
+    x: combo.entrance === 'slideLeft' ? -64 : 0,
   });
 
   const getTransition = () => {
-    if (feel === 'bounce') return { type: 'spring' as const, stiffness: 300, damping: 14 };
-    if (feel === 'snap') return { duration: 0.25, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] };
+    if (combo.feel === 'bounce') return { type: 'spring' as const, stiffness: 300, damping: 14 };
+    if (combo.feel === 'snap') return { duration: 0.25, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] };
     return { duration: 0.62, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] };
   };
 
   const getIdleAnimation = () => {
-    if (idle === 'float') {
+    if (combo.idle === 'float') {
       return { y: [0, -8, 0], transition: { duration: 2.4, repeat: Infinity, ease: 'easeInOut' as const } };
     }
-    if (idle === 'slowScale') {
+    if (combo.idle === 'slowScale') {
       return {
         scale: [1, 1.07],
         transition: { duration: 3.4, repeat: Infinity, repeatType: 'reverse' as const, ease: 'easeInOut' as const },
       };
     }
-    if (idle === 'wiggle') {
+    if (combo.idle === 'wiggle') {
       return { rotate: [-1.5, 1.5, -1.5], transition: { duration: 2.0, repeat: Infinity, ease: 'easeInOut' as const } };
     }
     return {};
   };
 
-  const entObj = MOTION_ADDONS.find((a) => a.id === entrance) || MOTION_ADDONS[0];
-  const feelObj = MOTION_ADDONS.find((a) => a.id === feel) || MOTION_ADDONS[6];
-  const idleObj = MOTION_ADDONS.find((a) => a.id === idle) || MOTION_ADDONS[9];
-  const sfxObj = SFX_LIST.find((s) => s.id === sfx) || SFX_LIST[0];
+  const entObj = MOTION_ADDONS.find((a) => a.id === combo.entrance) ?? MOTION_ADDONS[0];
+  const feelObj = MOTION_ADDONS.find((a) => a.id === combo.feel) ?? MOTION_ADDONS[6];
+  const idleObj = MOTION_ADDONS.find((a) => a.id === combo.idle) ?? MOTION_ADDONS[9];
+  const sfxObj = SFX_LIST.find((s) => s.id === combo.sfx) ?? SFX_LIST[0];
 
   const summaryWording = [
-    category === 'subtitle' ? '[ซับไตเติ้ล]' : '[Insert ภาพ]',
+    combo.category === 'subtitle' ? '[ซับไตเติ้ล]' : '[Insert ภาพ]',
     entObj.nameEn,
-    withFade && entrance !== 'fadeIn' ? '+ Fade In' : '',
+    combo.withFade && combo.entrance !== 'fadeIn' ? '+ Fade In' : '',
     `+ ${feelObj.nameEn}`,
-    idle !== 'none' ? `→ ${idleObj.nameEn}` : '',
-    sfx !== 'none' ? `+ ${sfxObj.labelEn} SFX` : '',
+    combo.idle !== 'none' ? `→ ${idleObj.nameEn}` : '',
+    combo.sfx !== 'none' ? `+ ${sfxObj.labelEn} SFX` : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -274,15 +264,16 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
 
   const handleShareLink = () => {
     const params = new URLSearchParams({
-      cat: category,
-      ent: entrance,
-      feel,
-      idle,
-      fade: withFade ? '1' : '0',
-      sfx,
+      cat: combo.category,
+      ent: combo.entrance,
+      feel: combo.feel,
+      idle: combo.idle,
+      fade: combo.withFade ? '1' : '0',
+      sfx: combo.sfx,
       bg: subBgHex,
       tc: subTextHex,
       font: selectedFontId,
+      frame: insertFrame,
     });
     const base =
       window.location.origin && window.location.origin !== 'null'
@@ -312,7 +303,6 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
       transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
       className="mx-auto max-w-[1120px] px-5 py-16"
     >
-      {/* Header + Clean Category & Language Switch */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-7">
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest opacity-75">
@@ -325,7 +315,6 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          {/* Category Tabs */}
           <div
             className={`inline-flex rounded-2xl p-1 border ${
               isLight ? 'bg-white/75 border-[#0b2858]/14' : 'bg-white/10 border-white/18'
@@ -335,7 +324,7 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
               type="button"
               onClick={() => switchCategory('subtitle')}
               className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition cursor-pointer ${
-                category === 'subtitle'
+                combo.category === 'subtitle'
                   ? 'bg-[#0b2858] text-white shadow'
                   : 'opacity-75 hover:opacity-100'
               }`}
@@ -347,7 +336,7 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
               type="button"
               onClick={() => switchCategory('insert')}
               className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition cursor-pointer ${
-                category === 'insert'
+                combo.category === 'insert'
                   ? 'bg-[#0b2858] text-white shadow'
                   : 'opacity-75 hover:opacity-100'
               }`}
@@ -357,7 +346,6 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
             </button>
           </div>
 
-          {/* Clean TH / EN Toggle */}
           <div
             className={`inline-flex rounded-xl p-1 border text-xs font-bold ${
               isLight ? 'bg-white/75 border-[#0b2858]/14' : 'bg-white/10 border-white/18'
@@ -385,12 +373,10 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
         </div>
       </div>
 
-      {/* Main Compact Studio Panel */}
       <div className={`rounded-[28px] p-5 sm:p-8 ${panelClass}`}>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* LEFT: Compact Controls + Expandable Advanced Drawer (6 cols) */}
+          {/* LEFT: Compact Controls + Advanced Drawer */}
           <div className="lg:col-span-6 space-y-5">
-            {/* Motion Add-ons (Clean single-language pills!) */}
             {(['entrance', 'feel', 'idle'] as const).map((group) => {
               const items = filteredAddons.filter((a) => a.group === group);
               if (items.length === 0) return null;
@@ -400,7 +386,8 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
                   : group === 'feel'
                     ? lang === 'th' ? '2. อารมณ์การขยับ' : '2. Motion Feel'
                     : lang === 'th' ? '3. ขยับต่อเนื่อง' : '3. After Entrance';
-              const selected = group === 'entrance' ? entrance : group === 'feel' ? feel : idle;
+              const selected =
+                group === 'entrance' ? combo.entrance : group === 'feel' ? combo.feel : combo.idle;
 
               return (
                 <div key={group} className="space-y-2">
@@ -413,9 +400,13 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
                           key={item.id}
                           type="button"
                           onClick={() => {
-                            if (group === 'entrance') setEntrance(item.id);
-                            if (group === 'feel') setFeel(item.id);
-                            if (group === 'idle') setIdle(item.id);
+                            if (group === 'entrance' && isEntranceId(item.id)) {
+                              setCombo((c) => ({ ...c, entrance: item.id as EntranceId }));
+                            } else if (group === 'feel' && isFeelId(item.id)) {
+                              setCombo((c) => ({ ...c, feel: item.id as FeelId }));
+                            } else if (group === 'idle' && isIdleId(item.id)) {
+                              setCombo((c) => ({ ...c, idle: item.id as IdleId }));
+                            }
                             triggerPlay();
                           }}
                           className={`rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold border transition cursor-pointer ${
@@ -437,12 +428,12 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
               );
             })}
 
-            {/* Fade Toggle + Sound Effects + MyInstants Link */}
+            {/* Sound Effects + Fade + MyInstants */}
             <div className="space-y-2.5 pt-3 border-t border-current/10">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold opacity-70 inline-flex items-center gap-1.5">
                   <Volume2 className="h-3.5 w-3.5" />
-                  {lang === 'th' ? '4. เสียงประกอบ (SFX)' : '4. Sound Effect'}
+                  {lang === 'th' ? '4. เสียงประกอบ' : '4. Sound Effect'}
                 </span>
                 <a
                   href={myInstantsHref}
@@ -461,11 +452,11 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
                     key={s.id}
                     type="button"
                     onClick={() => {
-                      setSfx(s.id);
+                      setCombo((c) => ({ ...c, sfx: s.id }));
                       triggerPlay(s.id);
                     }}
                     className={`rounded-xl px-3 py-1.5 text-xs font-semibold border cursor-pointer ${
-                      sfx === s.id
+                      combo.sfx === s.id
                         ? isLight
                           ? 'bg-[#0b2858] text-white border-transparent'
                           : 'bg-[#8dc9f6] text-[#0b2858] border-transparent'
@@ -481,23 +472,23 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
                 <button
                   type="button"
                   onClick={() => {
-                    setWithFade((f) => !f);
+                    setCombo((c) => ({ ...c, withFade: !c.withFade }));
                     triggerPlay();
                   }}
                   className={`ml-auto rounded-xl px-3 py-1.5 text-xs font-semibold border cursor-pointer ${
-                    withFade
+                    combo.withFade
                       ? 'bg-[#0b2858] text-white border-transparent'
                       : isLight
                         ? 'bg-white/60 border-[#0b2858]/12 opacity-70'
                         : 'bg-white/8 border-white/12 opacity-70'
                   }`}
                 >
-                  + เฟดเข้า {withFade ? 'ON' : 'OFF'}
+                  + เฟดเข้า {combo.withFade ? 'ON' : 'OFF'}
                 </button>
               </div>
             </div>
 
-            {/* Expandable Advanced Button */}
+            {/* Expandable Advanced Drawer */}
             <div className="pt-2">
               <button
                 type="button"
@@ -510,7 +501,7 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
               >
                 <span className="inline-flex items-center gap-2">
                   <SlidersHorizontal className="h-4 w-4 opacity-75" />
-                  ปรับละเอียด (Advanced: สี RGB, ฟอนต์ Google, ค้นหา, แก้ประโยค)
+                  ปรับละเอียด (สี RGB, ฟอนต์ Google, ค้นหา, แก้ข้อความ)
                 </span>
                 {showAdvanced ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
               </button>
@@ -529,7 +520,6 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
                         isLight ? 'bg-white/75 border-[#0b2858]/12' : 'bg-black/25 border-white/12'
                       }`}
                     >
-                      {/* Search filter */}
                       <div className="relative">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 opacity-50" />
                         <input
@@ -545,12 +535,11 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
                         />
                       </div>
 
-                      {category === 'subtitle' ? (
+                      {combo.category === 'subtitle' ? (
                         <>
-                          {/* 3 Continuous Subtitle Lines */}
                           <div className="space-y-2">
                             <div className="text-xs font-bold opacity-75">
-                              แก้ข้อความ 3 จังหวะ (วนต่อเนื่องให้เห็นจังหวะจริง)
+                              แก้ข้อความ 3 ประโยค (วนต่อเนื่องบนเวที)
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                               {subLines.map((line, i) => (
@@ -559,7 +548,11 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
                                   type="text"
                                   value={line}
                                   onChange={(e) => {
-                                    const next: [string, string, string] = [...subLines] as [string, string, string];
+                                    const next: [string, string, string] = [
+                                      subLines[0],
+                                      subLines[1],
+                                      subLines[2],
+                                    ];
                                     next[i] = e.target.value;
                                     setSubLines(next);
                                   }}
@@ -574,7 +567,6 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
                             </div>
                           </div>
 
-                          {/* Google Fonts Picker */}
                           <div className="space-y-2">
                             <div className="text-xs font-bold opacity-75">ฟอนต์ (Google Fonts)</div>
                             <div className="flex flex-wrap gap-1.5">
@@ -603,7 +595,7 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
                                 type="text"
                                 value={customGoogleFont}
                                 onChange={(e) => setCustomGoogleFont(e.target.value)}
-                                placeholder="หรือพิมพ์ชื่อ Google Font อื่น เช่น Sarabun, Pridi..."
+                                placeholder="พิมพ์ชื่อ Google Font อื่น เช่น Sarabun, Pridi..."
                                 className={`flex-1 rounded-xl px-3 py-1.5 text-xs outline-none border ${
                                   isLight
                                     ? 'bg-white border-[#0b2858]/15 text-[#0b2858]'
@@ -620,7 +612,6 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
                             </div>
                           </div>
 
-                          {/* Custom RGB / HEX Color Picker + Copy */}
                           <div className="space-y-2">
                             <div className="flex items-center justify-between">
                               <span className="text-xs font-bold opacity-75">สีซับไตเติ้ล (HEX / RGB)</span>
@@ -673,10 +664,9 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
                           </div>
                         </>
                       ) : (
-                        /* Insert Advanced: Frame & Image Upload */
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="flex items-center gap-1.5">
-                            {(['glass', 'polaroid', 'floating'] as InsertFrame[]).map((fr) => (
+                            {(['glass', 'polaroid', 'floating'] as const).map((fr) => (
                               <button
                                 key={fr}
                                 type="button"
@@ -721,12 +711,11 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
             </div>
           </div>
 
-          {/* RIGHT: Live Preview Stage + Remotion-style Deconstruct + Share (6 cols) */}
+          {/* RIGHT: Live Preview Stage + Deconstruct + Share */}
           <div className="lg:col-span-6 flex flex-col justify-between gap-4">
-            {/* Live Stage */}
             <div
               onClick={() => {
-                if (category === 'subtitle') setActiveLineIdx((i) => (i + 1) % 3);
+                if (combo.category === 'subtitle') setActiveLineIdx((i) => (i + 1) % 3);
                 triggerPlay();
               }}
               className="relative flex-1 min-h-[280px] rounded-[24px] bg-[#071734] text-white border border-white/15 flex flex-col items-center justify-center p-6 overflow-hidden cursor-pointer select-none"
@@ -736,9 +725,8 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
                 style={{ '--dot-color': 'rgba(176, 209, 242, 1)', opacity: 0.09 } as React.CSSProperties}
               />
 
-              {/* Top Stage Controls */}
               <div className="absolute top-4 left-4 right-4 z-20 flex items-center justify-between">
-                {category === 'subtitle' ? (
+                {combo.category === 'subtitle' ? (
                   <button
                     type="button"
                     onClick={(e) => {
@@ -762,7 +750,7 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    if (category === 'subtitle') setActiveLineIdx((i) => (i + 1) % 3);
+                    if (combo.category === 'subtitle') setActiveLineIdx((i) => (i + 1) % 3);
                     triggerPlay();
                   }}
                   className="inline-flex items-center gap-1.5 rounded-full bg-[#8dc9f6] hover:bg-[#b2daf9] text-[#0b2858] px-4 py-1.5 text-xs font-bold shadow cursor-pointer"
@@ -772,7 +760,6 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
                 </button>
               </div>
 
-              {/* Animated Element */}
               <motion.div
                 key={playKey}
                 initial={getInitial()}
@@ -781,7 +768,7 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
                 className="relative z-10 max-w-full"
               >
                 <motion.div animate={getIdleAnimation()}>
-                  {category === 'subtitle' ? (
+                  {combo.category === 'subtitle' ? (
                     <div
                       style={{
                         backgroundColor: subBgHex,
@@ -826,8 +813,7 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
                 </motion.div>
               </motion.div>
 
-              {/* Progress dots for 3-line subtitle continuity */}
-              {category === 'subtitle' && (
+              {combo.category === 'subtitle' && (
                 <div className="absolute bottom-3.5 flex items-center gap-1.5">
                   {[0, 1, 2].map((idx) => (
                     <span
@@ -841,7 +827,6 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
               )}
             </div>
 
-            {/* Remotion / Hyperframe-style Deconstruct (แกะสูตรว่าซีนนี้ใช้อะไรบ้าง) */}
             <div
               className={`rounded-2xl p-4 border space-y-2.5 ${
                 isLight ? 'bg-white/85 border-[#0b2858]/12' : 'bg-black/30 border-white/14'

@@ -4,6 +4,7 @@ import {
   getSkyPaletteAtHour,
   formatHourToClock,
 } from './utils/timeTheme';
+import type { ComboMotionConfig } from './types/combo';
 import { PixelSky } from './components/PixelSky';
 import { HeroSection } from './components/HeroSection';
 import { MotionComboBuilder } from './components/MotionComboBuilder';
@@ -13,6 +14,10 @@ export function App() {
   const [manualHour, setManualHour] = useState<number | null>(null);
   const [liveHour, setLiveHour] = useState<number>(() => getLocalDecimalHour());
   const [isScrolled, setIsScrolled] = useState(false);
+  const [selectedPreset, setSelectedPreset] = useState<{
+    config: ComboMotionConfig;
+    seq: number;
+  } | null>(null);
 
   useEffect(() => {
     const timer = setInterval(() => setLiveHour(getLocalDecimalHour()), 30000);
@@ -29,16 +34,20 @@ export function App() {
   const { accent } = palette;
   const isLight = palette.isDarkText;
 
+  const handleSelectWheelPreset = (config: ComboMotionConfig) => {
+    setSelectedPreset((prev) => ({ config, seq: (prev?.seq ?? 0) + 1 }));
+    const el = document.getElementById('combo-lab');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
     <div
       className={`relative min-h-screen overflow-x-hidden transition-colors duration-300 ${
         isLight ? 'text-[#0b2858]' : 'text-[#f6faff]'
       }`}
     >
-      {/* Continuous 24h Sky + Glow Orb + Visible Square-Dot Matrix + Sparse Finagotchi Clouds + Refined Pixel Sun */}
       <PixelSky palette={palette} />
 
-      {/* Adaptive Floating Pill Header */}
       <header className="sticky top-3 z-40 mx-auto max-w-[1160px] px-4">
         <div
           className={`flex items-center justify-between rounded-[20px] px-5 py-3 transition-all duration-300 ${
@@ -60,7 +69,6 @@ export function App() {
             <span className="opacity-55 font-mono normal-case">james.kleangkao.inc</span>
           </nav>
 
-          {/* Adaptive Accent Live Clock Pill */}
           <a
             href="#combo-lab"
             style={{ backgroundColor: accent.ctaBg, color: accent.ctaText }}
@@ -72,22 +80,21 @@ export function App() {
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="relative z-10">
         <HeroSection
           palette={palette}
           isAutoTime={manualHour === null}
           onSelectAuto={() => setManualHour(null)}
           onScrubHour={(h) => setManualHour(h)}
+          onSelectPreset={handleSelectWheelPreset}
         />
-        <MotionComboBuilder palette={palette} />
+        <MotionComboBuilder palette={palette} externalPreset={selectedPreset} />
         <WorksShowcase palette={palette} />
       </main>
 
-      {/* Clean Single-Row Footer */}
       <footer className="relative z-30 mt-10 bg-[#0b2858] text-[#c7dcf2]">
         <div className="mx-auto max-w-[1160px] px-5 min-h-[72px] py-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-          <div>© 2026 kleangkao.inc — Motion, Video &amp; Craft</div>
+          <div>© 2026 kleangkao.inc</div>
           <div className="flex items-center gap-6 font-mono">
             <a href="#combo-lab" className="hover:text-white transition-colors">
               Combo Lab

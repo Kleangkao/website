@@ -6,59 +6,37 @@ import {
   Sparkles,
   Volume2,
   Layers,
-  Film,
-  Zap,
-  Wand2,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
 import { formatHourToClock, type SkyPalette } from '../utils/timeTheme';
+import { WHEEL_PRESETS, type ComboMotionConfig } from '../types/combo';
 
 interface HeroSectionProps {
   palette: SkyPalette;
   isAutoTime: boolean;
   onSelectAuto: () => void;
   onScrubHour: (hour: number) => void;
+  onSelectPreset: (config: ComboMotionConfig) => void;
 }
-
-interface WheelCard {
-  id: string;
-  badge: string;
-  title: string;
-  metric: string;
-  theme: 'white' | 'dark' | 'accent';
-  icon: React.ReactNode;
-}
-
-const WHEEL_CARDS: WheelCard[] = [
-  { id: 'c1', badge: 'SUBTITLE', title: 'Pop + Bounce', metric: '0.65s', theme: 'white', icon: <Sparkles className="h-3.5 w-3.5" /> },
-  { id: 'c2', badge: 'INSERT', title: 'Slide + Float', metric: '60 FPS', theme: 'dark', icon: <Layers className="h-3.5 w-3.5" /> },
-  { id: 'c3', badge: 'SFX SYNC', title: 'Audio + Motion', metric: '4 SFX', theme: 'accent', icon: <Volume2 className="h-3.5 w-3.5" /> },
-  { id: 'c4', badge: 'FREE', title: 'Creator Pack', metric: '100%', theme: 'white', icon: <Film className="h-3.5 w-3.5" /> },
-  { id: 'c5', badge: 'ZOOM', title: 'Slow Scale-Up', metric: '1.07x', theme: 'dark', icon: <Zap className="h-3.5 w-3.5" /> },
-  { id: 'c6', badge: 'COMBO', title: 'Mix 3 Effects', metric: '3-in-1', theme: 'accent', icon: <Wand2 className="h-3.5 w-3.5" /> },
-  { id: 'c7', badge: 'SNAP', title: 'Whip Curve', metric: '0.28s', theme: 'white', icon: <Sparkles className="h-3.5 w-3.5" /> },
-  { id: 'c8', badge: 'ARCHIVE', title: 'kleangkao.inc', metric: 'V2.0', theme: 'dark', icon: <Layers className="h-3.5 w-3.5" /> },
-  { id: 'c9', badge: 'SUBTITLE', title: 'Fade + Pop', metric: '0.50s', theme: 'white', icon: <Sparkles className="h-3.5 w-3.5" /> },
-  { id: 'c10', badge: 'SFX', title: 'Whoosh + Click', metric: 'SYNC', theme: 'accent', icon: <Volume2 className="h-3.5 w-3.5" /> },
-];
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
   palette,
   isAutoTime,
   onSelectAuto,
   onScrubHour,
+  onSelectPreset,
 }) => {
   const isLight = palette.isDarkText;
   const { accent } = palette;
   const clockStr = formatHourToClock(palette.hour);
-  const count = WHEEL_CARDS.length;
+  const count = WHEEL_PRESETS.length;
   const stepAngle = 360 / count;
 
-  // Interactive 3D Wheel state: auto-spins smoothly, pauses on hover, supports drag & arrow nudge
   const [angle, setAngle] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const draggingRef = useRef(false);
+  const didDragRef = useRef(false);
   const lastXRef = useRef(0);
   const targetOffsetRef = useRef(0);
 
@@ -72,15 +50,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
       setAngle((prev) => {
         let next = prev;
-        // Smoothly ease any arrow-button nudge
         if (Math.abs(targetOffsetRef.current) > 0.05) {
           const step = targetOffsetRef.current * Math.min(1, dt * 8);
           next += step;
           targetOffsetRef.current -= step;
         }
-        // Auto-rotate gently when not hovered and not dragging
         if (!isPaused && !draggingRef.current) {
-          next -= dt * 11; // ~11 deg/sec smooth continuous spin
+          next -= dt * 11;
         }
         return next;
       });
@@ -94,6 +70,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     draggingRef.current = true;
+    didDragRef.current = false;
     lastXRef.current = e.clientX;
     e.currentTarget.setPointerCapture(e.pointerId);
   };
@@ -101,6 +78,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!draggingRef.current) return;
     const dx = e.clientX - lastXRef.current;
+    if (Math.abs(dx) > 3) didDragRef.current = true;
     lastXRef.current = e.clientX;
     setAngle((prev) => prev + dx * 0.35);
   };
@@ -115,7 +93,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
   return (
     <section className="mx-auto max-w-[1160px] px-5 pt-14 sm:pt-20 pb-10 text-center">
-      {/* Centered Editorial Headline */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -129,17 +106,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </h1>
 
         <p className="text-sm sm:text-base text-white/90 max-w-xl mx-auto leading-relaxed drop-shadow-[0_1px_10px_rgba(0,0,0,0.14)]">
-          คลังผลงานและ <strong>Motion Combo Builder</strong> ของ kleangkao.inc
-          ลองผสมท่าอนิเมชันพร้อมเสียงประกอบจริงได้ทันที ไม่ต้องจำชื่อเทคนิค
+          คลังผลงานและ <strong>Motion Combo Studio</strong> ของ kleangkao.inc
+          ลองผสมท่าอนิเมชันกับเสียงประกอบจริงได้ทันที
         </p>
 
-        {/* Dual Pill CTAs synced with Adaptive 4-Color CI */}
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
           <a
             href="#works"
             className="inline-flex items-center justify-center rounded-full min-h-[46px] px-6 text-xs sm:text-sm font-semibold uppercase tracking-wider bg-[#0b2858]/50 hover:bg-[#0b2858]/70 text-white border border-white/25 backdrop-blur-md transition"
           >
-            View Works
+            ดูผลงาน
           </a>
 
           <a
@@ -147,7 +123,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             style={{ backgroundColor: accent.ctaBg, color: accent.ctaText }}
             className="inline-flex items-center gap-2.5 rounded-full min-h-[46px] pl-6 pr-2 text-xs sm:text-sm font-bold uppercase tracking-wider shadow-lg transition hover:brightness-105"
           >
-            <span>Try Combo Lab</span>
+            <span>ลองผสม Motion</span>
             <span
               style={{ backgroundColor: accent.ctaBadgeBg, color: accent.ctaBadgeText }}
               className="flex h-8 w-8 items-center justify-center rounded-full"
@@ -158,7 +134,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </div>
       </motion.div>
 
-      {/* Compact Interactive 3D Curved Card Wheel (Hover to Pause · Drag or Click Arrows to Spin) */}
+      {/* Interactive 3D Curved Card Wheel — clicking any card loads that real combo! */}
       <div
         className="relative mx-auto mt-8 sm:mt-10 max-w-[920px]"
         onMouseEnter={() => setIsPaused(true)}
@@ -181,7 +157,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               transform: `rotateY(${angle}deg)`,
             }}
           >
-            {WHEEL_CARDS.map((card, i) => {
+            {WHEEL_PRESETS.map((card, i) => {
               const cardAngle = i * stepAngle;
               const isAccent = card.theme === 'accent';
               const baseClass =
@@ -191,12 +167,23 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     ? 'bg-white/95 text-[#0b192c] border border-white/80 shadow-[0_18px_36px_rgba(11,40,88,0.18)]'
                     : 'border border-white/25 shadow-[0_18px_36px_rgba(11,40,88,0.28)]';
 
+              const icon =
+                card.combo.category === 'subtitle' ? (
+                  <Sparkles className="h-3.5 w-3.5" />
+                ) : card.badge === 'SFX SYNC' ? (
+                  <Volume2 className="h-3.5 w-3.5" />
+                ) : (
+                  <Layers className="h-3.5 w-3.5" />
+                );
+
               return (
-                <a
+                <button
                   key={card.id}
-                  href="#combo-lab"
-                  draggable={false}
-                  className={`absolute inset-0 rounded-[16px] p-3 text-left flex flex-col justify-between transition-transform hover:scale-105 ${baseClass}`}
+                  type="button"
+                  onClick={() => {
+                    if (!didDragRef.current) onSelectPreset(card.combo);
+                  }}
+                  className={`absolute inset-0 rounded-[16px] p-3 text-left flex flex-col justify-between transition-transform hover:scale-105 cursor-pointer ${baseClass}`}
                   style={{
                     transform: `rotateY(${cardAngle}deg) translateZ(260px)`,
                     backfaceVisibility: 'hidden',
@@ -209,7 +196,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                     <span className="font-mono text-[9px] font-bold tracking-wider opacity-70">
                       {card.badge}
                     </span>
-                    <span className="opacity-80">{card.icon}</span>
+                    <span className="opacity-80">{icon}</span>
                   </div>
 
                   <div>
@@ -218,13 +205,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       {card.title}
                     </div>
                   </div>
-                </a>
+                </button>
               );
             })}
           </div>
         </div>
 
-        {/* Subtle Wheel Navigation Controls */}
         <div className="mt-1 flex items-center justify-center gap-3 text-[11px] font-mono text-white/80">
           <button
             type="button"
@@ -235,7 +221,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <ChevronLeft className="h-3.5 w-3.5" />
           </button>
           <span className="opacity-85 drop-shadow-[0_1px_4px_rgba(0,0,0,0.2)]">
-            {isPaused ? 'PAUSED · ลากเพื่อหมุนดูการ์ด' : 'ลากหรือชี้เมาส์เพื่อหยุดวงล้อ'}
+            {isPaused ? 'คลิกการ์ดเพื่อลองท่านี้ทันที' : 'ชี้เมาส์เพื่อหยุด · ลากเพื่อหมุน'}
           </span>
           <button
             type="button"
@@ -248,7 +234,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </div>
       </div>
 
-      {/* Clean Single 24h Sky Time Scrubber */}
+      {/* 24h Sky Time Scrubber */}
       <div className="mt-7 flex justify-center">
         <div
           className={`w-full max-w-xl rounded-[20px] p-4 space-y-2.5 text-left ${
