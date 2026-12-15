@@ -13,7 +13,7 @@ import {
   Wand2,
 } from 'lucide-react';
 import { playSfx, type SfxType } from '../utils/sfx';
-import type { TimePhase } from '../utils/timeTheme';
+import type { SkyPalette } from '../utils/timeTheme';
 
 type LayerTarget = 'subtitle' | 'insert';
 
@@ -27,7 +27,6 @@ interface EffectOption {
 }
 
 const EFFECTS: EffectOption[] = [
-  // Entrance
   {
     id: 'popup',
     category: 'entrance',
@@ -60,7 +59,6 @@ const EFFECTS: EffectOption[] = [
     keywords: 'slide left side เลื่อน ข้าง whip',
     descTh: 'พุ่งเข้ามาจากด้านข้าง ใช้เปลี่ยนหัวข้อหรือแทรกข้อมูล',
   },
-  // Feel
   {
     id: 'bounce',
     category: 'feel',
@@ -85,7 +83,6 @@ const EFFECTS: EffectOption[] = [
     keywords: 'snap fast quick เร็ว ฉับไว ตัดต่อ',
     descTh: 'เข้าจุดหมายรวดเร็วทันใจ เหมาะกับคลิปสั้น/Reels/TikTok',
   },
-  // Idle / Loop
   {
     id: 'none',
     category: 'idle',
@@ -169,10 +166,10 @@ const QUICK_COMBOS: ComboPreset[] = [
 ];
 
 interface MotionComboBuilderProps {
-  phase: TimePhase;
+  palette: SkyPalette;
 }
 
-export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ phase }) => {
+export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette }) => {
   const [search, setSearch] = useState('');
   const [target, setTarget] = useState<LayerTarget>('insert');
   const [entrance, setEntrance] = useState('slideUp');
@@ -183,8 +180,8 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ phase })
   const [playKey, setPlayKey] = useState(0);
   const [copied, setCopied] = useState(false);
 
-  const isNight = phase === 'night';
-  const panelClass = isNight ? 'glass-panel-dark text-white' : 'glass-panel-light text-[#0b2858]';
+  const isLight = palette.isDarkText;
+  const panelClass = isLight ? 'atmo-panel-light text-[#0b2858]' : 'atmo-panel-dark text-white';
 
   const filteredEffects = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -213,16 +210,12 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ phase })
     playSfx(c.sfx);
   };
 
-  // Build Motion initial & animate props
-  const getInitial = () => {
-    const base: Record<string, number> = {
-      opacity: withFade || entrance === 'fadeIn' ? 0 : 1,
-      scale: entrance === 'popup' ? 0.55 : 1,
-      y: entrance === 'slideUp' ? 64 : 0,
-      x: entrance === 'slideLeft' ? -72 : 0,
-    };
-    return base;
-  };
+  const getInitial = () => ({
+    opacity: withFade || entrance === 'fadeIn' ? 0 : 1,
+    scale: entrance === 'popup' ? 0.55 : 1,
+    y: entrance === 'slideUp' ? 64 : 0,
+    x: entrance === 'slideLeft' ? -72 : 0,
+  });
 
   const getTransition = () => {
     if (feel === 'bounce') return { type: 'spring' as const, stiffness: 300, damping: 14 };
@@ -235,7 +228,10 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ phase })
       return { y: [0, -8, 0], transition: { duration: 2.6, repeat: Infinity, ease: 'easeInOut' as const } };
     }
     if (idle === 'slowScale') {
-      return { scale: [1, 1.07], transition: { duration: 3.5, repeat: Infinity, repeatType: 'reverse' as const, ease: 'easeInOut' as const } };
+      return {
+        scale: [1, 1.07],
+        transition: { duration: 3.5, repeat: Infinity, repeatType: 'reverse' as const, ease: 'easeInOut' as const },
+      };
     }
     if (idle === 'wiggle') {
       return { rotate: [-1.5, 1.5, -1.5], transition: { duration: 2.2, repeat: Infinity, ease: 'easeInOut' as const } };
@@ -266,34 +262,40 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ phase })
   };
 
   return (
-    <section id="combo-lab" className="mx-auto max-w-[1100px] px-5 py-16">
-      {/* Section Headline */}
-      <div className="mb-8 space-y-2">
+    <motion.section
+      id="combo-lab"
+      initial={{ opacity: 0, y: 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+      className="mx-auto max-w-[1120px] px-5 py-16"
+    >
+      <div className="mb-8 space-y-2.5">
         <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest opacity-75">
           <Wand2 className="h-3.5 w-3.5" />
           <span>Motion Combo Builder &amp; Dictionary</span>
         </div>
-        <h2 className="text-3xl sm:text-5xl font-bold tracking-tight leading-tight">
+        <h2 className="text-3xl sm:text-5xl lg:text-6xl font-medium tracking-[-0.045em] leading-[1.02]">
           ไม่รู้ชื่อท่า Motion?{' '}
-          <span className="opacity-65 font-medium">ลองผสมและกดฟังผลลัพธ์เลย</span>
+          <span className="opacity-65">ลองผสมและกดฟังเลย</span>
         </h2>
-        <p className="text-sm sm:text-base opacity-75 max-w-2xl">
-          ค้นหาคำสั่งที่อยากได้ ผสมเอฟเฟกต์เข้าด้วยกัน 2–3 อย่าง พร้อมเสียงประกอบ แล้วดูผลลัพธ์จริงพร้อมคำศัพท์ภาษาอังกฤษเอาไปสั่งงานต่อได้ทันที
+        <p className="text-sm sm:text-base opacity-80 max-w-2xl">
+          ค้นหาคำสั่งด้วยภาษาคนทั่วไป ผสมเอฟเฟกต์ 2–3 อย่างเข้าด้วยกันพร้อมเสียงประกอบ แล้วดูผลลัพธ์จริงพร้อม Wording ภาษาอังกฤษเอาไปสั่งงานต่อได้ทันที
         </p>
       </div>
 
       {/* Quick Combos Bar */}
       <div className="flex flex-wrap items-center gap-2.5 mb-6">
-        <span className="text-xs font-semibold opacity-70 mr-1">ตัวอย่าง Combo ยอดฮิต:</span>
+        <span className="text-xs font-semibold opacity-75 mr-1">Combo ยอดฮิต:</span>
         {QUICK_COMBOS.map((c) => (
           <button
             key={c.name}
             type="button"
             onClick={() => applyQuickCombo(c)}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
-              isNight
-                ? 'bg-white/12 hover:bg-white/20 text-white border border-white/15'
-                : 'bg-[#0b2858]/10 hover:bg-[#0b2858]/18 text-[#0b2858] border border-[#0b2858]/15'
+            className={`rounded-[12px] px-4 py-2 text-xs font-semibold transition cursor-pointer border ${
+              isLight
+                ? 'bg-white/55 hover:bg-white/85 text-[#0b2858] border-[#0b2858]/15'
+                : 'bg-white/10 hover:bg-white/20 text-white border-white/18'
             }`}
           >
             ✨ {c.name}
@@ -303,9 +305,8 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ phase })
 
       <div className={`rounded-[28px] p-5 sm:p-8 ${panelClass}`}>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-7">
-          {/* Left: Search + Effect Stacker (6 cols) */}
+          {/* Left: Search + Effect Stacker */}
           <div className="lg:col-span-6 space-y-5">
-            {/* Search Input */}
             <div className="relative">
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 opacity-50" />
               <input
@@ -313,15 +314,14 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ phase })
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="ค้นหาคำสั่ง เช่น เด้ง, ลอย, ซูม, slide, fade..."
-                className={`w-full rounded-2xl pl-10 pr-4 py-2.5 text-sm outline-none transition border ${
-                  isNight
-                    ? 'bg-black/25 border-white/15 text-white placeholder:text-white/40 focus:border-[#91bee9]'
-                    : 'bg-white/80 border-[#0b2858]/15 text-[#0b2858] placeholder:text-[#0b2858]/40 focus:border-[#2668b8]'
+                className={`w-full rounded-[12px] pl-10 pr-4 py-3 text-sm outline-none transition border ${
+                  isLight
+                    ? 'bg-white/85 border-[#0b2858]/15 text-[#0b2858] placeholder:text-[#0b2858]/40 focus:border-[#0b2858]'
+                    : 'bg-black/25 border-white/15 text-white placeholder:text-white/40 focus:border-[#8dc9f6]'
                 }`}
               />
             </div>
 
-            {/* Category Groups */}
             {(['entrance', 'feel', 'idle'] as const).map((cat) => {
               const items = filteredEffects.filter((e) => e.category === cat);
               if (items.length === 0) return null;
@@ -351,14 +351,14 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ phase })
                             if (cat === 'idle') setIdle(item.id);
                             triggerCombo();
                           }}
-                          className={`rounded-2xl p-3 text-left transition cursor-pointer border ${
+                          className={`rounded-[12px] p-3 text-left transition cursor-pointer border ${
                             active
-                              ? isNight
-                                ? 'bg-[#91bee9] text-[#0b2858] border-transparent shadow-lg'
-                                : 'bg-[#0b2858] text-white border-transparent shadow-lg'
-                              : isNight
-                                ? 'bg-white/6 hover:bg-white/12 border-white/10'
-                                : 'bg-white/60 hover:bg-white border-[#0b2858]/10'
+                              ? isLight
+                                ? 'bg-[#0b2858] text-white border-transparent shadow-md'
+                                : 'bg-[#8dc9f6] text-[#0b2858] border-transparent shadow-md'
+                              : isLight
+                                ? 'bg-white/65 hover:bg-white border-[#0b2858]/12'
+                                : 'bg-white/6 hover:bg-white/14 border-white/12'
                           }`}
                         >
                           <div className="font-mono text-[11px] font-bold opacity-80">
@@ -373,7 +373,6 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ phase })
               );
             })}
 
-            {/* Fade Toggle + Sound Effect Selector */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <button
                 type="button"
@@ -381,17 +380,17 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ phase })
                   setWithFade((f) => !f);
                   triggerCombo();
                 }}
-                className={`rounded-2xl px-4 py-3 text-left text-xs font-semibold border transition cursor-pointer flex items-center justify-between ${
+                className={`rounded-[12px] px-4 py-3 text-left text-xs font-semibold border transition cursor-pointer flex items-center justify-between ${
                   withFade
-                    ? isNight
-                      ? 'bg-[#91bee9]/25 border-[#91bee9] text-white'
-                      : 'bg-[#2668b8]/15 border-[#2668b8] text-[#0b2858]'
-                    : isNight
-                      ? 'bg-white/5 border-white/10 opacity-70'
-                      : 'bg-white/50 border-[#0b2858]/10 opacity-70'
+                    ? isLight
+                      ? 'bg-[#0b2858]/12 border-[#0b2858] text-[#0b2858]'
+                      : 'bg-[#8dc9f6]/25 border-[#8dc9f6] text-white'
+                    : isLight
+                      ? 'bg-white/50 border-[#0b2858]/12 opacity-70'
+                      : 'bg-white/5 border-white/12 opacity-70'
                 }`}
               >
-                <span>+ ผสม Fade In (ค่อย ๆ ชัด)</span>
+                <span>+ ผสม Fade In</span>
                 <span className="font-mono">{withFade ? 'ON' : 'OFF'}</span>
               </button>
 
@@ -404,10 +403,10 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ phase })
                     setSfx(next);
                     triggerCombo(next);
                   }}
-                  className={`w-full rounded-2xl px-3 py-3 text-xs font-semibold border outline-none cursor-pointer ${
-                    isNight
-                      ? 'bg-black/30 border-white/15 text-white'
-                      : 'bg-white/80 border-[#0b2858]/15 text-[#0b2858]'
+                  className={`w-full rounded-[12px] px-3 py-3 text-xs font-semibold border outline-none cursor-pointer ${
+                    isLight
+                      ? 'bg-white/85 border-[#0b2858]/15 text-[#0b2858]'
+                      : 'bg-black/30 border-white/15 text-white'
                   }`}
                 >
                   {SFX_OPTIONS.map((s) => (
@@ -420,20 +419,19 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ phase })
             </div>
           </div>
 
-          {/* Right: Live Final Result Stage & Wording Output (6 cols) */}
+          {/* Right: Live Final Result Stage & Wording Output */}
           <div className="lg:col-span-6 flex flex-col justify-between gap-4">
-            {/* Layer Target Tabs */}
             <div className="flex items-center justify-between gap-2">
-              <div className="inline-flex rounded-full p-1 bg-black/15 border border-white/10">
+              <div className="inline-flex rounded-[12px] p-1 bg-black/10 border border-current/10">
                 <button
                   type="button"
                   onClick={() => {
                     setTarget('subtitle');
                     triggerCombo();
                   }}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 rounded-[9px] px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
                     target === 'subtitle'
-                      ? 'bg-white text-[#0b2858] shadow'
+                      ? 'bg-white text-[#0b2858] shadow-sm'
                       : 'opacity-75 hover:opacity-100'
                   }`}
                 >
@@ -446,9 +444,9 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ phase })
                     setTarget('insert');
                     triggerCombo();
                   }}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 rounded-[9px] px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
                     target === 'insert'
-                      ? 'bg-white text-[#0b2858] shadow'
+                      ? 'bg-white text-[#0b2858] shadow-sm'
                       : 'opacity-75 hover:opacity-100'
                   }`}
                 >
@@ -460,10 +458,10 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ phase })
               <button
                 type="button"
                 onClick={() => triggerCombo()}
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold shadow-md transition active:scale-95 cursor-pointer ${
-                  isNight
-                    ? 'bg-[#91bee9] text-[#0b2858] hover:bg-[#a9cff2]'
-                    : 'bg-[#0b2858] text-white hover:bg-[#123d77]'
+                className={`inline-flex items-center gap-2 rounded-[12px] px-4 py-2.5 text-xs font-semibold shadow-md transition cursor-pointer ${
+                  isLight
+                    ? 'bg-[#0b2858] text-white hover:bg-[#174386]'
+                    : 'bg-[#8dc9f6] text-[#0b2858] hover:bg-[#b6dcf9]'
                 }`}
               >
                 <Play className="h-3.5 w-3.5 fill-current" />
@@ -471,12 +469,14 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ phase })
               </button>
             </div>
 
-            {/* Live Stage */}
             <div
               onClick={() => triggerCombo()}
-              className="relative flex-1 min-h-[260px] rounded-[24px] bg-[#071734] text-white border border-white/12 flex flex-col items-center justify-center p-6 overflow-hidden cursor-pointer select-none"
+              className="relative flex-1 min-h-[260px] rounded-[22px] bg-[#071734] text-white border border-white/15 flex flex-col items-center justify-center p-6 overflow-hidden cursor-pointer select-none"
             >
-              <div className="pixel-grid-overlay pointer-events-none absolute inset-0 opacity-70" />
+              <div
+                className="square-dot-matrix pointer-events-none absolute inset-0"
+                style={{ '--dot-color': 'rgba(176, 209, 242, 1)', opacity: 0.09 } as React.CSSProperties}
+              />
 
               <motion.div
                 key={playKey}
@@ -487,17 +487,17 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ phase })
               >
                 <motion.div animate={getIdleAnimation()}>
                   {target === 'subtitle' ? (
-                    <div className="rounded-2xl bg-[#91bee9] text-[#0b2858] px-6 py-3.5 text-lg sm:text-2xl font-bold tracking-tight shadow-[0_14px_34px_rgba(145,190,233,0.35)]">
+                    <div className="rounded-2xl bg-[#8dc9f6] text-[#0b2858] px-6 py-3.5 text-lg sm:text-2xl font-bold tracking-tight shadow-[0_14px_34px_rgba(141,201,246,0.35)]">
                       &ldquo;ตัวอย่างซับไตเติ้ลเด้ง!&rdquo;
                     </div>
                   ) : (
                     <div className="w-56 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 p-3 shadow-2xl">
-                      <div className="h-24 rounded-xl bg-gradient-to-br from-[#91bee9] via-[#2668b8] to-[#0b2858] flex items-center justify-center">
+                      <div className="h-24 rounded-xl bg-gradient-to-br from-[#8dc9f6] via-[#2668b8] to-[#0b2858] flex items-center justify-center">
                         <Sparkles className="h-8 w-8 text-white" />
                       </div>
                       <div className="mt-2.5 flex items-center justify-between text-xs">
                         <span className="font-semibold">Insert Card.png</span>
-                        <span className="font-mono text-[10px] text-[#91bee9]">60 FPS</span>
+                        <span className="font-mono text-[10px] text-[#8dc9f6]">60 FPS</span>
                       </div>
                     </div>
                   )}
@@ -510,16 +510,15 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ phase })
               </div>
             </div>
 
-            {/* Output Wording / Prompt Box */}
             <div
-              className={`rounded-2xl p-4 border space-y-2 ${
-                isNight ? 'bg-black/30 border-white/12' : 'bg-white/80 border-[#0b2858]/12'
+              className={`rounded-[16px] p-4 border space-y-2 ${
+                isLight ? 'bg-white/85 border-[#0b2858]/12' : 'bg-black/30 border-white/14'
               }`}
             >
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider opacity-70">
                   <Layers className="h-3.5 w-3.5" />
-                  คำสั่ง / Wording สำหรับนำไปใช้ต่อ
+                  Wording สำหรับสั่งงานต่อ
                 </span>
                 <button
                   type="button"
@@ -546,6 +545,6 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ phase })
           </div>
         </div>
       </div>
-    </section>
+    </motion.section>
   );
 };

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Download, Lock, ArrowUpRight, Film, Sparkles } from 'lucide-react';
-import type { TimePhase } from '../utils/timeTheme';
+import type { SkyPalette } from '../utils/timeTheme';
 
 interface WorkItem {
   id: string;
@@ -48,36 +48,42 @@ const WORKS: WorkItem[] = [
 ];
 
 interface WorksShowcaseProps {
-  phase: TimePhase;
+  palette: SkyPalette;
 }
 
-export const WorksShowcase: React.FC<WorksShowcaseProps> = ({ phase }) => {
+export const WorksShowcase: React.FC<WorksShowcaseProps> = ({ palette }) => {
   const [filter, setFilter] = useState<'All' | 'Free' | 'Pro'>('All');
-  const isNight = phase === 'night';
-  const panelClass = isNight ? 'glass-panel-dark text-white' : 'glass-panel-light text-[#0b2858]';
+  const isLight = palette.isDarkText;
+  const panelClass = isLight ? 'atmo-panel-light text-[#0b2858]' : 'atmo-panel-dark text-white';
 
   const items = filter === 'All' ? WORKS : WORKS.filter((w) => w.access === filter);
 
   return (
-    <section id="works" className="mx-auto max-w-[1100px] px-5 py-16">
+    <motion.section
+      id="works"
+      initial={{ opacity: 0, y: 28 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+      className="mx-auto max-w-[1120px] px-5 py-16"
+    >
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest opacity-75">
             <Film className="h-3.5 w-3.5" />
             <span>kleangkao.inc // Works &amp; Assets</span>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-bold tracking-tight">
+          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-medium tracking-[-0.045em] leading-[1.02]">
             ผลงาน &amp; แพ็กดาวน์โหลด
           </h2>
-          <p className="text-sm sm:text-base opacity-75 max-w-xl">
+          <p className="text-sm sm:text-base opacity-80 max-w-xl">
             รวมงาน Motion และ Video ที่ทำไว้ มีทั้งตัวที่เปิดให้ดาวน์โหลดไปใช้ฟรี และแพ็กเกจสำหรับต่อยอดงานจริง
           </p>
         </div>
 
-        {/* Filter Pills */}
         <div
-          className={`inline-flex rounded-full p-1 border self-start sm:self-auto ${
-            isNight ? 'bg-white/8 border-white/15' : 'bg-white/60 border-[#0b2858]/12'
+          className={`inline-flex rounded-[12px] p-1 border self-start sm:self-auto ${
+            isLight ? 'bg-white/60 border-[#0b2858]/14' : 'bg-white/10 border-white/15'
           }`}
         >
           {(['All', 'Free', 'Pro'] as const).map((tab) => (
@@ -85,11 +91,11 @@ export const WorksShowcase: React.FC<WorksShowcaseProps> = ({ phase }) => {
               key={tab}
               type="button"
               onClick={() => setFilter(tab)}
-              className={`rounded-full px-4 py-1.5 text-xs font-bold transition cursor-pointer ${
+              className={`rounded-[9px] px-4 py-1.5 text-xs font-bold transition cursor-pointer ${
                 filter === tab
-                  ? isNight
-                    ? 'bg-[#91bee9] text-[#0b2858]'
-                    : 'bg-[#0b2858] text-white'
+                  ? isLight
+                    ? 'bg-[#0b2858] text-white'
+                    : 'bg-[#8dc9f6] text-[#0b2858]'
                   : 'opacity-70 hover:opacity-100'
               }`}
             >
@@ -104,9 +110,9 @@ export const WorksShowcase: React.FC<WorksShowcaseProps> = ({ phase }) => {
           <motion.div
             key={item.id}
             layout
-            whileHover={{ y: -4 }}
+            whileHover={{ y: -3 }}
             transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-            className={`rounded-[26px] p-6 flex flex-col justify-between gap-5 ${panelClass}`}
+            className={`rounded-[24px] p-6 flex flex-col justify-between gap-5 ${panelClass}`}
           >
             <div>
               <div className="flex items-center justify-between gap-2 mb-3">
@@ -116,8 +122,8 @@ export const WorksShowcase: React.FC<WorksShowcaseProps> = ({ phase }) => {
                 <span
                   className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                     item.access === 'Free'
-                      ? 'bg-emerald-400/20 text-emerald-500 border border-emerald-400/30'
-                      : 'bg-amber-400/20 text-amber-500 border border-amber-400/30'
+                      ? 'bg-emerald-500/18 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+                      : 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30'
                   }`}
                 >
                   {item.access === 'Free' ? (
@@ -133,16 +139,16 @@ export const WorksShowcase: React.FC<WorksShowcaseProps> = ({ phase }) => {
               <p className="text-sm opacity-75 mt-2 leading-relaxed">{item.desc}</p>
             </div>
 
-            <div className="flex items-center justify-between pt-2 border-t border-current/10">
+            <div className="flex items-center justify-between pt-3 border-t border-current/10">
               <span className="font-mono text-xs opacity-60">
                 {item.access === 'Free' ? 'ดาวน์โหลดฟรี' : 'แพ็กเกจพิเศษ (เร็ว ๆ นี้)'}
               </span>
               <a
                 href="#combo-lab"
-                className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition ${
-                  isNight
-                    ? 'bg-white/12 hover:bg-white/20 text-white'
-                    : 'bg-[#0b2858]/10 hover:bg-[#0b2858]/18 text-[#0b2858]'
+                className={`inline-flex items-center gap-1.5 rounded-[10px] px-4 py-2 text-xs font-bold transition ${
+                  isLight
+                    ? 'bg-[#0b2858]/10 hover:bg-[#0b2858]/18 text-[#0b2858]'
+                    : 'bg-white/12 hover:bg-white/22 text-white'
                 }`}
               >
                 {item.access === 'Free' ? (
@@ -161,6 +167,6 @@ export const WorksShowcase: React.FC<WorksShowcaseProps> = ({ phase }) => {
           </motion.div>
         ))}
       </div>
-    </section>
+    </motion.section>
   );
 };

@@ -4,98 +4,101 @@
   :root {
     font-family: "DM Sans", "Noto Sans Thai", system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
   code, pre, .font-mono {
     font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   }
-}
 
-/* === ATMOSPHERIC SKY & PIXEL TEXTURE (FINAGOTCHI-INSPIRED CONTINUITY) === */
-
-.sky-morning {
-  background: linear-gradient(
-    180deg,
-    #355c9c 0%,
-    #6e9fd4 26%,
-    #b7d8f4 54%,
-    #f6d9b8 84%,
-    #fce7cf 100%
-  );
-  color: #0b2858;
-}
-
-.sky-day {
-  background: linear-gradient(
-    180deg,
-    #2668b8 0%,
-    #63a3df 24%,
-    #a5cef2 50%,
-    #d8e9f8 80%,
-    #e7f2fc 100%
-  );
-  color: #0b2858;
-}
-
-.sky-night {
-  background: linear-gradient(
-    180deg,
-    #071734 0%,
-    #0b2858 32%,
-    #123d77 68%,
-    #1c5094 100%
-  );
-  color: #f6faff;
-}
-
-/* Subtle 8x8 Pixel Grid Texture across entire sky */
-.pixel-grid-overlay {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-  background-size: 8px 8px;
-}
-
-.pixel-grid-overlay-dark {
-  background-image:
-    linear-gradient(to right, rgba(11, 40, 88, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(11, 40, 88, 0.04) 1px, transparent 1px);
-  background-size: 8px 8px;
-}
-
-/* 8-bit Stepped Star Blink */
-@keyframes star-blink {
-  0%, 49% {
-    opacity: 0.95;
+  button {
+    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
   }
-  50%, 100% {
-    opacity: 0.25;
+
+  button:not(:disabled):active {
+    transform: translateY(1px);
+  }
+}
+
+/* === FINAGOTCHI-STYLE CONIC-GRADIENT SQUARE-DOT MATRIX === */
+/* Crisp 8px x 8px square dots that breathe smoothly with directional mask */
+.square-dot-matrix {
+  background: conic-gradient(
+      from 90deg,
+      transparent 0deg 270deg,
+      var(--dot-color, rgba(176, 209, 242, 1)) 270deg 360deg
+    )
+    0 0 / 8px 8px;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.25) 0%,
+    rgba(0, 0, 0, 0.9) 35%,
+    rgba(0, 0, 0, 0.55) 75%,
+    rgba(0, 0, 0, 0.2) 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.25) 0%,
+    rgba(0, 0, 0, 0.9) 35%,
+    rgba(0, 0, 0, 0.55) 75%,
+    rgba(0, 0, 0, 0.2) 100%
+  );
+}
+
+/* 8-bit Stepped Star Blink (authentic Finagotchi steps(2, jump-none)) */
+@keyframes star-blink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.22;
   }
 }
 
 .sky-star-blink {
-  animation: star-blink 3.6s steps(2, jump-none) infinite;
+  animation: 4s steps(2, jump-none) infinite star-blink;
 }
 
-/* Glass Surface Panels tuned for Atmospheric Sky */
-.glass-panel-light {
-  background: rgba(255, 255, 255, 0.68);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(11, 40, 88, 0.1);
-  box-shadow: 0 24px 56px -16px rgba(11, 40, 88, 0.14);
-}
-
-.glass-panel-dark {
-  background: rgba(11, 40, 88, 0.56);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(194, 217, 239, 0.16);
-  box-shadow: 0 28px 64px -18px rgba(4, 12, 28, 0.55);
-}
-
-/* Subtle pointer parallax smoothing */
-.parallax-plane {
-  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+/* Multi-plane smooth pointer parallax */
+.sky-layer {
   will-change: transform;
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Refined Atmospheric Glass Panels */
+.atmo-panel-light {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    0 24px 64px -20px rgba(15, 28, 56, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.atmo-panel-dark {
+  background: rgba(9, 26, 58, 0.56);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(157, 203, 255, 0.2);
+  box-shadow:
+    0 28px 72px -18px rgba(3, 14, 34, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Adaptive Scrolled Header Pill */
+.header-pill-scrolled {
+  background: rgba(11, 40, 88, 0.9);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(157, 203, 255, 0.18);
+  box-shadow: 0 16px 40px -10px rgba(4, 15, 38, 0.38);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-star-blink,
+  .sky-layer {
+    animation: none !important;
+    transition: none !important;
+  }
 }

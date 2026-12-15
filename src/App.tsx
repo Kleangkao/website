@@ -1,9 +1,8 @@
 import { useState, useEffect } from 'react';
-import { Sun, Sunrise, Moon, Clock } from 'lucide-react';
 import {
-  detectLocalTimePhase,
-  formatLocalTimeBadge,
-  type TimePhase,
+  getLocalDecimalHour,
+  getSkyPaletteAtHour,
+  formatHourToClock,
 } from './utils/timeTheme';
 import { PixelSky } from './components/PixelSky';
 import { HeroSection } from './components/HeroSection';
@@ -11,12 +10,12 @@ import { MotionComboBuilder } from './components/MotionComboBuilder';
 import { WorksShowcase } from './components/WorksShowcase';
 
 export function App() {
-  const [overridePhase, setOverridePhase] = useState<'auto' | TimePhase>('auto');
-  const [now, setNow] = useState(() => new Date());
+  const [manualHour, setManualHour] = useState<number | null>(null);
+  const [liveHour, setLiveHour] = useState<number>(() => getLocalDecimalHour());
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 30000);
+    const timer = setInterval(() => setLiveHour(getLocalDecimalHour()), 30000);
     const onScroll = () => setIsScrolled(window.scrollY > 24);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
@@ -25,129 +24,85 @@ export function App() {
     };
   }, []);
 
-  const activePhase: TimePhase =
-    overridePhase === 'auto' ? detectLocalTimePhase(now) : overridePhase;
-  const localTimeStr = formatLocalTimeBadge(now);
-  const isNight = activePhase === 'night';
+  const currentHour = manualHour === null ? liveHour : manualHour;
+  const palette = getSkyPaletteAtHour(currentHour);
+  const isLight = palette.isDarkText;
 
   return (
     <div
-      className={`relative min-h-screen transition-colors duration-1000 ${
-        activePhase === 'morning'
-          ? 'sky-morning'
-          : activePhase === 'day'
-            ? 'sky-day'
-            : 'sky-night'
+      className={`relative min-h-screen transition-colors duration-300 ${
+        isLight ? 'text-[#0b2858]' : 'text-[#f6faff]'
       }`}
     >
-      {/* Persistent Pixel Sky & 8x8 Grid Texture */}
-      <PixelSky phase={activePhase} />
+      {/* Continuous 24h Sky + Conic Square-Dot Matrix + Pixel Sun/Moon/Clouds/Stars */}
+      <PixelSky palette={palette} />
 
       {/* Finagotchi-style Adaptive Floating Pill Header */}
-      <header className="sticky top-3 z-40 mx-auto max-w-[1100px] px-4">
+      <header className="sticky top-3 z-40 mx-auto max-w-[1120px] px-4">
         <div
           className={`flex items-center justify-between rounded-[20px] px-5 py-3 transition-all duration-300 ${
             isScrolled
-              ? 'bg-[#0b2858]/92 text-white backdrop-blur-md shadow-[0_14px_34px_rgba(7,23,52,0.32)]'
-              : isNight
-                ? 'text-white'
-                : 'text-[#0b2858]'
+              ? 'header-pill-scrolled text-white'
+              : isLight
+                ? 'text-[#0b2858]'
+                : 'text-white'
           }`}
         >
-          <a href="#" className="text-xl font-bold tracking-[-0.04em] flex items-center gap-0.5">
+          <a href="#" className="text-2xl font-bold tracking-[-0.046em] flex items-center gap-0.5">
             <span>kleangkao</span>
-            <span className="text-[#91bee9]">.</span>
+            <span className="text-[#8dc9f6]">.</span>
           </a>
 
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
-            <a href="#combo-lab" className="opacity-80 hover:opacity-100 transition-opacity">
+          <nav className="hidden md:flex items-center gap-7 text-[15px] font-medium">
+            <a href="#combo-lab" className="opacity-85 hover:opacity-100 transition-opacity">
               Combo Lab
             </a>
-            <a href="#works" className="opacity-80 hover:opacity-100 transition-opacity">
+            <a href="#works" className="opacity-85 hover:opacity-100 transition-opacity">
               Works
             </a>
-            <span className="opacity-50 text-xs font-mono">james.kleangkao.inc (soon)</span>
+            <span className="opacity-55 text-xs font-mono">james.kleangkao.inc</span>
           </nav>
 
-          {/* Auto / Morning / Day / Night Switcher */}
-          <div
-            className={`inline-flex items-center gap-1 rounded-full p-1 text-[11px] font-semibold border ${
-              isScrolled || isNight
-                ? 'bg-white/10 border-white/15 text-white'
-                : 'bg-white/60 border-[#0b2858]/12 text-[#0b2858]'
+          {/* Compact Live Time Pill */}
+          <a
+            href="#"
+            className={`inline-flex items-center gap-2 rounded-[12px] px-3.5 py-2 text-xs font-semibold transition ${
+              isScrolled || !isLight
+                ? 'bg-[#8dc9f6] text-[#0b2858] hover:bg-[#b6dcf9]'
+                : 'bg-[#0b2858] text-white hover:bg-[#174386]'
             }`}
           >
-            <button
-              type="button"
-              onClick={() => setOverridePhase('auto')}
-              title="ปรับอัตโนมัติตามเวลาเครื่องผู้ใช้"
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition cursor-pointer ${
-                overridePhase === 'auto'
-                  ? 'bg-[#91bee9] text-[#0b2858]'
-                  : 'opacity-70 hover:opacity-100'
-              }`}
-            >
-              <Clock className="h-3 w-3" />
-              <span>Auto</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setOverridePhase('morning')}
-              title="ดูฉากตอนเช้า"
-              className={`rounded-full p-1.5 transition cursor-pointer ${
-                overridePhase === 'morning'
-                  ? 'bg-[#91bee9] text-[#0b2858]'
-                  : 'opacity-70 hover:opacity-100'
-              }`}
-            >
-              <Sunrise className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setOverridePhase('day')}
-              title="ดูฉากกลางวัน"
-              className={`rounded-full p-1.5 transition cursor-pointer ${
-                overridePhase === 'day'
-                  ? 'bg-[#91bee9] text-[#0b2858]'
-                  : 'opacity-70 hover:opacity-100'
-              }`}
-            >
-              <Sun className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setOverridePhase('night')}
-              title="ดูฉากกลางคืน"
-              className={`rounded-full p-1.5 transition cursor-pointer ${
-                overridePhase === 'night'
-                  ? 'bg-[#91bee9] text-[#0b2858]'
-                  : 'opacity-70 hover:opacity-100'
-              }`}
-            >
-              <Moon className="h-3.5 w-3.5" />
-            </button>
-          </div>
+            <span className="font-mono">{formatHourToClock(palette.hour)}</span>
+            <span className="hidden sm:inline opacity-80">· {palette.labelEn}</span>
+          </a>
         </div>
       </header>
 
-      {/* Main Continuous Story Flow */}
+      {/* Main Content */}
       <main className="relative z-10">
-        <HeroSection phase={activePhase} localTimeStr={localTimeStr} />
-        <MotionComboBuilder phase={activePhase} />
-        <WorksShowcase phase={activePhase} />
+        <HeroSection
+          palette={palette}
+          isAutoTime={manualHour === null}
+          onSelectAuto={() => setManualHour(null)}
+          onScrubHour={(h) => setManualHour(h)}
+        />
+        <MotionComboBuilder palette={palette} />
+        <WorksShowcase palette={palette} />
       </main>
 
       {/* Clean Single-Row Footer */}
-      <footer className="relative z-10 mx-auto max-w-[1100px] px-5 py-10 border-t border-current/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs opacity-75">
-        <div>© 2026 kleangkao.inc — Motion, Video &amp; Craft</div>
-        <div className="flex items-center gap-5 font-mono">
-          <a href="#combo-lab" className="hover:underline">
-            Combo Lab
-          </a>
-          <a href="#works" className="hover:underline">
-            Works
-          </a>
-          <span>james.kleangkao.inc</span>
+      <footer className="relative z-30 mt-10 bg-[#0b2858] text-[#c7dcf2]">
+        <div className="mx-auto max-w-[1120px] px-5 min-h-[72px] py-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+          <div>© 2026 kleangkao.inc — Motion, Video &amp; Craft</div>
+          <div className="flex items-center gap-6 font-mono">
+            <a href="#combo-lab" className="hover:text-white transition-colors">
+              Combo Lab
+            </a>
+            <a href="#works" className="hover:text-white transition-colors">
+              Works
+            </a>
+            <span className="opacity-70">james.kleangkao.inc</span>
+          </div>
         </div>
       </footer>
     </div>
