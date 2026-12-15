@@ -4,9 +4,12 @@ import { Sparkles, Layers, Film, Image as ImageIcon } from 'lucide-react';
 import type { ComboMotionConfig, InsertFrame } from '../types/combo';
 import type { InsertCount, InsertLayout } from '../data/craftPresets';
 
+export type VideoAspect = '16:9' | '9:16';
+
 interface InsertStageProps {
   playKey: number;
   combo: ComboMotionConfig;
+  aspect: VideoAspect;
   imageCount: InsertCount;
   layout: InsertLayout;
   frame: InsertFrame;
@@ -24,12 +27,14 @@ const SAMPLE_CARDS = [
 export const InsertStage: React.FC<InsertStageProps> = ({
   playKey,
   combo,
+  aspect,
   imageCount,
   layout,
   frame,
   staggerMs,
   customImageUrl,
 }) => {
+  const isVertical = aspect === '9:16';
   const indices = Array.from({ length: imageCount }, (_, i) => i);
 
   const getInitialForItem = (idx: number) => {
@@ -37,36 +42,49 @@ export const InsertStage: React.FC<InsertStageProps> = ({
     if (ent.length === 0) {
       return { opacity: 1, scale: 1, x: 0, y: 0, rotate: 0, filter: 'blur(0px)' };
     }
-    // Special split entrance: left item comes from left, right item comes from right
-    let x = ent.includes('slideLeft') ? -68 : 0;
+
+    let x = ent.includes('slideLeft') ? -64 : 0;
+    let y = ent.includes('slideUp') ? 48 : ent.includes('slideDown') ? -48 : 0;
+
+    // Split choreography adapts to orientation:
+    // 16:9 -> Left/Right collide horizontally | 9:16 -> Top/Bottom collide vertically
     if (layout === 'split' && imageCount === 2) {
-      x = idx === 0 ? -74 : 74;
+      if (isVertical) {
+        x = 0;
+        y = idx === 0 ? -56 : 56;
+      } else {
+        x = idx === 0 ? -68 : 68;
+        y = 0;
+      }
     }
 
     return {
       opacity: ent.includes('fadeIn') ? 0 : 1,
-      scale: ent.includes('scaleUp') ? 0.56 : ent.includes('scaleDown') ? 1.28 : 1,
-      y: ent.includes('slideUp') ? 54 : ent.includes('slideDown') ? -54 : 0,
+      scale: ent.includes('scaleUp') ? 0.56 : ent.includes('scaleDown') ? 1.26 : 1,
+      y,
       x,
-      rotate: ent.includes('rotateIn') ? (idx % 2 === 0 ? -12 : 12) : 0,
-      filter: ent.includes('blurIn') ? 'blur(10px)' : 'blur(0px)',
+      rotate: ent.includes('rotateIn') ? (idx % 2 === 0 ? -10 : 10) : 0,
+      filter: ent.includes('blurIn') ? 'blur(9px)' : 'blur(0px)',
     };
   };
 
   const getTargetPose = (idx: number) => {
     if (layout === 'fan' && imageCount === 2) {
-      return { rotate: idx === 0 ? -6 : 6, y: idx === 0 ? 4 : -4, scale: 1 };
+      if (isVertical) {
+        return { rotate: idx === 0 ? -5 : 5, x: idx === 0 ? -8 : 8, y: 0, scale: 1 };
+      }
+      return { rotate: idx === 0 ? -6 : 6, x: 0, y: idx === 0 ? 4 : -4, scale: 1 };
     }
     if (layout === 'fan' && imageCount === 3) {
-      const rots = [-10, 0, 10];
-      const ys = [10, -8, 10];
+      const rots = isVertical ? [-7, 0, 7] : [-10, 0, 10];
+      const ys = isVertical ? [4, -4, 4] : [10, -8, 10];
       const scales = [0.94, 1.05, 0.94];
-      return { rotate: rots[idx], y: ys[idx], scale: scales[idx] };
+      return { rotate: rots[idx], x: 0, y: ys[idx], scale: scales[idx] };
     }
     if (layout === 'scatter' && imageCount === 4) {
-      const rots = [-8, 6, -4, 7];
-      const xs = [-12, 10, -8, 12];
-      const ys = [4, -6, 6, -4];
+      const rots = [-7, 6, -4, 7];
+      const xs = isVertical ? [-4, 4, -3, 4] : [-10, 10, -8, 10];
+      const ys = [3, -4, 4, -3];
       return { rotate: rots[idx], x: xs[idx], y: ys[idx], scale: 1 };
     }
     return { rotate: 0, x: 0, y: 0, scale: 1 };
@@ -99,10 +117,10 @@ export const InsertStage: React.FC<InsertStageProps> = ({
     const idl = combo.idles;
     if (idl.length === 0) return {};
     const anim: Record<string, unknown> = {};
-    if (idl.includes('float')) anim.y = idx % 2 === 0 ? [0, -7, 0] : [0, 7, 0];
+    if (idl.includes('float')) anim.y = idx % 2 === 0 ? [0, -6, 0] : [0, 6, 0];
     if (idl.includes('slowZoom')) anim.scale = [1, 1.07, 1];
     else if (idl.includes('pulse')) anim.scale = [1, 1.04, 1];
-    if (idl.includes('tilt')) anim.rotate = idx % 2 === 0 ? [-1.8, 1.8, -1.8] : [1.8, -1.8, 1.8];
+    if (idl.includes('tilt')) anim.rotate = idx % 2 === 0 ? [-1.6, 1.6, -1.6] : [1.6, -1.6, 1.6];
     return {
       ...anim,
       transition: {
@@ -113,8 +131,20 @@ export const InsertStage: React.FC<InsertStageProps> = ({
     };
   };
 
-  const containerClass =
-    imageCount === 1
+  // Format-aware layout geometry: 9:16 Vertical (Phone) vs 16:9 Horizontal (YouTube)
+  const containerClass = isVertical
+    ? imageCount === 1
+      ? 'flex items-center justify-center'
+      : imageCount === 2
+        ? layout === 'fan'
+          ? 'flex flex-col items-center justify-center -space-y-4'
+          : 'flex flex-col items-center justify-center gap-2.5'
+        : imageCount === 3
+          ? layout === 'fan'
+            ? 'flex items-center justify-center -space-x-6'
+            : 'flex flex-col items-center justify-center gap-2'
+          : 'grid grid-cols-2 gap-2 max-w-[196px]'
+    : imageCount === 1
       ? 'flex items-center justify-center'
       : imageCount === 2
         ? layout === 'fan'
@@ -128,8 +158,17 @@ export const InsertStage: React.FC<InsertStageProps> = ({
             ? 'grid grid-cols-2 gap-2 max-w-[310px]'
             : 'grid grid-cols-2 gap-3 max-w-[320px]';
 
-  const cardSizeClass =
-    imageCount === 1
+  const cardSizeClass = isVertical
+    ? imageCount === 1
+      ? 'w-40'
+      : imageCount === 2
+        ? 'w-36'
+        : imageCount === 3
+          ? layout === 'fan'
+            ? 'w-20'
+            : 'w-36'
+          : 'w-[90px]'
+    : imageCount === 1
       ? 'w-56'
       : imageCount === 2
         ? 'w-36 sm:w-40'
@@ -137,8 +176,23 @@ export const InsertStage: React.FC<InsertStageProps> = ({
           ? 'w-28 sm:w-32'
           : 'w-32 sm:w-36';
 
-  const thumbHeight =
-    imageCount === 1 ? 'h-28' : imageCount === 2 ? 'h-24' : imageCount === 3 ? 'h-20' : 'h-16';
+  const thumbHeight = isVertical
+    ? imageCount === 1
+      ? 'h-24'
+      : imageCount === 2
+        ? 'h-16'
+        : imageCount === 3
+          ? layout === 'fan'
+            ? 'h-16'
+            : 'h-11'
+          : 'h-12'
+    : imageCount === 1
+      ? 'h-28'
+      : imageCount === 2
+        ? 'h-24'
+        : imageCount === 3
+          ? 'h-20'
+          : 'h-16';
 
   return (
     <div className={`relative z-10 w-full flex items-center justify-center ${containerClass}`}>
@@ -149,14 +203,14 @@ export const InsertStage: React.FC<InsertStageProps> = ({
 
         const frameClass =
           frame === 'polaroid'
-            ? 'rounded-xl bg-white text-[#0b192c] p-2 pb-3.5 shadow-2xl'
+            ? 'rounded-xl bg-white text-[#0b192c] p-1.5 pb-2.5 shadow-2xl'
             : frame === 'floating'
-              ? 'rounded-2xl overflow-hidden shadow-2xl'
-              : 'rounded-2xl bg-white/12 backdrop-blur-md border border-white/20 p-2.5 shadow-2xl';
+              ? 'rounded-xl overflow-hidden shadow-2xl'
+              : 'rounded-xl bg-white/12 backdrop-blur-md border border-white/20 p-2 shadow-2xl';
 
         return (
           <motion.div
-            key={`${playKey}-${idx}`}
+            key={`${playKey}-${aspect}-${idx}`}
             initial={getInitialForItem(idx)}
             animate={{
               opacity: 1,
@@ -180,11 +234,11 @@ export const InsertStage: React.FC<InsertStageProps> = ({
                 <div
                   className={`${thumbHeight} rounded-lg bg-gradient-to-br ${sample.grad} flex items-center justify-center`}
                 >
-                  <Icon className="h-5 w-5 text-white drop-shadow" />
+                  <Icon className="h-4 w-4 text-white drop-shadow" />
                 </div>
               )}
-              {frame !== 'floating' && (
-                <div className="mt-1.5 flex items-center justify-between text-[10px] px-0.5">
+              {frame !== 'floating' && !(isVertical && imageCount >= 3 && layout !== 'fan') && (
+                <div className="mt-1 flex items-center justify-between text-[9px] px-0.5">
                   <span className="font-semibold truncate">{sample.label}</span>
                   <span className="font-mono opacity-60">#{idx + 1}</span>
                 </div>

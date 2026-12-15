@@ -19,6 +19,9 @@ import {
   Repeat,
   Layers,
   RotateCcw,
+  Monitor,
+  Smartphone,
+  Scan,
 } from 'lucide-react';
 import { playSfx, type SfxType } from '../utils/sfx';
 import { GOOGLE_FONTS, loadGoogleFont, hexToRgbString } from '../utils/fontsAndColor';
@@ -49,7 +52,7 @@ import {
   type InsertCount,
   type InsertLayout,
 } from '../data/craftPresets';
-import { InsertStage } from './InsertStage';
+import { InsertStage, type VideoAspect } from './InsertStage';
 
 const COLOR_SWATCHES = [
   { bg: '#8dc9f6', text: '#0b2858', name: 'Ice Blue' },
@@ -69,6 +72,8 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
 }) => {
   const [combo, setCombo] = useState<ComboMotionConfig>(SUBTITLE_PRESETS[0].combo);
   const [activePresetId, setActivePresetId] = useState<string | null>(SUBTITLE_PRESETS[0].id);
+  const [aspect, setAspect] = useState<VideoAspect>('16:9');
+  const [showSafeZone, setShowSafeZone] = useState(true);
   const [lang, setLang] = useState<LangMode>('th');
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [search, setSearch] = useState('');
@@ -962,102 +967,216 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
             </div>
           </div>
 
-          {/* RIGHT: Live Preview Stage + Deconstruct + Share */}
+          {/* RIGHT: Aspect-Aware Live Preview Stage (16:9 Long / 9:16 Short) + Deconstruct + Share */}
           <div className="lg:col-span-6 flex flex-col justify-between gap-4">
-            <div
-              onClick={() => {
-                if (combo.category === 'subtitle') setActiveLineIdx((i) => (i + 1) % 3);
-                triggerPlay();
-              }}
-              className="relative flex-1 min-h-[320px] rounded-[24px] bg-[#071734] text-white border border-white/15 flex flex-col items-center justify-center p-6 overflow-hidden cursor-pointer select-none"
-            >
+            {/* Aspect Ratio & Safe Zone Toolbar */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div
-                className="square-dot-matrix pointer-events-none absolute inset-0"
-                style={{ '--dot-color': 'rgba(176, 209, 242, 1)', opacity: 0.08 } as React.CSSProperties}
-              />
+                className={`inline-flex rounded-xl p-1 border text-xs font-bold ${
+                  isLight ? 'bg-white/75 border-[#0b2858]/14' : 'bg-white/10 border-white/15'
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAspect('16:9');
+                    triggerPlay();
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition cursor-pointer ${
+                    aspect === '16:9'
+                      ? 'bg-[#0b2858] text-white shadow'
+                      : 'opacity-70 hover:opacity-100'
+                  }`}
+                >
+                  <Monitor className="h-3.5 w-3.5" />
+                  16:9 แนวนอน (Long)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAspect('9:16');
+                    triggerPlay();
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition cursor-pointer ${
+                    aspect === '9:16'
+                      ? 'bg-[#0b2858] text-white shadow'
+                      : 'opacity-70 hover:opacity-100'
+                  }`}
+                >
+                  <Smartphone className="h-3.5 w-3.5" />
+                  9:16 แนวตั้ง (Short)
+                </button>
+              </div>
 
-              <div className="absolute top-4 left-4 right-4 z-30 flex items-center justify-between">
-                {combo.category === 'subtitle' ? (
+              <button
+                type="button"
+                onClick={() => setShowSafeZone((s) => !s)}
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold border cursor-pointer ${
+                  showSafeZone
+                    ? 'bg-[#0b2858] text-white border-transparent'
+                    : isLight
+                      ? 'bg-white/70 border-[#0b2858]/14 opacity-75'
+                      : 'bg-white/10 border-white/15 opacity-75'
+                }`}
+              >
+                <Scan className="h-3.5 w-3.5" />
+                Safe Zone {showSafeZone ? 'ON' : 'OFF'}
+              </button>
+            </div>
+
+            {/* Aspect-Aware Preview Container */}
+            <div className="flex items-center justify-center rounded-[24px] bg-[#040e22]/55 border border-white/10 p-4 min-h-[340px]">
+              <div
+                onClick={() => {
+                  if (combo.category === 'subtitle') setActiveLineIdx((i) => (i + 1) % 3);
+                  triggerPlay();
+                }}
+                className={`relative bg-[#071734] text-white border border-white/20 flex flex-col items-center justify-center overflow-hidden cursor-pointer select-none shadow-2xl transition-all duration-300 ${
+                  aspect === '9:16'
+                    ? 'w-[228px] h-[405px] rounded-[28px] px-3 pt-14 pb-28'
+                    : 'w-full min-h-[290px] aspect-video rounded-[20px] p-6'
+                }`}
+              >
+                <div
+                  className="square-dot-matrix pointer-events-none absolute inset-0"
+                  style={{ '--dot-color': 'rgba(176, 209, 242, 1)', opacity: 0.08 } as React.CSSProperties}
+                />
+
+                {/* Authentic Safe Zone Overlay Guides */}
+                {showSafeZone && aspect === '9:16' && (
+                  <div className="pointer-events-none absolute inset-0 z-20">
+                    {/* Top 14% platform tabs zone */}
+                    <div className="absolute inset-x-0 top-0 h-[14%] bg-rose-500/12 border-b border-dashed border-rose-300/45 flex items-end justify-center pb-1">
+                      <span className="font-mono text-[8px] text-rose-200/80">TOP 14% UI</span>
+                    </div>
+                    {/* Right 14% TikTok/Reels action buttons */}
+                    <div className="absolute top-[42%] right-0 bottom-[28%] w-[15%] bg-rose-500/12 border-l border-dashed border-rose-300/45 flex flex-col items-center justify-center gap-2">
+                      <span className="h-3.5 w-3.5 rounded-full bg-white/20" />
+                      <span className="h-3.5 w-3.5 rounded-full bg-white/20" />
+                      <span className="h-3.5 w-3.5 rounded-full bg-white/20" />
+                    </div>
+                    {/* Bottom 30% caption & username zone */}
+                    <div className="absolute inset-x-0 bottom-0 h-[28%] bg-rose-500/14 border-t border-dashed border-rose-300/45 flex items-start justify-center pt-1.5">
+                      <span className="font-mono text-[8px] text-rose-200/85">BOTTOM 30% CAPTION ZONE</span>
+                    </div>
+                  </div>
+                )}
+
+                {showSafeZone && aspect === '16:9' && (
+                  <div className="pointer-events-none absolute inset-[5%] z-20 border border-dashed border-[#8dc9f6]/35 rounded-lg">
+                    <span className="absolute bottom-1.5 right-2 font-mono text-[8px] text-[#8dc9f6]/65">
+                      16:9 TITLE SAFE (5%)
+                    </span>
+                  </div>
+                )}
+
+                {/* Top Stage Action Controls */}
+                <div className="absolute top-3 left-3 right-3 z-30 flex items-center justify-between gap-2">
+                  {combo.category === 'subtitle' ? (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setAutoLoopSub((v) => !v);
+                      }}
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-semibold border cursor-pointer ${
+                        autoLoopSub
+                          ? 'bg-white/15 border-white/25 text-white'
+                          : 'bg-black/30 border-white/10 text-white/55'
+                      }`}
+                    >
+                      <Repeat className="h-3 w-3" />
+                      {activeLineIdx + 1}/3
+                    </button>
+                  ) : (
+                    <span className="font-mono text-[9px] text-white/75 uppercase bg-black/35 px-2 py-1 rounded-full">
+                      {imageCount} ภาพ · {aspect}
+                    </span>
+                  )}
+
                   <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      setAutoLoopSub((v) => !v);
+                      if (combo.category === 'subtitle') setActiveLineIdx((i) => (i + 1) % 3);
+                      triggerPlay();
                     }}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold border cursor-pointer ${
-                      autoLoopSub
-                        ? 'bg-white/15 border-white/25 text-white'
-                        : 'bg-black/30 border-white/10 text-white/55'
-                    }`}
+                    className="inline-flex items-center gap-1 rounded-full bg-[#8dc9f6] hover:bg-[#b2daf9] text-[#0b2858] px-3 py-1 text-[11px] font-bold shadow cursor-pointer"
                   >
-                    <Repeat className="h-3 w-3" />
-                    วน 3 ประโยค ({activeLineIdx + 1}/3)
+                    <Play className="h-3 w-3 fill-current" />
+                    Play
                   </button>
-                ) : (
-                  <span className="font-mono text-[10px] text-white/70 uppercase bg-white/10 px-2.5 py-1 rounded-full">
-                    {imageCount} ภาพ · {insertLayout} {staggerMs > 0 ? `· +${staggerMs}ms` : ''}
-                  </span>
-                )}
-
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (combo.category === 'subtitle') setActiveLineIdx((i) => (i + 1) % 3);
-                    triggerPlay();
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#8dc9f6] hover:bg-[#b2daf9] text-[#0b2858] px-4 py-1.5 text-xs font-bold shadow cursor-pointer"
-                >
-                  <Play className="h-3.5 w-3.5 fill-current" />
-                  Play + เสียง
-                </button>
-              </div>
-
-              {combo.category === 'subtitle' ? (
-                <motion.div
-                  key={playKey}
-                  initial={getSubInitial()}
-                  animate={{ opacity: 1, scale: 1, x: 0, y: 0, rotate: 0, filter: 'blur(0px)' }}
-                  transition={getSubTransition()}
-                  className="relative z-10 max-w-full"
-                >
-                  <motion.div animate={getSubIdle()}>
-                    <div
-                      style={{
-                        backgroundColor: subBgHex,
-                        color: subTextHex,
-                        fontFamily: activeFontCss,
-                      }}
-                      className="rounded-2xl px-6 py-3.5 text-xl sm:text-2xl font-bold shadow-2xl text-center"
-                    >
-                      {subLines[activeLineIdx] || 'ตัวอย่างซับไตเติ้ล'}
-                    </div>
-                  </motion.div>
-                </motion.div>
-              ) : (
-                <InsertStage
-                  playKey={playKey}
-                  combo={combo}
-                  imageCount={imageCount}
-                  layout={insertLayout}
-                  frame={insertFrame}
-                  staggerMs={staggerMs}
-                  customImageUrl={customImageUrl}
-                />
-              )}
-
-              {combo.category === 'subtitle' && (
-                <div className="absolute bottom-3.5 flex items-center gap-1.5">
-                  {[0, 1, 2].map((idx) => (
-                    <span
-                      key={idx}
-                      className={`h-1.5 rounded-full transition-all ${
-                        activeLineIdx === idx ? 'w-6 bg-[#8dc9f6]' : 'w-1.5 bg-white/25'
-                      }`}
-                    />
-                  ))}
                 </div>
-              )}
+
+                {/* Live Animated Content */}
+                {combo.category === 'subtitle' ? (
+                  <motion.div
+                    key={`${playKey}-${aspect}`}
+                    initial={getSubInitial()}
+                    animate={{ opacity: 1, scale: 1, x: 0, y: 0, rotate: 0, filter: 'blur(0px)' }}
+                    transition={getSubTransition()}
+                    className={`relative z-10 max-w-full ${aspect === '9:16' ? 'mt-auto mb-2' : ''}`}
+                  >
+                    <motion.div animate={getSubIdle()}>
+                      <div
+                        style={{
+                          backgroundColor: subBgHex,
+                          color: subTextHex,
+                          fontFamily: activeFontCss,
+                        }}
+                        className={`rounded-2xl font-bold shadow-2xl text-center ${
+                          aspect === '9:16'
+                            ? 'px-4 py-2.5 text-sm leading-snug'
+                            : 'px-6 py-3.5 text-xl sm:text-2xl'
+                        }`}
+                      >
+                        {subLines[activeLineIdx] || 'ตัวอย่างซับไตเติ้ล'}
+                      </div>
+                    </motion.div>
+                  </motion.div>
+                ) : (
+                  <InsertStage
+                    playKey={playKey}
+                    combo={combo}
+                    aspect={aspect}
+                    imageCount={imageCount}
+                    layout={insertLayout}
+                    frame={insertFrame}
+                    staggerMs={staggerMs}
+                    customImageUrl={customImageUrl}
+                  />
+                )}
+              </div>
+            </div>
+
+            {/* Format-Specific Video Editing Craft Tip */}
+            <div
+              className={`rounded-xl px-3.5 py-2.5 text-[11px] leading-relaxed border ${
+                isLight
+                  ? 'bg-[#0b2858]/6 border-[#0b2858]/10 text-[#0b2858]'
+                  : 'bg-white/8 border-white/12 text-[#d8e9f8]'
+              }`}
+            >
+              <strong>ทิปตัดต่อ ({aspect}):</strong>{' '}
+              {aspect === '9:16'
+                ? combo.category === 'subtitle'
+                  ? 'วิดีโอแนวตั้งควรวางซับให้อยู่เหนือโซนล่าง 30% และเว้นขอบขวา 15% เพื่อไม่ให้โดนปุ่ม TikTok/Reels บัง'
+                  : imageCount === 2
+                    ? 'Insert 2 ภาพบนมือถือควรวางซ้อนบน-ล่างแทนซ้าย-ขวา ภาพจะใหญ่และอ่านง่ายกว่า'
+                    : imageCount === 3
+                      ? 'Insert 3 ภาพบนมือถือควรเรียงแนวตั้งไล่ทีละใบ หรือกางพัดกระชับให้ใบกลางเด่นอยู่ใน Safe Zone'
+                      : imageCount === 4
+                        ? 'Insert 4 ภาพบนมือถือใช้ตาราง 2×2 ทรงกระชับเหนือโซนล่าง จะไม่โดนชื่อช่องบัง'
+                        : 'Insert 1 ภาพบนมือถือวางช่วงกลางค่อนบน เหลือพื้นที่ด้านล่างให้ซับไตเติ้ลหายใจ'
+                : combo.category === 'subtitle'
+                  ? 'วิดีโอแนวนอน 16:9 วางซับช่วงล่างได้เต็มพื้นที่ เว้นขอบปลอดภัย 5% รอบกรอบ'
+                  : imageCount === 2
+                    ? 'Insert 2 ภาพบน 16:9 ใช้ซ้าย-ขวาชนกันเหมาะที่สุดสำหรับเทียบ Before/After'
+                    : imageCount === 3
+                      ? 'Insert 3 ภาพบน 16:9 เรียงแถวแนวนอน 1→2→3 ไล่จังหวะ +120ms ดูเป็นลำดับเรื่องราว'
+                      : imageCount === 4
+                        ? 'Insert 4 ภาพบน 16:9 กางเป็นตาราง 2×2 หรือโปรย Polaroid กว้างเต็มเฟรมได้เต็มที่'
+                        : 'Insert 1 ภาพบน 16:9 ใช้ขนาดใหญ่พร้อมลอยเบา ๆ หรือซูมช้าแบบ Ken Burns'}
             </div>
 
             {/* Active Multi-Layer Deconstruct Strip */}
