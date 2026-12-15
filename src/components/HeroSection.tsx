@@ -1,124 +1,101 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { motion } from 'framer-motion';
-import { Play, Sparkles, ArrowUpRight } from 'lucide-react';
-import { DotMatrixText } from './DotMatrixText';
+import { ArrowDown, ArrowUpRight, Sparkles, Clock } from 'lucide-react';
+import { PHASE_META, type TimePhase } from '../utils/timeTheme';
 
 interface HeroSectionProps {
-  isDark: boolean;
+  phase: TimePhase;
+  localTimeStr: string;
 }
 
-export const HeroSection: React.FC<HeroSectionProps> = ({ isDark }) => {
-  const [pulseKey, setPulseKey] = useState(0);
+export const HeroSection: React.FC<HeroSectionProps> = ({ phase, localTimeStr }) => {
+  const isNight = phase === 'night';
+  const meta = PHASE_META[phase];
 
   return (
-    <section className="relative mx-auto max-w-[1040px] px-5 pt-14 sm:pt-20 pb-14">
-      {/* Open Hero Layout — No outer card box! */}
-      <div className="flex flex-col gap-10">
-        {/* Top Metadata Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <DotMatrixText
-              text="KAO"
-              dotSize={3.2}
-              gap={1.3}
-              charGap={5}
-              className={isDark ? '' : 'invert brightness-20'}
-            />
-            <span className="text-[#F59E0B] text-2xl font-bold leading-none drop-shadow-[0_0_10px_rgba(245,158,11,0.55)]">
-              →
-            </span>
-            <DotMatrixText
-              text="LAB"
-              dotSize={3.2}
-              gap={1.3}
-              charGap={5}
-              className={isDark ? '' : 'invert brightness-20'}
-            />
-          </div>
+    <section className="mx-auto max-w-[1100px] px-5 pt-20 sm:pt-28 pb-16">
+      <div className="space-y-8">
+        {/* Local Time Atmospheric Badge */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          className={`inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 text-xs font-semibold border ${
+            isNight
+              ? 'bg-white/10 border-white/15 text-[#c2d9ef]'
+              : 'bg-white/60 border-[#0b2858]/12 text-[#0b2858]'
+          }`}
+        >
+          <Clock className="h-3.5 w-3.5" />
+          <span>
+            Local Time {localTimeStr} · โหมดบรรยากาศ{meta.labelTh} ({meta.labelEn})
+          </span>
+        </motion.div>
 
-          <div
-            className={`font-mono text-[11px] tracking-widest uppercase ${
-              isDark ? 'text-white/45' : 'text-neutral-500'
+        {/* Massive Finagotchi-style Editorial Display Headline */}
+        <motion.h1
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.75, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+          className="text-5xl sm:text-7xl lg:text-[88px] font-medium tracking-[-0.045em] leading-[0.98]"
+        >
+          Motion, video
+          <br />
+          <span className="opacity-70">&amp; craft within reach.</span>
+        </motion.h1>
+
+        <motion.p
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.75, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
+          className="text-base sm:text-xl max-w-2xl leading-relaxed opacity-80"
+        >
+          คลังผลงาน Motion &amp; Video ของ <strong>kleangkao.inc</strong> พร้อมเครื่องมือ{' '}
+          <strong>Combo Motion Builder</strong> ที่ให้คุณลองผสมท่าอนิเมชันกับเสียงประกอบจริงได้ทันทีโดยไม่ต้องจำชื่อเทคนิค
+        </motion.p>
+
+        {/* Primary CTAs */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.75, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-wrap items-center gap-3.5 pt-2"
+        >
+          <a
+            href="#combo-lab"
+            className={`inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-sm sm:text-base font-semibold shadow-lg transition active:scale-95 ${
+              isNight
+                ? 'bg-[#91bee9] text-[#0b2858] hover:bg-[#a9cff2]'
+                : 'bg-[#0b2858] text-white hover:bg-[#123d77]'
             }`}
           >
-            BKK 13.75°N · CREATIVE DEV &amp; MOTION
-          </div>
-        </div>
+            <Sparkles className="h-4 w-4" />
+            ลองผสม Combo Motion
+          </a>
 
-        {/* Main Open Typography + Interactive Bounce Trigger */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-          <div className="lg:col-span-8 space-y-4">
-            <h1 className="text-4xl sm:text-6xl font-bold tracking-tight leading-[1.08]">
-              Kleangkao
-              <span className="block text-[#F59E0B] mt-1">Motion &amp; Craft.</span>
-            </h1>
-            <p
-              className={`text-base sm:text-lg leading-relaxed max-w-2xl ${
-                isDark ? 'text-white/65' : 'text-neutral-600'
-              }`}
-            >
-              พื้นที่รวมผลงาน ชุดข้อมูลความรู้ และ{' '}
-              <span className={isDark ? 'text-white font-medium' : 'text-neutral-900 font-medium'}>
-                Motion Playground
-              </span>{' '}
-              สำหรับทดลองและเปรียบเทียบจังหวะการเคลื่อนที่ทั้งสายเว็บไซต์และงานตัดต่อ
-            </p>
-          </div>
-
-          {/* Right: Minimal Floating Interactive Pill (no giant box) */}
-          <div className="lg:col-span-4 flex lg:justify-end">
-            <button
-              type="button"
-              onClick={() => setPulseKey((k) => k + 1)}
-              className={`group flex items-center gap-3 rounded-full px-4 py-2.5 cursor-pointer transition ${
-                isDark ? 'ci-recessed-dark' : 'ci-recessed-light'
-              }`}
-            >
-              <motion.span
-                key={pulseKey}
-                initial={{ scale: 0.65, rotate: -12 }}
-                animate={{ scale: 1, rotate: 0 }}
-                transition={{ type: 'spring', stiffness: 360, damping: 14 }}
-                className="ci-lime-pill flex h-8 w-8 items-center justify-center rounded-full text-neutral-950"
-              >
-                <Sparkles className="h-4 w-4" />
-              </motion.span>
-              <div className="text-left pr-1">
-                <div className="text-xs font-semibold text-white">Tap to Bounce</div>
-                <div className="font-mono text-[10px] text-white/45">SPRING 360 / 14</div>
-              </div>
-            </button>
-          </div>
-        </div>
-
-        {/* Signature Recessed Progress Action Bar directly on the page */}
-        <div className="space-y-2 pt-2">
-          <div
-            className={`flex justify-between font-mono text-[10px] tracking-widest px-3 ${
-              isDark ? 'text-white/30' : 'text-neutral-400'
+          <a
+            href="#works"
+            className={`inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-sm sm:text-base font-semibold border transition ${
+              isNight
+                ? 'border-white/20 text-white hover:bg-white/10'
+                : 'border-[#0b2858]/20 text-[#0b2858] hover:bg-white/60'
             }`}
           >
-            <span>00 // START</span>
-            <span>50 // PLAYGROUND</span>
-            <span>100 // ARCHIVE</span>
-          </div>
-          <div className="ci-track rounded-full p-1.5 flex items-center justify-between gap-3">
-            <a
-              href="#playground"
-              className="ci-lime-pill inline-flex items-center gap-2 rounded-full px-6 py-3 text-xs sm:text-sm font-bold text-neutral-950 transition-transform active:scale-95"
-            >
-              <Play className="h-3.5 w-3.5 fill-neutral-950" />
-              เปิด Motion Playground
-            </a>
-            <a
-              href="#works"
-              className="inline-flex items-center gap-1.5 pr-5 text-xs sm:text-sm font-medium text-white/70 hover:text-white transition-colors"
-            >
-              <span>ดูผลงานทั้งหมด</span>
-              <ArrowUpRight className="h-4 w-4 text-[#F59E0B]" />
-            </a>
-          </div>
-        </div>
+            ดูผลงาน &amp; แพ็กดาวน์โหลด
+            <ArrowUpRight className="h-4 w-4" />
+          </a>
+        </motion.div>
+
+        {/* Gentle Scroll Nudge */}
+        <motion.a
+          href="#combo-lab"
+          animate={{ y: [0, 4, 0] }}
+          transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+          className="inline-flex items-center gap-1.5 text-xs font-semibold opacity-65 hover:opacity-100 pt-4"
+        >
+          <span>เลื่อนลงเพื่อทดลองเล่น</span>
+          <ArrowDown className="h-3.5 w-3.5" />
+        </motion.a>
       </div>
     </section>
   );
