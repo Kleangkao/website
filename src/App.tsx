@@ -14,6 +14,7 @@ import { RoadmapPage } from './components/RoadmapPage';
 import { DocsPage } from './components/DocsPage';
 import { AtomicGalleryPage } from './components/AtomicGalleryPage';
 import { MixingPotBench } from './components/MixingPotBench';
+import { PresetGallerySection } from './components/PresetGallerySection';
 
 const STARRED_STORAGE_KEY = 'kleangkao_starred_motions';
 const DEFAULT_STARRED_IDS = ['am-slide-up', 'am-fade', 'am-spring'];
@@ -90,13 +91,6 @@ export function App() {
   const handleOpenPresetInStudio = (config: ComboMotionConfig) => {
     setSelectedPreset((prev) => ({ config, seq: (prev?.seq ?? 0) + 1 }));
     setStudioView('presets');
-    if (activeTab === 'home') {
-      const el = document.getElementById('combo-lab');
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        return;
-      }
-    }
     setActiveTab('studio');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -192,7 +186,15 @@ export function App() {
               onScrubHour={(h) => setManualHour(h)}
               onSelectPreset={handleOpenPresetInStudio}
             />
-            <MotionComboBuilder palette={palette} externalPreset={selectedPreset} />
+            <PresetGallerySection
+              palette={palette}
+              onCustomizePreset={handleOpenPresetInStudio}
+              onOpenStudioPot={() => {
+                setStudioView('pot');
+                switchTab('studio');
+              }}
+              onOpenAtomicGallery={() => switchTab('gallery')}
+            />
             <WorksShowcase palette={palette} />
           </>
         )}
