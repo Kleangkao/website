@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles, Layers, Film, Image as ImageIcon } from 'lucide-react';
+import { Sparkles, Layers, Film, Image as ImageIcon, Bell } from 'lucide-react';
 import type { ComboMotionConfig, InsertFrame } from '../types/combo';
 import type { InsertCount, InsertLayout } from '../data/craftPresets';
 
@@ -37,61 +37,94 @@ export const InsertStage: React.FC<InsertStageProps> = ({
   const isVertical = aspect === '9:16';
   const indices = Array.from({ length: imageCount }, (_, i) => i);
 
+  // Special Mass Style: iOS Notification Pop (1 image)
+  if (imageCount === 1 && layout === 'notif') {
+    return (
+      <motion.div
+        key={`${playKey}-notif-${aspect}`}
+        initial={{ y: -70, opacity: 0, scale: 0.9 }}
+        animate={{ y: 0, opacity: 1, scale: 1 }}
+        transition={{ type: 'spring', stiffness: 360, damping: 20 }}
+        className={`relative z-10 rounded-2xl bg-white/95 text-[#0b192c] shadow-2xl border border-white/80 flex items-center gap-3 p-3 ${
+          isVertical ? 'w-[190px] mb-auto mt-2' : 'w-72'
+        }`}
+      >
+        <div className="h-10 w-10 shrink-0 rounded-xl bg-gradient-to-br from-[#2668b8] to-[#0b2858] text-white flex items-center justify-center shadow">
+          <Bell className="h-5 w-5" />
+        </div>
+        <div className="min-w-0 text-left">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-bold truncate">kleangkao.inc</span>
+            <span className="text-[9px] text-neutral-400">now</span>
+          </div>
+          <div className="text-[11px] text-neutral-600 truncate">
+            Insert แบบแจ้งเตือนเด้งลง!
+          </div>
+        </div>
+      </motion.div>
+    );
+  }
+
   const getInitialForItem = (idx: number) => {
     const ent = combo.entrances;
-    if (ent.length === 0) {
-      return { opacity: 1, scale: 1, x: 0, y: 0, rotate: 0, filter: 'blur(0px)' };
+    if (ent.length === 0 && layout !== 'tilt3d') {
+      return { opacity: 1, scale: 1, x: 0, y: 0, rotate: 0, rotateY: 0, filter: 'blur(0px)' };
     }
 
     let x = ent.includes('slideLeft') ? -64 : 0;
     let y = ent.includes('slideUp') ? 48 : ent.includes('slideDown') ? -48 : 0;
 
-    // Split choreography adapts to orientation:
-    // 16:9 -> Left/Right collide horizontally | 9:16 -> Top/Bottom collide vertically
-    if (layout === 'split' && imageCount === 2) {
+    if (layout === 'vsSplit' && imageCount === 2) {
       if (isVertical) {
         x = 0;
         y = idx === 0 ? -56 : 56;
       } else {
-        x = idx === 0 ? -68 : 68;
+        x = idx === 0 ? -70 : 70;
         y = 0;
       }
     }
 
     return {
       opacity: ent.includes('fadeIn') ? 0 : 1,
-      scale: ent.includes('scaleUp') ? 0.56 : ent.includes('scaleDown') ? 1.26 : 1,
+      scale: ent.includes('scaleUp') ? 0.56 : ent.includes('scaleDown') ? 1.28 : 1,
       y,
       x,
-      rotate: ent.includes('rotateIn') ? (idx % 2 === 0 ? -10 : 10) : 0,
+      rotate: ent.includes('rotateIn') ? (idx % 2 === 0 ? -12 : 12) : 0,
+      rotateY: layout === 'tilt3d' ? -38 : 0,
       filter: ent.includes('blurIn') ? 'blur(9px)' : 'blur(0px)',
     };
   };
 
   const getTargetPose = (idx: number) => {
+    if (layout === 'tilt3d' && imageCount === 1) {
+      return { rotate: -2, rotateY: -10, x: 0, y: 0, scale: 1 };
+    }
+    if (layout === 'cutout' && imageCount === 1) {
+      return { rotate: -3, rotateY: 0, x: 0, y: 0, scale: 1 };
+    }
     if (layout === 'fan' && imageCount === 2) {
       if (isVertical) {
-        return { rotate: idx === 0 ? -5 : 5, x: idx === 0 ? -8 : 8, y: 0, scale: 1 };
+        return { rotate: idx === 0 ? -5 : 5, rotateY: 0, x: idx === 0 ? -8 : 8, y: 0, scale: 1 };
       }
-      return { rotate: idx === 0 ? -6 : 6, x: 0, y: idx === 0 ? 4 : -4, scale: 1 };
+      return { rotate: idx === 0 ? -6 : 6, rotateY: 0, x: 0, y: idx === 0 ? 4 : -4, scale: 1 };
     }
     if (layout === 'fan' && imageCount === 3) {
       const rots = isVertical ? [-7, 0, 7] : [-10, 0, 10];
       const ys = isVertical ? [4, -4, 4] : [10, -8, 10];
-      const scales = [0.94, 1.05, 0.94];
-      return { rotate: rots[idx], x: 0, y: ys[idx], scale: scales[idx] };
+      const scales = [0.94, 1.06, 0.94];
+      return { rotate: rots[idx], rotateY: 0, x: 0, y: ys[idx], scale: scales[idx] };
     }
     if (layout === 'scatter' && imageCount === 4) {
-      const rots = [-7, 6, -4, 7];
+      const rots = [-8, 6, -4, 7];
       const xs = isVertical ? [-4, 4, -3, 4] : [-10, 10, -8, 10];
       const ys = [3, -4, 4, -3];
-      return { rotate: rots[idx], x: xs[idx], y: ys[idx], scale: 1 };
+      return { rotate: rots[idx], rotateY: 0, x: xs[idx], y: ys[idx], scale: 1 };
     }
-    return { rotate: 0, x: 0, y: 0, scale: 1 };
+    return { rotate: 0, rotateY: 0, x: 0, y: 0, scale: 1 };
   };
 
   const getTransitionForItem = (idx: number) => {
-    if (combo.entrances.length === 0) return { duration: 0 };
+    if (combo.entrances.length === 0 && layout !== 'tilt3d') return { duration: 0 };
     const delay = (idx * staggerMs) / 1000;
     if (combo.timing === 'spring') {
       return { type: 'spring' as const, stiffness: 290, damping: 16, delay };
@@ -131,7 +164,6 @@ export const InsertStage: React.FC<InsertStageProps> = ({
     };
   };
 
-  // Format-aware layout geometry: 9:16 Vertical (Phone) vs 16:9 Horizontal (YouTube)
   const containerClass = isVertical
     ? imageCount === 1
       ? 'flex items-center justify-center'
@@ -149,7 +181,7 @@ export const InsertStage: React.FC<InsertStageProps> = ({
       : imageCount === 2
         ? layout === 'fan'
           ? 'flex items-center justify-center -space-x-4'
-          : 'grid grid-cols-2 gap-3.5 max-w-[340px]'
+          : 'grid grid-cols-2 gap-4 max-w-[350px]'
         : imageCount === 3
           ? layout === 'fan'
             ? 'flex items-center justify-center -space-x-5'
@@ -195,22 +227,40 @@ export const InsertStage: React.FC<InsertStageProps> = ({
           : 'h-16';
 
   return (
-    <div className={`relative z-10 w-full flex items-center justify-center ${containerClass}`}>
+    <div
+      className={`relative z-10 w-full flex items-center justify-center ${containerClass}`}
+      style={{ perspective: '900px' }}
+    >
+      {/* Viral VS Divider Badge for 2-image comparison */}
+      {imageCount === 2 && layout === 'vsSplit' && (
+        <motion.span
+          key={`vs-${playKey}`}
+          initial={{ scale: 0, rotate: -18 }}
+          animate={{ scale: 1, rotate: 0 }}
+          transition={{ type: 'spring', stiffness: 460, damping: 16, delay: 0.14 }}
+          className="absolute z-30 flex h-8 w-8 items-center justify-center rounded-full bg-[#fde047] text-[#0b192c] font-black text-xs shadow-xl border-2 border-[#071734]"
+        >
+          VS
+        </motion.span>
+      )}
+
       {indices.map((idx) => {
         const sample = SAMPLE_CARDS[idx % SAMPLE_CARDS.length];
         const Icon = sample.icon;
         const pose = getTargetPose(idx);
 
         const frameClass =
-          frame === 'polaroid'
-            ? 'rounded-xl bg-white text-[#0b192c] p-1.5 pb-2.5 shadow-2xl'
-            : frame === 'floating'
-              ? 'rounded-xl overflow-hidden shadow-2xl'
-              : 'rounded-xl bg-white/12 backdrop-blur-md border border-white/20 p-2 shadow-2xl';
+          layout === 'cutout'
+            ? 'rounded-xl bg-white text-[#0b192c] p-2 shadow-[0_14px_32px_rgba(0,0,0,0.55)] border-4 border-white'
+            : frame === 'polaroid'
+              ? 'rounded-xl bg-white text-[#0b192c] p-1.5 pb-2.5 shadow-2xl'
+              : frame === 'floating'
+                ? 'rounded-xl overflow-hidden shadow-2xl'
+                : 'rounded-xl bg-white/12 backdrop-blur-md border border-white/20 p-2 shadow-2xl';
 
         return (
           <motion.div
-            key={`${playKey}-${aspect}-${idx}`}
+            key={`${playKey}-${aspect}-${layout}-${idx}`}
             initial={getInitialForItem(idx)}
             animate={{
               opacity: 1,
@@ -218,12 +268,26 @@ export const InsertStage: React.FC<InsertStageProps> = ({
               x: pose.x ?? 0,
               y: pose.y,
               rotate: pose.rotate,
+              rotateY: pose.rotateY,
               filter: 'blur(0px)',
             }}
             transition={getTransitionForItem(idx)}
-            style={{ zIndex: layout === 'fan' && imageCount === 3 && idx === 1 ? 20 : 10 + idx }}
+            style={{
+              zIndex: layout === 'fan' && imageCount === 3 && idx === 1 ? 20 : 10 + idx,
+              transformStyle: 'preserve-3d',
+            }}
           >
-            <motion.div animate={getIdleForItem(idx)} className={`${cardSizeClass} ${frameClass}`}>
+            <motion.div
+              animate={getIdleForItem(idx)}
+              className={`relative ${cardSizeClass} ${frameClass}`}
+            >
+              {/* Numbered Step Badge for 3-Image Podium */}
+              {layout === 'podium' && imageCount === 3 && (
+                <span className="absolute -top-2 -left-2 z-20 rounded-full bg-[#8dc9f6] text-[#0b2858] font-mono text-[10px] font-black px-2 py-0.5 shadow">
+                  0{idx + 1}
+                </span>
+              )}
+
               {customImageUrl ? (
                 <img
                   src={customImageUrl}

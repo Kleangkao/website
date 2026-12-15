@@ -53,12 +53,13 @@ import {
   type InsertLayout,
 } from '../data/craftPresets';
 import { InsertStage, type VideoAspect } from './InsertStage';
+import { SubtitleStage, type SubtitleStyleMode } from './SubtitleStage';
 
 const COLOR_SWATCHES = [
+  { bg: '#fde047', text: '#0b192c', name: 'Viral Yellow' },
   { bg: '#8dc9f6', text: '#0b2858', name: 'Ice Blue' },
-  { bg: '#fde067', text: '#1c1917', name: 'Warm Gold' },
-  { bg: '#ffffff', text: '#0b192c', name: 'Clean White' },
-  { bg: '#0f172a', text: '#ffffff', name: 'Dark Pill' },
+  { bg: '#a3e635', text: '#0b192c', name: 'Electric Lime' },
+  { bg: '#ffffff', text: '#0b2858', name: 'Clean White' },
 ] as const;
 
 interface MotionComboBuilderProps {
@@ -72,32 +73,35 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
 }) => {
   const [combo, setCombo] = useState<ComboMotionConfig>(SUBTITLE_PRESETS[0].combo);
   const [activePresetId, setActivePresetId] = useState<string | null>(SUBTITLE_PRESETS[0].id);
+  const [subtitleStyle, setSubtitleStyle] = useState<SubtitleStyleMode>(
+    SUBTITLE_PRESETS[0].subtitleStyle ?? 'popHighlight'
+  );
   const [aspect, setAspect] = useState<VideoAspect>('16:9');
   const [showSafeZone, setShowSafeZone] = useState(true);
   const [lang, setLang] = useState<LangMode>('th');
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [search, setSearch] = useState('');
 
-  // Subtitle 3-Line Continuous Loop
+  // Subtitle 3-Line Continuous Loop (space-separated for authentic word-by-word kinetic beats)
   const [subLines, setSubLines] = useState<[string, string, string]>([
-    'สวัสดีทุกคน!',
-    'เลือกสูตรสำเร็จพร้อมใช้ได้เลย',
-    'หรือปรับผสมเพิ่มเองได้อิสระ',
+    'หยุดเลื่อนนิ้ว ดูท่านี้ ก่อน!',
+    'ซับไตเติ้ล เด้งชัด ทุกคำ',
+    'ปรับใช้จริง ได้ทั้ง Long & Short',
   ]);
   const [activeLineIdx, setActiveLineIdx] = useState(0);
   const [autoLoopSub, setAutoLoopSub] = useState(true);
 
   // Subtitle Font & RGB Color
-  const [selectedFontId, setSelectedFontId] = useState('noto');
+  const [selectedFontId, setSelectedFontId] = useState('kanit');
   const [customGoogleFont, setCustomGoogleFont] = useState('');
-  const [subBgHex, setSubBgHex] = useState('#8dc9f6');
-  const [subTextHex, setSubTextHex] = useState('#0b2858');
+  const [subBgHex, setSubBgHex] = useState(SUBTITLE_PRESETS[0].defaultAccentHex ?? '#fde047');
+  const [subTextHex, setSubTextHex] = useState(SUBTITLE_PRESETS[0].defaultTextHex ?? '#0b192c');
   const [copiedColor, setCopiedColor] = useState(false);
 
   // Multi-Image Insert State (1, 2, 3, or 4 images!)
   const [imageCount, setImageCount] = useState<InsertCount>(3);
-  const [insertLayout, setInsertLayout] = useState<InsertLayout>('cascade');
-  const [staggerMs, setStaggerMs] = useState<number>(120);
+  const [insertLayout, setInsertLayout] = useState<InsertLayout>('podium');
+  const [staggerMs, setStaggerMs] = useState<number>(130);
   const [insertFrame, setInsertFrame] = useState<InsertFrame>('glass');
   const [customImageUrl, setCustomImageUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -160,7 +164,7 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
     const interval = setInterval(() => {
       setActiveLineIdx((prev) => (prev + 1) % 3);
       setPlayKey((k) => k + 1);
-    }, 2200);
+    }, 2400);
     return () => clearInterval(interval);
   }, [combo.category, autoLoopSub]);
 
@@ -175,6 +179,9 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
   const applyCraftPreset = (preset: CraftPreset) => {
     setActivePresetId(preset.id);
     setCombo(preset.combo);
+    if (preset.subtitleStyle) setSubtitleStyle(preset.subtitleStyle);
+    if (preset.defaultAccentHex) setSubBgHex(preset.defaultAccentHex);
+    if (preset.defaultTextHex) setSubTextHex(preset.defaultTextHex);
     if (preset.imageCount) setImageCount(preset.imageCount);
     if (preset.insertLayout) setInsertLayout(preset.insertLayout);
     if (preset.insertFrame) setInsertFrame(preset.insertFrame);
@@ -279,43 +286,6 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
           ),
     [q]
   );
-
-  const getSubInitial = () => {
-    const ent = combo.entrances;
-    if (ent.length === 0) {
-      return { opacity: 1, scale: 1, x: 0, y: 0, rotate: 0, filter: 'blur(0px)' };
-    }
-    return {
-      opacity: ent.includes('fadeIn') ? 0 : 1,
-      scale: ent.includes('scaleUp') ? 0.56 : ent.includes('scaleDown') ? 1.28 : 1,
-      y: ent.includes('slideUp') ? 54 : ent.includes('slideDown') ? -54 : 0,
-      x: ent.includes('slideLeft') ? -72 : 0,
-      rotate: ent.includes('rotateIn') ? -10 : 0,
-      filter: ent.includes('blurIn') ? 'blur(10px)' : 'blur(0px)',
-    };
-  };
-
-  const getSubTransition = () => {
-    if (combo.entrances.length === 0) return { duration: 0 };
-    if (combo.timing === 'spring') return { type: 'spring' as const, stiffness: 300, damping: 14 };
-    if (combo.timing === 'snap') return { duration: 0.24, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] };
-    if (combo.timing === 'smooth') return { duration: 0.65, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] };
-    return { duration: 0.5, ease: 'linear' as const };
-  };
-
-  const getSubIdle = () => {
-    const idl = combo.idles;
-    if (idl.length === 0) return {};
-    const anim: Record<string, unknown> = {};
-    if (idl.includes('float')) anim.y = [0, -9, 0];
-    if (idl.includes('slowZoom')) anim.scale = [1, 1.08, 1];
-    else if (idl.includes('pulse')) anim.scale = [1, 1.045, 1];
-    if (idl.includes('tilt')) anim.rotate = [-2, 2, -2];
-    return {
-      ...anim,
-      transition: { duration: 2.6, repeat: Infinity, ease: 'easeInOut' as const },
-    };
-  };
 
   const timingObj = TIMING_CURVES.find((t) => t.id === combo.timing) ?? TIMING_CURVES[0];
   const sfxObj = SFX_META.find((s) => s.id === combo.sfx) ?? SFX_META[0];
@@ -1110,30 +1080,16 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
 
                 {/* Live Animated Content */}
                 {combo.category === 'subtitle' ? (
-                  <motion.div
-                    key={`${playKey}-${aspect}`}
-                    initial={getSubInitial()}
-                    animate={{ opacity: 1, scale: 1, x: 0, y: 0, rotate: 0, filter: 'blur(0px)' }}
-                    transition={getSubTransition()}
-                    className={`relative z-10 max-w-full ${aspect === '9:16' ? 'mt-auto mb-2' : ''}`}
-                  >
-                    <motion.div animate={getSubIdle()}>
-                      <div
-                        style={{
-                          backgroundColor: subBgHex,
-                          color: subTextHex,
-                          fontFamily: activeFontCss,
-                        }}
-                        className={`rounded-2xl font-bold shadow-2xl text-center ${
-                          aspect === '9:16'
-                            ? 'px-4 py-2.5 text-sm leading-snug'
-                            : 'px-6 py-3.5 text-xl sm:text-2xl'
-                        }`}
-                      >
-                        {subLines[activeLineIdx] || 'ตัวอย่างซับไตเติ้ล'}
-                      </div>
-                    </motion.div>
-                  </motion.div>
+                  <SubtitleStage
+                    playKey={playKey}
+                    text={subLines[activeLineIdx] || 'ตัวอย่าง ซับไตเติ้ล เด้งชัด'}
+                    styleMode={subtitleStyle}
+                    combo={combo}
+                    aspect={aspect}
+                    accentColor={subBgHex}
+                    textColor={subTextHex}
+                    fontFamily={activeFontCss}
+                  />
                 ) : (
                   <InsertStage
                     playKey={playKey}

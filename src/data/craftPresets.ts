@@ -1,12 +1,25 @@
 import type { SfxType } from '../utils/sfx';
 import type { ComboMotionConfig, InsertFrame } from '../types/combo';
+import type { SubtitleStyleMode } from '../components/SubtitleStage';
 
 export type InsertCount = 1 | 2 | 3 | 4;
-export type InsertLayout = 'single' | 'split' | 'fan' | 'cascade' | 'bento' | 'scatter';
+export type InsertLayout =
+  | 'single'
+  | 'tilt3d'
+  | 'notif'
+  | 'cutout'
+  | 'vsSplit'
+  | 'fan'
+  | 'podium'
+  | 'bento'
+  | 'scatter';
 
 export interface CraftPreset {
   id: string;
   category: 'subtitle' | 'insert';
+  subtitleStyle?: SubtitleStyleMode;
+  defaultAccentHex?: string;
+  defaultTextHex?: string;
   imageCount?: InsertCount;
   insertLayout?: InsertLayout;
   insertFrame?: InsertFrame;
@@ -17,135 +30,149 @@ export interface CraftPreset {
   combo: ComboMotionConfig;
 }
 
+// 8 Mass-Market Viral Subtitle Presets (sourced from Remotion Captions Kit, CapCut, Hormozi, MrBeast, Ali Abdaal)
 export const SUBTITLE_PRESETS: readonly CraftPreset[] = [
   {
-    id: 'sub-tiktok-pop',
+    id: 'sub-hormozi',
     category: 'subtitle',
-    nameTh: 'TikTok Pop เด้งชัด',
-    sourceTag: 'Remotion · PopHighlight',
-    useCaseTh: 'คลิปสั้น Reels / TikTok ดึงสายตาทันที',
-    combo: {
-      category: 'subtitle',
-      entrances: ['scaleUp', 'fadeIn'],
-      timing: 'spring',
-      idles: [],
-      sfx: 'pop',
-    },
+    subtitleStyle: 'popHighlight',
+    defaultAccentHex: '#fde047',
+    defaultTextHex: '#0b192c',
+    nameTh: 'Hormozi เด้งเปลี่ยนสีทีละคำ',
+    sourceTag: 'CapCut · Submagic #1',
+    useCaseTh: 'ซับยอดฮิตอันดับ 1 คำที่พูดจะขยายและเปลี่ยนสีเด่นชัด',
+    combo: { category: 'subtitle', entrances: ['scaleUp', 'fadeIn'], timing: 'spring', idles: [], sfx: 'pop' },
   },
   {
-    id: 'sub-kinetic-slam',
+    id: 'sub-highlight-box',
     category: 'subtitle',
-    nameTh: 'Kinetic Slam กระแทกเน้นคำ',
-    sourceTag: 'Remotion · KineticSlam',
-    useCaseTh: 'เน้นคีย์เวิร์ดสำคัญให้ดูทรงพลัง',
-    combo: {
-      category: 'subtitle',
-      entrances: ['scaleDown', 'fadeIn'],
-      timing: 'snap',
-      idles: [],
-      sfx: 'pop',
-    },
+    subtitleStyle: 'highlightBox',
+    defaultAccentHex: '#8dc9f6',
+    defaultTextHex: '#0b2858',
+    nameTh: 'Highlight Box กล่องวิ่งตามคำ',
+    sourceTag: 'Remotion · HighlightBox',
+    useCaseTh: 'กล่องสีกระโดดตามคำที่กำลังพูด อ่านง่ายมากบนพื้นหลังรก',
+    combo: { category: 'subtitle', entrances: ['fadeIn'], timing: 'snap', idles: [], sfx: 'click' },
   },
   {
-    id: 'sub-editorial-blur',
+    id: 'sub-beast-bounce',
     category: 'subtitle',
-    nameTh: 'Editorial เบลอชัดสไตล์สารคดี',
-    sourceTag: 'HyperFrames · Cinematic',
-    useCaseTh: 'คลิปเล่าเรื่อง พรีเซนต์ ดูแพงสบายตา',
-    combo: {
-      category: 'subtitle',
-      entrances: ['blurIn', 'fadeIn'],
-      timing: 'smooth',
-      idles: [],
-      sfx: 'click',
-    },
+    subtitleStyle: 'beastBounce',
+    defaultAccentHex: '#fde047',
+    defaultTextHex: '#0b192c',
+    nameTh: 'MrBeast เด้งเอียงกระแทก',
+    sourceTag: 'MrBeast · Viral Shorts',
+    useCaseTh: 'ตัวหนาขอบดำเด้งเอียงสลับซ้ายขวา พลังงานสูง ดึงคนดูอยู่หมัด',
+    combo: { category: 'subtitle', entrances: ['scaleUp', 'rotateIn'], timing: 'spring', idles: [], sfx: 'pop' },
   },
   {
-    id: 'sub-story-float',
+    id: 'sub-one-word',
     category: 'subtitle',
-    nameTh: 'สไลด์ขึ้น + ลอยนุ่ม',
-    sourceTag: 'Long Video Craft',
-    useCaseTh: 'ซับไตเติ้ล YouTube อ่านต่อเนื่องไม่แข็ง',
-    combo: {
-      category: 'subtitle',
-      entrances: ['slideUp', 'fadeIn'],
-      timing: 'smooth',
-      idles: ['float'],
-      sfx: 'whoosh',
-    },
+    subtitleStyle: 'oneWord',
+    defaultAccentHex: '#a3e635',
+    defaultTextHex: '#0b192c',
+    nameTh: 'OneWord คำเดียวใหญ่เต็มจอ',
+    sourceTag: 'Hook Retention · TikTok',
+    useCaseTh: 'โชว์ทีละคำใหญ่ ๆ ใช้เปิดคลิป 3 วินาทีแรก (Hook) ให้คนหยุดนิ้ว',
+    combo: { category: 'subtitle', entrances: ['scaleUp'], timing: 'snap', idles: [], sfx: 'pop' },
   },
   {
-    id: 'sub-vlog-tilt',
+    id: 'sub-pill-karaoke',
     category: 'subtitle',
-    nameTh: 'Vlog เด้งเอียงน่ารัก',
-    sourceTag: 'Creator Vlog Style',
-    useCaseTh: 'รีวิว/ไลฟ์สไตล์ ให้ซับดูขี้เล่นมีชีวิต',
-    combo: {
-      category: 'subtitle',
-      entrances: ['scaleUp', 'rotateIn', 'fadeIn'],
-      timing: 'spring',
-      idles: ['tilt'],
-      sfx: 'spark',
-    },
+    subtitleStyle: 'pillKaraoke',
+    defaultAccentHex: '#ffffff',
+    defaultTextHex: '#0b2858',
+    nameTh: 'Ali Abdaal แถบคาราโอเกะ',
+    sourceTag: 'Remotion · PillKaraoke',
+    useCaseTh: 'แถบแคปซูลสะอาด คำจะเข้มชัดขึ้นตามจังหวะพูด เหมาะกับคลิปให้ความรู้',
+    combo: { category: 'subtitle', entrances: ['slideUp', 'fadeIn'], timing: 'smooth', idles: [], sfx: 'click' },
+  },
+  {
+    id: 'sub-editorial-line',
+    category: 'subtitle',
+    subtitleStyle: 'editorialUnderline',
+    defaultAccentHex: '#8dc9f6',
+    defaultTextHex: '#ffffff',
+    nameTh: 'Iman Gadzhi เส้นใต้ขีดตามคำ',
+    sourceTag: 'Editorial · Documentary',
+    useCaseTh: 'ซับเรียบหรู มีเส้นใต้เลื่อนตามคำที่พูด สไตล์สารคดีและธุรกิจ',
+    combo: { category: 'subtitle', entrances: ['blurIn', 'fadeIn'], timing: 'smooth', idles: [], sfx: 'whoosh' },
+  },
+  {
+    id: 'sub-neon-glow',
+    category: 'subtitle',
+    subtitleStyle: 'neonGlow',
+    defaultAccentHex: '#38bdf8',
+    defaultTextHex: '#ffffff',
+    nameTh: 'Neon Glow เรืองแสงตามเสียง',
+    sourceTag: 'Remotion · NeonGlow',
+    useCaseTh: 'คำที่พูดสว่างวาบเรืองแสง คำที่พูดแล้วคงแสงจาง ๆ สไตล์ Tech / AI',
+    combo: { category: 'subtitle', entrances: ['fadeIn'], timing: 'smooth', idles: [], sfx: 'spark' },
+  },
+  {
+    id: 'sub-clean-popin',
+    category: 'subtitle',
+    subtitleStyle: 'cleanPopIn',
+    defaultAccentHex: '#ffffff',
+    defaultTextHex: '#0b2858',
+    nameTh: 'Clean Pop-In โผล่ขึ้นทีละคำ',
+    sourceTag: 'YouTube Explainer',
+    useCaseTh: 'คำค่อย ๆ ลอยชัดขึ้นทีละคำ สบายตาที่สุดสำหรับคลิปยาว YouTube',
+    combo: { category: 'subtitle', entrances: ['slideUp', 'fadeIn'], timing: 'smooth', idles: [], sfx: 'none' },
   },
 ];
 
+// Mass-Market Viral Multi-Image Insert Presets (1, 2, 3, and 4 Images)
 export const INSERT_PRESETS: readonly CraftPreset[] = [
   // 1 Image
   {
-    id: 'ins-1-float',
+    id: 'ins-1-tilt3d',
     category: 'insert',
     imageCount: 1,
-    insertLayout: 'single',
+    insertLayout: 'tilt3d',
     insertFrame: 'glass',
     staggerMs: 0,
-    nameTh: '1 ภาพ: สไลด์ขึ้น + ลอยเบา ๆ',
-    sourceTag: 'YouTube Explainer',
-    useCaseTh: 'แทรกภาพประกอบ 1 ใบให้ไม่ดูนิ่งแข็ง',
-    combo: {
-      category: 'insert',
-      entrances: ['slideUp', 'fadeIn', 'scaleUp'],
-      timing: 'spring',
-      idles: ['float'],
-      sfx: 'whoosh',
-    },
+    nameTh: '1 ภาพ: การ์ด 3D เอียงหมุนเข้า',
+    sourceTag: 'Ali Abdaal · Tech Edit',
+    useCaseTh: 'การ์ดหมุนมิติ 3D เข้าจอแล้วลอยเบา ๆ โคตรฮิตในคลิป AI / รีวิวแอป',
+    combo: { category: 'insert', entrances: ['scaleUp', 'fadeIn'], timing: 'spring', idles: ['float'], sfx: 'whoosh' },
   },
   {
-    id: 'ins-1-kenburns',
+    id: 'ins-1-notif',
     category: 'insert',
     imageCount: 1,
-    insertLayout: 'single',
-    insertFrame: 'floating',
+    insertLayout: 'notif',
+    insertFrame: 'glass',
     staggerMs: 0,
-    nameTh: '1 ภาพ: ซูมช้าแบบภาพยนตร์',
-    sourceTag: 'HyperFrames · Ken Burns',
-    useCaseTh: 'ภาพนิ่ง 1 ใบ ค่อย ๆ เบลอชัดและซูมเข้า',
-    combo: {
-      category: 'insert',
-      entrances: ['fadeIn', 'blurIn'],
-      timing: 'smooth',
-      idles: ['slowZoom'],
-      sfx: 'click',
-    },
+    nameTh: '1 ภาพ: แจ้งเตือน iOS เด้งลง',
+    sourceTag: 'Viral Reels / TikTok',
+    useCaseTh: 'เด้งลงจากด้านบนเหมือนแจ้งเตือนมือถือ ดึงความสนใจได้ดีมาก',
+    combo: { category: 'insert', entrances: ['slideDown', 'fadeIn'], timing: 'spring', idles: [], sfx: 'pop' },
+  },
+  {
+    id: 'ins-1-cutout',
+    category: 'insert',
+    imageCount: 1,
+    insertLayout: 'cutout',
+    insertFrame: 'polaroid',
+    staggerMs: 0,
+    nameTh: '1 ภาพ: Paper Cutout กระแทกแปะ',
+    sourceTag: 'Vox · Iman Gadzhi',
+    useCaseTh: 'ภาพตัดแปะขอบขาวกระแทกลงเฟรม + โยกเอียงนิด ๆ สไตล์สารคดีสมัยใหม่',
+    combo: { category: 'insert', entrances: ['scaleDown', 'rotateIn', 'fadeIn'], timing: 'snap', idles: ['tilt'], sfx: 'click' },
   },
   // 2 Images
   {
-    id: 'ins-2-split',
+    id: 'ins-2-vs',
     category: 'insert',
     imageCount: 2,
-    insertLayout: 'split',
+    insertLayout: 'vsSplit',
     insertFrame: 'glass',
-    staggerMs: 110,
-    nameTh: '2 ภาพ: สไลด์ซ้าย-ขวาชนกัน',
-    sourceTag: 'Before / After Craft',
-    useCaseTh: 'เทียบภาพ 2 ใบพร้อมกัน เช่น ก่อน-หลัง',
-    combo: {
-      category: 'insert',
-      entrances: ['slideLeft', 'fadeIn'],
-      timing: 'spring',
-      idles: ['float'],
-      sfx: 'whoosh',
-    },
+    staggerMs: 100,
+    nameTh: '2 ภาพ: เทียบ Before / After (VS)',
+    sourceTag: 'Viral Comparison Edit',
+    useCaseTh: '2 ภาพพุ่งชนกันพร้อมป้าย VS ตรงกลาง (16:9 ซ้าย-ขวา / 9:16 บน-ล่าง)',
+    combo: { category: 'insert', entrances: ['slideLeft', 'fadeIn'], timing: 'spring', idles: ['float'], sfx: 'whoosh' },
   },
   {
     id: 'ins-2-fan',
@@ -154,35 +181,23 @@ export const INSERT_PRESETS: readonly CraftPreset[] = [
     insertLayout: 'fan',
     insertFrame: 'polaroid',
     staggerMs: 120,
-    nameTh: '2 ภาพ: กางไพ่เอียงซ้าย-ขวา',
+    nameTh: '2 ภาพ: กางไพ่เอียงคู่',
     sourceTag: 'Editorial Pair',
-    useCaseTh: 'โชว์ 2 มุมมองแบบมีมิติซ้อนกัน',
-    combo: {
-      category: 'insert',
-      entrances: ['scaleUp', 'rotateIn', 'fadeIn'],
-      timing: 'spring',
-      idles: ['tilt'],
-      sfx: 'pop',
-    },
+    useCaseTh: 'กางภาพ 2 ใบซ้อนเอียงซ้าย-ขวาแบบมีมิติ ไม่แข็งทื่อ',
+    combo: { category: 'insert', entrances: ['scaleUp', 'rotateIn', 'fadeIn'], timing: 'spring', idles: ['tilt'], sfx: 'pop' },
   },
   // 3 Images
   {
-    id: 'ins-3-cascade',
+    id: 'ins-3-podium',
     category: 'insert',
     imageCount: 3,
-    insertLayout: 'cascade',
+    insertLayout: 'podium',
     insertFrame: 'glass',
-    staggerMs: 120,
-    nameTh: '3 ภาพ: ไล่เด้งทีละใบ 1→2→3',
-    sourceTag: 'HyperFrames · Stagger',
-    useCaseTh: 'เล่าเรื่อง 3 ขั้นตอน จังหวะห่างใบละ 120ms',
-    combo: {
-      category: 'insert',
-      entrances: ['slideUp', 'fadeIn'],
-      timing: 'spring',
-      idles: ['float'],
-      sfx: 'pop',
-    },
+    staggerMs: 130,
+    nameTh: '3 ภาพ: 01 · 02 · 03 ไล่สเต็ป',
+    sourceTag: 'Listicle / How-to #1',
+    useCaseTh: 'เด้งทีละใบพร้อมเลขลำดับ 01 / 02 / 03 ใช้บ่อยสุดในคลิปสรุป 3 ข้อ',
+    combo: { category: 'insert', entrances: ['slideUp', 'fadeIn'], timing: 'spring', idles: ['float'], sfx: 'pop' },
   },
   {
     id: 'ins-3-fan',
@@ -193,14 +208,8 @@ export const INSERT_PRESETS: readonly CraftPreset[] = [
     staggerMs: 100,
     nameTh: '3 ภาพ: กางพัด 3 ใบ (ใบกลางเด่น)',
     sourceTag: 'Deck Fan Trio',
-    useCaseTh: 'โชว์คอลเลกชัน 3 ชิ้นพร้อมจุดโฟกัสตรงกลาง',
-    combo: {
-      category: 'insert',
-      entrances: ['scaleUp', 'fadeIn', 'rotateIn'],
-      timing: 'spring',
-      idles: ['float'],
-      sfx: 'spark',
-    },
+    useCaseTh: 'โชว์ 3 ตัวอย่างพร้อมขับใบตรงกลางให้ใหญ่เด่นกว่าใบข้าง',
+    combo: { category: 'insert', entrances: ['scaleUp', 'fadeIn', 'rotateIn'], timing: 'spring', idles: ['float'], sfx: 'spark' },
   },
   // 4 Images
   {
@@ -210,16 +219,10 @@ export const INSERT_PRESETS: readonly CraftPreset[] = [
     insertLayout: 'bento',
     insertFrame: 'glass',
     staggerMs: 90,
-    nameTh: '4 ภาพ: ตาราง 2×2 เด้งทีละช่อง',
-    sourceTag: 'Bento Grid Stagger',
-    useCaseTh: 'สรุป 4 จุดเด่นหรือ 4 ตัวอย่างพร้อมกัน',
-    combo: {
-      category: 'insert',
-      entrances: ['scaleUp', 'fadeIn'],
-      timing: 'spring',
-      idles: [],
-      sfx: 'click',
-    },
+    nameTh: '4 ภาพ: Bento 2×2 เปิดทีละช่อง',
+    sourceTag: 'Apple Keynote · Bento',
+    useCaseTh: 'จัดตาราง 4 ช่องเรียงเป๊ะ เด้งเปิดทีละช่องห่างกัน 90ms ดูโปรทันที',
+    combo: { category: 'insert', entrances: ['scaleUp', 'fadeIn'], timing: 'spring', idles: [], sfx: 'click' },
   },
   {
     id: 'ins-4-scatter',
@@ -228,16 +231,10 @@ export const INSERT_PRESETS: readonly CraftPreset[] = [
     insertLayout: 'scatter',
     insertFrame: 'polaroid',
     staggerMs: 130,
-    nameTh: '4 ภาพ: โปรย Polaroid วางซ้อน',
-    sourceTag: 'CapCut · Scrapbook Craft',
-    useCaseTh: 'โปรยภาพความทรงจำ 4 ใบตกลงมาซ้อนเอียงธรรมชาติ',
-    combo: {
-      category: 'insert',
-      entrances: ['scaleDown', 'rotateIn', 'fadeIn'],
-      timing: 'spring',
-      idles: ['tilt'],
-      sfx: 'pop',
-    },
+    nameTh: '4 ภาพ: CapCut Photo Dump โปรยซ้อน',
+    sourceTag: 'CapCut · Polaroid Stack',
+    useCaseTh: 'โปรยภาพ 4 ใบตกลงมาซ้อนกันเอียงธรรมชาติ สไตล์ Vlog / Recap',
+    combo: { category: 'insert', entrances: ['scaleDown', 'rotateIn', 'fadeIn'], timing: 'spring', idles: ['tilt'], sfx: 'pop' },
   },
 ];
 
