@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Star, Search, Flame, Copy, Check, ArrowRight } from 'lucide-react';
 import {
@@ -14,221 +14,339 @@ interface AtomicGalleryPageProps {
   onOpenMixingPot: () => void;
 }
 
+/** Real ease-out 0 → 100,000 animated counter loop */
+const LiveCountUpDemo: React.FC = () => {
+  const [value, setValue] = useState(0);
+
+  useEffect(() => {
+    let rafId = 0;
+    const COUNT_MS = 1500;
+    const HOLD_MS = 1100;
+    const TOTAL_MS = COUNT_MS + HOLD_MS;
+    const start = performance.now();
+
+    const tick = (now: number) => {
+      const elapsed = (now - start) % TOTAL_MS;
+      if (elapsed <= COUNT_MS) {
+        const t = elapsed / COUNT_MS;
+        // Cubic ease-out
+        const eased = 1 - Math.pow(1 - t, 3);
+        setValue(Math.round(eased * 100000));
+      } else {
+        setValue(100000);
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, []);
+
+  const formatted =
+    value >= 100000 ? '100K' : value.toLocaleString('en-US');
+
+  return (
+    <div className="flex flex-col items-center justify-center rounded-xl bg-[#071734] border border-white/15 px-3.5 py-2 min-w-[116px] shadow">
+      <span className="font-mono font-black text-lg text-[#fde047] tabular-nums leading-none">
+        {formatted}
+      </span>
+      <span className="text-[9px] text-[#c7dcf2]/80 mt-0.5">ยอดวิว 24 ชม.</span>
+    </div>
+  );
+};
+
+/** Reusable 16:9 mini video scene for Camera Motion previews */
+const MiniCameraSubject: React.FC<{ badge: string }> = ({ badge }) => (
+  <div className="relative h-full w-full bg-gradient-to-b from-[#1e4e8c] via-[#2c6cb0] to-[#0b1f3d] flex items-center justify-center">
+    {/* Horizon / studio lights */}
+    <div className="absolute bottom-0 inset-x-0 h-4 bg-[#071734]/75" />
+    <div className="absolute top-1.5 left-2 flex items-center gap-1 text-[7px] font-mono text-rose-300">
+      <span className="h-1.5 w-1.5 rounded-full bg-rose-400" />
+      REC
+    </div>
+    {/* Subject silhouette (talking head in frame) */}
+    <div className="flex flex-col items-center translate-y-1">
+      <div className="h-4 w-4 rounded-full bg-[#fde047] shadow" />
+      <div className="h-3.5 w-7 rounded-t-full bg-[#8dc9f6] mt-0.5" />
+    </div>
+    <span className="absolute bottom-1 right-1.5 font-mono text-[7px] text-white/75">
+      {badge}
+    </span>
+  </div>
+);
+
 const MiniMotionDemo: React.FC<{ item: AtomicMotionItem }> = ({ item }) => {
-  // Dedicated looping mini-preview for every atomic motion
+  // === ENTRANCE (100% PURE — no mixed properties!) ===
   if (item.id === 'am-fade') {
+    // Pure Opacity ONLY (0 → 1)
     return (
       <motion.div
-        animate={{ opacity: [0.1, 1, 1, 0.1] }}
-        transition={{ duration: 2.2, repeat: Infinity }}
-        className="h-9 w-20 rounded-xl bg-[#8dc9f6] text-[#0b2858] font-bold text-xs flex items-center justify-center shadow"
+        animate={{ opacity: [0, 1, 1, 0] }}
+        transition={{ duration: 2.2, times: [0, 0.35, 0.78, 1], repeat: Infinity }}
+        className="rounded-xl bg-white text-[#0b2858] px-3.5 py-2 font-bold text-xs shadow"
       >
-        FADE
+        “ซับไตเติล”
       </motion.div>
     );
   }
   if (item.id === 'am-slide-up') {
+    // Pure TranslateY ONLY inside clip mask (NO opacity fade!)
     return (
-      <motion.div
-        animate={{ y: [22, 0, 0, 22], opacity: [0, 1, 1, 0] }}
-        transition={{ duration: 2.2, repeat: Infinity }}
-        className="h-9 w-20 rounded-xl bg-[#8dc9f6] text-[#0b2858] font-bold text-xs flex items-center justify-center shadow"
-      >
-        UP ↑
-      </motion.div>
+      <div className="h-11 w-32 overflow-hidden rounded-xl border border-white/15 bg-[#071734]/70 flex items-center justify-center">
+        <motion.div
+          animate={{ y: [44, 0, 0, 44] }}
+          transition={{ duration: 2.2, times: [0, 0.32, 0.78, 1], ease: [0.16, 1, 0.3, 1], repeat: Infinity }}
+          className="rounded-lg bg-[#8dc9f6] text-[#0b2858] px-3 py-1 font-bold text-xs shadow"
+        >
+          เลื่อนขึ้น ↑
+        </motion.div>
+      </div>
     );
   }
   if (item.id === 'am-slide-side') {
+    // Pure TranslateX ONLY inside clip mask (NO opacity fade!)
     return (
-      <motion.div
-        animate={{ x: [-34, 0, 0, 34], opacity: [0, 1, 1, 0] }}
-        transition={{ duration: 2.2, repeat: Infinity }}
-        className="h-9 w-20 rounded-xl bg-[#8dc9f6] text-[#0b2858] font-bold text-xs flex items-center justify-center shadow"
-      >
-        SIDE →
-      </motion.div>
+      <div className="h-11 w-32 overflow-hidden rounded-xl border border-white/15 bg-[#071734]/70 flex items-center justify-center">
+        <motion.div
+          animate={{ x: [-110, 0, 0, 110] }}
+          transition={{ duration: 2.2, times: [0, 0.32, 0.78, 1], ease: [0.16, 1, 0.3, 1], repeat: Infinity }}
+          className="rounded-lg bg-[#8dc9f6] text-[#0b2858] px-3 py-1 font-bold text-xs shadow"
+        >
+          เลื่อนข้าง →
+        </motion.div>
+      </div>
     );
   }
   if (item.id === 'am-scale-up') {
+    // Pure Scale ONLY (NO opacity fade!)
     return (
       <motion.div
-        animate={{ scale: [0.45, 1.08, 1, 0.45], opacity: [0, 1, 1, 0] }}
-        transition={{ duration: 2.2, repeat: Infinity }}
-        className="h-9 w-20 rounded-xl bg-[#fde047] text-[#0b192c] font-bold text-xs flex items-center justify-center shadow"
+        animate={{ scale: [0.42, 1.06, 1, 1, 0.42] }}
+        transition={{ duration: 2.2, times: [0, 0.28, 0.38, 0.8, 1], ease: 'easeOut', repeat: Infinity }}
+        className="rounded-xl bg-[#fde047] text-[#0b192c] px-3.5 py-2 font-black text-xs shadow"
       >
-        POP
+        ขยายเข้า!
       </motion.div>
     );
   }
   if (item.id === 'am-rotate') {
+    // Pure Rotate ONLY (NO scale, NO fade!)
     return (
       <motion.div
-        animate={{ rotate: [-18, 0, 0, 18], scale: [0.8, 1, 1, 0.8] }}
-        transition={{ duration: 2.2, repeat: Infinity }}
-        className="h-9 w-20 rounded-xl bg-[#8dc9f6] text-[#0b2858] font-bold text-xs flex items-center justify-center shadow"
+        animate={{ rotate: [-20, 0, 0, -20] }}
+        transition={{ duration: 2.2, times: [0, 0.32, 0.78, 1], ease: [0.16, 1, 0.3, 1], repeat: Infinity }}
+        className="rounded-xl bg-white text-[#0b2858] px-3.5 py-2 font-bold text-xs shadow border border-white/30"
       >
-        ROTATE
+        ภาพอินเสิร์ต
       </motion.div>
     );
   }
   if (item.id === 'am-blur') {
+    // Pure Gaussian Blur ONLY (NO opacity fade!)
     return (
       <motion.div
         animate={{ filter: ['blur(7px)', 'blur(0px)', 'blur(0px)', 'blur(7px)'] }}
-        transition={{ duration: 2.4, repeat: Infinity }}
-        className="h-9 w-24 rounded-xl bg-white/15 border border-white/25 text-white font-bold text-xs flex items-center justify-center"
+        transition={{ duration: 2.4, times: [0, 0.35, 0.78, 1], repeat: Infinity }}
+        className="rounded-xl bg-white/15 border border-white/25 text-white px-3.5 py-2 font-bold text-xs"
       >
-        FOCUS
+        โฟกัสชัด
       </motion.div>
     );
   }
+
+  // === TIMING (Same horizontal track so user sees exact curve difference!) ===
   if (item.id === 'am-spring') {
     return (
-      <motion.div
-        animate={{ scale: [0.7, 1.22, 0.94, 1.04, 1] }}
-        transition={{ duration: 1.8, repeat: Infinity, repeatDelay: 0.6 }}
-        className="h-9 w-20 rounded-xl bg-[#fde047] text-[#0b192c] font-black text-xs flex items-center justify-center shadow"
-      >
-        SPRING
-      </motion.div>
+      <div className="relative w-36 h-9 flex items-center">
+        <div className="absolute inset-x-2 h-[2px] bg-white/15 rounded-full" />
+        <motion.div
+          animate={{ x: [0, 108, 92, 101, 98, 98, 0] }}
+          transition={{ duration: 2.3, times: [0, 0.28, 0.4, 0.5, 0.58, 0.85, 1], repeat: Infinity }}
+          className="relative z-10 h-6 w-11 rounded-lg bg-[#fde047] text-[#0b192c] font-black text-[9px] flex items-center justify-center shadow"
+        >
+          เด้งเลย
+        </motion.div>
+      </div>
     );
   }
   if (item.id === 'am-smooth') {
     return (
-      <motion.div
-        animate={{ x: [-28, 28, -28] }}
-        transition={{ duration: 2.4, repeat: Infinity, ease: [0.16, 1, 0.3, 1] }}
-        className="h-7 w-7 rounded-full bg-[#8dc9f6] shadow-[0_0_16px_#8dc9f6]"
-      />
+      <div className="relative w-36 h-9 flex items-center">
+        <div className="absolute inset-x-2 h-[2px] bg-white/15 rounded-full" />
+        <motion.div
+          animate={{ x: [0, 104, 104, 0] }}
+          transition={{ duration: 2.4, times: [0, 0.48, 0.82, 1], ease: [0.16, 1, 0.3, 1], repeat: Infinity }}
+          className="relative z-10 h-6 w-10 rounded-full bg-[#8dc9f6] text-[#0b2858] font-bold text-[9px] flex items-center justify-center shadow-[0_0_12px_rgba(141,201,246,0.6)]"
+        >
+          นุ่ม
+        </motion.div>
+      </div>
     );
   }
   if (item.id === 'am-snap') {
     return (
-      <motion.div
-        animate={{ x: [-28, 28, 28, -28] }}
-        transition={{ duration: 1.5, times: [0, 0.16, 0.7, 1], repeat: Infinity }}
-        className="h-7 w-14 rounded-lg bg-[#a3e635] text-[#0b192c] font-black text-[10px] flex items-center justify-center"
-      >
-        SNAP
-      </motion.div>
+      <div className="relative w-36 h-9 flex items-center">
+        <div className="absolute inset-x-2 h-[2px] bg-white/15 rounded-full" />
+        <motion.div
+          animate={{ x: [0, 104, 104, 0] }}
+          transition={{ duration: 1.8, times: [0, 0.14, 0.76, 1], ease: [0.22, 1, 0.36, 1], repeat: Infinity }}
+          className="relative z-10 h-6 w-10 rounded-lg bg-[#a3e635] text-[#0b192c] font-black text-[9px] flex items-center justify-center shadow"
+        >
+          ฉับ!
+        </motion.div>
+      </div>
     );
   }
+
+  // === IDLE ===
   if (item.id === 'am-float') {
     return (
       <motion.div
-        animate={{ y: [-7, 7, -7] }}
+        animate={{ y: [-6, 6, -6] }}
         transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-        className="h-9 w-20 rounded-xl bg-white/15 border border-white/25 text-white font-bold text-xs flex items-center justify-center"
+        className="rounded-xl bg-white/15 border border-white/25 text-white px-3.5 py-2 font-bold text-xs shadow"
       >
-        FLOAT
+        การ์ดลอยตัว
       </motion.div>
     );
   }
   if (item.id === 'am-slow-zoom') {
     return (
-      <motion.div
-        animate={{ scale: [0.95, 1.15, 0.95] }}
-        transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
-        className="h-10 w-24 rounded-xl bg-gradient-to-br from-[#8dc9f6] to-[#2668b8] text-white font-bold text-[10px] flex items-center justify-center"
-      >
-        KEN BURNS
-      </motion.div>
+      <div className="h-12 w-28 overflow-hidden rounded-lg border border-white/20 shadow">
+        <motion.div
+          animate={{ scale: [1, 1.16, 1] }}
+          transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
+          className="h-full w-full bg-gradient-to-tr from-[#0f3460] via-[#2668b8] to-[#8dc9f6] flex items-center justify-center text-white font-bold text-[10px]"
+        >
+          ภาพนิ่งซูมช้า
+        </motion.div>
+      </div>
     );
   }
   if (item.id === 'am-tilt') {
     return (
       <motion.div
-        animate={{ rotate: [-5, 5, -5] }}
+        animate={{ rotate: [-4, 4, -4] }}
         transition={{ duration: 1.9, repeat: Infinity, ease: 'easeInOut' }}
-        className="h-9 w-20 rounded-xl bg-white text-[#0b192c] font-bold text-xs flex items-center justify-center shadow"
+        className="rounded-xl bg-white text-[#0b192c] px-3.5 py-2 font-bold text-xs shadow"
       >
-        TILT
+        สติกเกอร์โยก
       </motion.div>
     );
   }
-  // Transitions
+
+  // === SCENE TRANSITIONS (Real Scene A → Scene B!) ===
   if (item.id === 'am-tr-whip') {
     return (
-      <div className="relative h-11 w-28 overflow-hidden rounded-lg bg-[#143766] border border-white/15">
+      <div className="relative h-12 w-32 overflow-hidden rounded-lg border border-white/20 bg-[#143766]">
+        {/* Scene A */}
         <motion.div
-          animate={{ x: ['-100%', '0%', '100%'], filter: ['blur(6px)', 'blur(0px)', 'blur(6px)'] }}
-          transition={{ duration: 1.8, repeat: Infinity }}
-          className="absolute inset-0 bg-gradient-to-r from-[#8dc9f6] to-[#fde047] flex items-center justify-center text-[#0b192c] font-black text-[10px]"
+          animate={{ x: ['0%', '0%', '-100%', '-100%'], filter: ['blur(0px)', 'blur(0px)', 'blur(7px)', 'blur(0px)'] }}
+          transition={{ duration: 2.4, times: [0, 0.36, 0.5, 1], repeat: Infinity }}
+          className="absolute inset-0 bg-gradient-to-r from-[#f97316] to-[#facc15] flex items-center justify-center text-[#0b192c] font-black text-[10px]"
         >
-          WHIP →
+          ฉาก A
+        </motion.div>
+        {/* Scene B */}
+        <motion.div
+          animate={{ x: ['100%', '100%', '0%', '0%'], filter: ['blur(7px)', 'blur(7px)', 'blur(0px)', 'blur(0px)'] }}
+          transition={{ duration: 2.4, times: [0, 0.36, 0.5, 1], repeat: Infinity }}
+          className="absolute inset-0 bg-gradient-to-r from-[#1d4ed8] to-[#38bdf8] flex items-center justify-center text-white font-black text-[10px]"
+        >
+          ฉาก B
         </motion.div>
       </div>
     );
   }
   if (item.id === 'am-tr-zoom') {
     return (
-      <div className="relative h-11 w-28 overflow-hidden rounded-lg bg-[#143766] border border-white/15 flex items-center justify-center">
+      <div className="relative h-12 w-32 overflow-hidden rounded-lg border border-white/20 bg-[#071734]">
+        {/* Scene A zooms in past camera */}
         <motion.div
-          animate={{ scale: [1, 2.2, 0.5, 1], opacity: [1, 0, 0, 1] }}
-          transition={{ duration: 2.0, repeat: Infinity }}
-          className="h-8 w-16 rounded bg-[#8dc9f6] text-[#0b2858] font-black text-[10px] flex items-center justify-center"
+          animate={{ scale: [1, 1, 2.6, 2.6], opacity: [1, 1, 0, 0] }}
+          transition={{ duration: 2.4, times: [0, 0.35, 0.5, 1], repeat: Infinity }}
+          className="absolute inset-0 bg-gradient-to-br from-[#f97316] to-[#fbbf24] flex items-center justify-center text-[#0b192c] font-black text-[10px]"
         >
-          ZOOM
+          ฉาก A
+        </motion.div>
+        {/* Scene B punches in from small */}
+        <motion.div
+          animate={{ scale: [0.5, 0.5, 1, 1], opacity: [0, 0, 1, 1] }}
+          transition={{ duration: 2.4, times: [0, 0.44, 0.58, 1], repeat: Infinity }}
+          className="absolute inset-0 bg-gradient-to-br from-[#1d4ed8] to-[#38bdf8] flex items-center justify-center text-white font-black text-[10px]"
+        >
+          ฉาก B
         </motion.div>
       </div>
     );
   }
   if (item.id === 'am-tr-wipe') {
     return (
-      <div className="relative h-11 w-28 overflow-hidden rounded-lg bg-[#143766] border border-white/15">
+      <div className="relative h-12 w-32 overflow-hidden rounded-lg border border-white/20">
+        {/* Scene A underneath */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#f97316] to-[#fbbf24] flex items-center justify-center text-[#0b192c] font-black text-[10px]">
+          ฉาก A
+        </div>
+        {/* Scene B wipes over from left to right */}
         <motion.div
-          animate={{ clipPath: ['inset(0 100% 0 0)', 'inset(0 0% 0 0)', 'inset(0 0% 0 100%)'] }}
-          transition={{ duration: 2.2, repeat: Infinity }}
-          className="absolute inset-0 bg-[#8dc9f6] text-[#0b2858] font-black text-[10px] flex items-center justify-center"
+          animate={{ clipPath: ['inset(0 100% 0 0)', 'inset(0 0% 0 0)', 'inset(0 0% 0 0)', 'inset(0 100% 0 0)'] }}
+          transition={{ duration: 2.4, times: [0, 0.42, 0.82, 1], ease: [0.16, 1, 0.3, 1], repeat: Infinity }}
+          className="absolute inset-0 bg-gradient-to-r from-[#1d4ed8] to-[#38bdf8] flex items-center justify-center text-white font-black text-[10px]"
         >
-          WIPE
+          ฉาก B
         </motion.div>
       </div>
     );
   }
   if (item.id === 'am-tr-glitch') {
     return (
-      <motion.div
-        animate={{ x: [0, -4, 4, -2, 0], skewX: [0, 12, -10, 0] }}
-        transition={{ duration: 1.4, repeat: Infinity, repeatDelay: 0.7 }}
-        style={{ textShadow: '-2px 0 #ff2a85, 2px 0 #38bdf8' }}
-        className="font-mono font-black text-sm text-white"
-      >
-        GLITCH
-      </motion.div>
+      <div className="relative h-12 w-32 overflow-hidden rounded-lg border border-white/20 bg-[#071734] flex items-center justify-center">
+        <motion.div
+          animate={{
+            x: [0, -5, 5, -3, 0, 0],
+            skewX: [0, 16, -14, 6, 0, 0],
+          }}
+          transition={{ duration: 1.6, times: [0, 0.08, 0.16, 0.24, 0.32, 1], repeat: Infinity }}
+          style={{ textShadow: '-3px 0 #ff2a85, 3px 0 #38bdf8' }}
+          className="font-mono font-black text-xs text-white tracking-wider"
+        >
+          SCENE CUT
+        </motion.div>
+      </div>
     );
   }
-  // Callouts & Data
+
+  // === DATA & CALLOUTS (Real content objects!) ===
   if (item.id === 'am-co-counter') {
-    return (
-      <motion.div
-        animate={{ scale: [0.95, 1.08, 1] }}
-        transition={{ duration: 1.6, repeat: Infinity }}
-        className="font-mono font-black text-xl text-[#fde047]"
-      >
-        100K+
-      </motion.div>
-    );
+    return <LiveCountUpDemo />;
   }
   if (item.id === 'am-co-arrow') {
     return (
-      <motion.div
-        animate={{ x: [-5, 5, -5] }}
-        transition={{ duration: 1.1, repeat: Infinity }}
-        className="rounded-full bg-[#fde047] text-[#0b192c] px-3 py-1 font-bold text-xs shadow"
-      >
-        ดูตรงนี้ →
-      </motion.div>
+      <div className="flex items-center gap-2">
+        <motion.div
+          animate={{ x: [-4, 4, -4] }}
+          transition={{ duration: 0.9, repeat: Infinity, ease: 'easeInOut' }}
+          className="rounded-full bg-[#fde047] text-[#0b192c] px-2.5 py-1 font-bold text-[11px] shadow"
+        >
+          ดูจุดนี้ →
+        </motion.div>
+        <motion.div
+          animate={{ scale: [1, 1.35, 1], opacity: [0.6, 1, 0.6] }}
+          transition={{ duration: 0.9, repeat: Infinity }}
+          className="h-4 w-4 rounded-full border-2 border-[#fde047] bg-[#fde047]/30"
+        />
+      </div>
     );
   }
   if (item.id === 'am-co-title') {
     return (
       <div className="text-center space-y-1">
-        <div className="font-bold text-xs text-white">CHAPTER 01</div>
+        <div className="font-mono text-[9px] tracking-widest text-[#8dc9f6]">CHAPTER 01</div>
+        <div className="font-bold text-xs text-white leading-none">เปิดเรื่องให้หยุดดู</div>
         <motion.div
-          animate={{ scaleX: [0, 1, 0] }}
-          transition={{ duration: 2.2, repeat: Infinity }}
-          className="h-0.5 w-20 bg-[#8dc9f6] mx-auto"
+          animate={{ scaleX: [0, 1, 1, 0] }}
+          transition={{ duration: 2.4, times: [0, 0.35, 0.78, 1], ease: [0.16, 1, 0.3, 1], repeat: Infinity }}
+          className="h-0.5 w-24 bg-[#fde047] mx-auto origin-center"
         />
       </div>
     );
@@ -236,56 +354,78 @@ const MiniMotionDemo: React.FC<{ item: AtomicMotionItem }> = ({ item }) => {
   if (item.id === 'am-co-cta') {
     return (
       <motion.div
-        animate={{ scale: [1, 1.09, 1] }}
-        transition={{ duration: 1.5, repeat: Infinity }}
-        className="rounded-full bg-rose-500 text-white px-3.5 py-1 font-bold text-[11px] shadow-lg"
+        animate={{ scale: [1, 1.05, 1] }}
+        transition={{ duration: 2.0, repeat: Infinity, ease: 'easeInOut' }}
+        className="relative overflow-hidden rounded-full bg-rose-500 text-white px-4 py-1.5 font-bold text-[11px] shadow-lg"
       >
-        Subscribe 🔔
+        <span className="relative z-10">Subscribe 🔔</span>
+        {/* Real Shimmer Light Sweep */}
+        <motion.div
+          animate={{ x: ['-130%', '220%'] }}
+          transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 0.8, ease: 'easeInOut' }}
+          className="pointer-events-none absolute inset-y-0 w-8 -skew-x-12 bg-gradient-to-r from-transparent via-white/60 to-transparent"
+        />
       </motion.div>
     );
   }
-  // Camera Motion
+
+  // === CAMERA MOTION (Real 16:9 Mini Viewfinder Frame!) ===
   if (item.id === 'am-cam-punch') {
     return (
-      <motion.div
-        animate={{ scale: [1, 1, 1.22, 1.22, 1] }}
-        transition={{ duration: 2.2, times: [0, 0.35, 0.4, 0.85, 1], repeat: Infinity }}
-        className="h-11 w-24 rounded-lg border-2 border-[#8dc9f6] bg-white/10 text-white font-mono text-[10px] flex items-center justify-center"
-      >
-        1.16x PUNCH
-      </motion.div>
+      <div className="h-14 w-28 overflow-hidden rounded-lg border border-white/25 shadow">
+        <motion.div
+          animate={{ scale: [1, 1, 1.24, 1.24, 1] }}
+          transition={{ duration: 2.4, times: [0, 0.38, 0.4, 0.84, 0.86], repeat: Infinity }}
+          className="h-full w-full"
+        >
+          <MiniCameraSubject badge="1.18x CUT" />
+        </motion.div>
+      </div>
     );
   }
   if (item.id === 'am-cam-dolly') {
     return (
-      <motion.div
-        animate={{ scale: [0.92, 1.14] }}
-        transition={{ duration: 3.0, repeat: Infinity, repeatType: 'reverse', ease: 'linear' }}
-        className="h-11 w-24 rounded-lg border border-white/30 bg-white/10 text-white font-mono text-[10px] flex items-center justify-center"
-      >
-        DOLLY IN
-      </motion.div>
+      <div className="h-14 w-28 overflow-hidden rounded-lg border border-white/25 shadow">
+        <motion.div
+          animate={{ scale: [1, 1.22] }}
+          transition={{ duration: 3.2, repeat: Infinity, repeatType: 'reverse', ease: 'linear' }}
+          className="h-full w-full"
+        >
+          <MiniCameraSubject badge="DOLLY IN" />
+        </motion.div>
+      </div>
     );
   }
   if (item.id === 'am-cam-shake') {
     return (
-      <motion.div
-        animate={{ x: [-2, 2, -1, 2, 0], y: [1, -2, 2, -1, 0], rotate: [-0.8, 0.8, -0.5, 0.5, 0] }}
-        transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-        className="h-11 w-24 rounded-lg border border-white/30 bg-white/10 text-white font-mono text-[10px] flex items-center justify-center"
-      >
-        HANDHELD
-      </motion.div>
+      <div className="h-14 w-28 overflow-hidden rounded-lg border border-white/25 shadow">
+        <motion.div
+          animate={{
+            x: [-2.5, 2, -1.5, 2.5, -1, 0],
+            y: [1.5, -2, 2, -1.5, 1, 0],
+            rotate: [-1.1, 0.9, -0.7, 1, -0.5, 0],
+          }}
+          transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+          className="h-full w-full scale-110"
+        >
+          <MiniCameraSubject badge="HANDHELD" />
+        </motion.div>
+      </div>
     );
   }
   return (
-    <motion.div
-      animate={{ scale: [0.85, 1.3, 1.24, 0.85], x: [0, -3, 3, 0] }}
-      transition={{ duration: 1.6, repeat: Infinity }}
-      className="h-11 w-24 rounded-lg border-2 border-[#fde047] bg-white/10 text-[#fde047] font-mono text-[10px] font-bold flex items-center justify-center"
-    >
-      CRASH ZOOM
-    </motion.div>
+    <div className="h-14 w-28 overflow-hidden rounded-lg border border-[#fde047]/60 shadow">
+      <motion.div
+        animate={{
+          scale: [1, 1, 1.42, 1.36, 1.36, 1],
+          x: [0, 0, -4, 4, 0, 0],
+        }}
+        transition={{ duration: 2.0, times: [0, 0.25, 0.38, 0.46, 0.82, 1], ease: [0.22, 1, 0.36, 1], repeat: Infinity }}
+        className="h-full w-full"
+      >
+        <MiniCameraSubject badge="CRASH!" />
+      </motion.div>
+    </div>
   );
 };
 
