@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import {
+  ACCENT_PALETTES,
   getLocalDecimalHour,
   getSkyPaletteAtHour,
   formatHourToClock,
+  type AccentId,
 } from './utils/timeTheme';
 import { PixelSky } from './components/PixelSky';
 import { HeroSection } from './components/HeroSection';
@@ -12,6 +14,7 @@ import { WorksShowcase } from './components/WorksShowcase';
 export function App() {
   const [manualHour, setManualHour] = useState<number | null>(null);
   const [liveHour, setLiveHour] = useState<number>(() => getLocalDecimalHour());
+  const [accentId, setAccentId] = useState<AccentId>('ice');
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
@@ -26,6 +29,7 @@ export function App() {
 
   const currentHour = manualHour === null ? liveHour : manualHour;
   const palette = getSkyPaletteAtHour(currentHour);
+  const accent = ACCENT_PALETTES[accentId];
   const isLight = palette.isDarkText;
 
   return (
@@ -34,7 +38,7 @@ export function App() {
         isLight ? 'text-[#0b2858]' : 'text-[#f6faff]'
       }`}
     >
-      {/* Continuous 24h Sky + Glow Orb + Visible Square-Dot Matrix + Scroll-only Clouds/Sun/Moon/Stars */}
+      {/* Continuous 24h Sky + Glow Orb + Visible Square-Dot Matrix + Sparse Finagotchi Clouds */}
       <PixelSky palette={palette} />
 
       {/* Adaptive Floating Pill Header */}
@@ -46,7 +50,7 @@ export function App() {
         >
           <a href="#" className="text-2xl font-bold tracking-[-0.046em] flex items-center gap-0.5">
             <span>kleangkao</span>
-            <span className="text-[#d9f954]">.</span>
+            <span style={{ color: accent.dotAccent }}>.</span>
           </a>
 
           <nav className="hidden md:flex items-center gap-7 text-xs font-semibold uppercase tracking-wider">
@@ -59,10 +63,11 @@ export function App() {
             <span className="opacity-55 font-mono normal-case">james.kleangkao.inc</span>
           </nav>
 
-          {/* Aeline-style Lime-Yellow Pill with Live Clock */}
+          {/* Accent-Synced Live Clock Pill */}
           <a
             href="#combo-lab"
-            className="aeline-lime-cta inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold tracking-wide transition"
+            style={{ backgroundColor: accent.ctaBg, color: accent.ctaText }}
+            className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold tracking-wide shadow transition hover:brightness-105"
           >
             <span className="font-mono">{formatHourToClock(palette.hour)}</span>
             <span className="hidden sm:inline opacity-80">· {palette.labelEn}</span>
@@ -74,6 +79,8 @@ export function App() {
       <main className="relative z-10">
         <HeroSection
           palette={palette}
+          accent={accent}
+          onSelectAccent={setAccentId}
           isAutoTime={manualHour === null}
           onSelectAuto={() => setManualHour(null)}
           onScrubHour={(h) => setManualHour(h)}

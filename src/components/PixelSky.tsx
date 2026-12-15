@@ -66,27 +66,20 @@ interface CloudDef {
   opacityNight: number;
 }
 
-// Rich multi-plane cloud distribution spanning down the page (scroll-only depth!)
+// Sparse, breathable Finagotchi-style pixel clouds (only 2-3 per plane, generous open sky!)
 const FAR_CLOUDS: CloudDef[] = [
-  { shapeIdx: 0, left: '12%', topPx: 170, widthPx: 130, opacityDay: 0.48, opacityNight: 0.16 },
-  { shapeIdx: 2, left: '84%', topPx: 210, widthPx: 185, opacityDay: 0.45, opacityNight: 0.15 },
-  { shapeIdx: 1, left: '52%', topPx: 420, widthPx: 160, opacityDay: 0.42, opacityNight: 0.14 },
-  { shapeIdx: 3, left: '22%', topPx: 760, widthPx: 220, opacityDay: 0.46, opacityNight: 0.15 },
-  { shapeIdx: 0, left: '78%', topPx: 980, widthPx: 145, opacityDay: 0.44, opacityNight: 0.14 },
+  { shapeIdx: 0, left: '14%', topPx: 210, widthPx: 112, opacityDay: 0.45, opacityNight: 0.14 },
+  { shapeIdx: 2, left: '84%', topPx: 340, widthPx: 164, opacityDay: 0.42, opacityNight: 0.13 },
+  { shapeIdx: 1, left: '18%', topPx: 920, widthPx: 148, opacityDay: 0.44, opacityNight: 0.14 },
 ];
 
 const NEAR_CLOUDS: CloudDef[] = [
-  { shapeIdx: 3, left: '8%', topPx: 490, widthPx: 280, opacityDay: 0.84, opacityNight: 0.24 },
-  { shapeIdx: 2, left: '90%', topPx: 540, widthPx: 260, opacityDay: 0.82, opacityNight: 0.22 },
-  { shapeIdx: 1, left: '28%', topPx: 640, widthPx: 210, opacityDay: 0.78, opacityNight: 0.2 },
-  { shapeIdx: 3, left: '72%', topPx: 1080, widthPx: 290, opacityDay: 0.8, opacityNight: 0.22 },
-  { shapeIdx: 2, left: '14%', topPx: 1380, widthPx: 240, opacityDay: 0.78, opacityNight: 0.2 },
+  { shapeIdx: 1, left: '88%', topPx: 620, widthPx: 196, opacityDay: 0.76, opacityNight: 0.2 },
+  { shapeIdx: 2, left: '10%', topPx: 1180, widthPx: 224, opacityDay: 0.76, opacityNight: 0.18 },
 ];
 
 const FRONT_CLOUDS: CloudDef[] = [
-  { shapeIdx: 3, left: '4%', topPx: 710, widthPx: 320, opacityDay: 0.92, opacityNight: 0.2 },
-  { shapeIdx: 2, left: '95%', topPx: 760, widthPx: 300, opacityDay: 0.9, opacityNight: 0.18 },
-  { shapeIdx: 1, left: '93%', topPx: 1520, widthPx: 260, opacityDay: 0.82, opacityNight: 0.16 },
+  { shapeIdx: 0, left: '95%', topPx: 980, widthPx: 210, opacityDay: 0.65, opacityNight: 0.14 },
 ];
 
 const PixelCloud: React.FC<{

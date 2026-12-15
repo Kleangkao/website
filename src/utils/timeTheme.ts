@@ -1,7 +1,66 @@
-// Continuous 24-hour atmospheric sky interpolation engine with 2-color harmony per phase:
-// 1. Morning (06:00–09:00): Finagotchi exact crisp sky-blue palette (#123d77 -> #2668b8 -> #91bee9 -> #d8e9f8)
-// 2. Midday Thailand (10:00–15:30): Vibrant Sunlit Orange + Golden Yellow (#e5641a -> #f59b2a -> #fddc5c -> #fff3ba)
-// 3. Night (19:30–04:30): Deep Midnight Navy + Luminous Cobalt Blue (#071430 -> #0b2858 -> #16448c -> #245eb0)
+// Continuous 24-hour atmospheric sky interpolation engine + 3 Curated Accent Palettes for live comparison
+
+export type AccentId = 'ice' | 'coral' | 'mint';
+
+export interface AccentPalette {
+  id: AccentId;
+  name: string;
+  nameTh: string;
+  descTh: string;
+  ctaBg: string;
+  ctaHover: string;
+  ctaText: string;
+  ctaBadgeBg: string;
+  ctaBadgeText: string;
+  dotAccent: string;
+  cardAccentBg: string;
+  cardAccentText: string;
+}
+
+export const ACCENT_PALETTES: Record<AccentId, AccentPalette> = {
+  ice: {
+    id: 'ice',
+    name: 'Ice Blue',
+    nameTh: 'A: ฟ้าไอซ์ & น้ำเงินเข้ม (สไตล์ Finagotchi)',
+    descTh: 'สะอาด เรียบหรู กลมกลืนกับท้องฟ้าและเมฆพิกเซลมากที่สุด',
+    ctaBg: '#8dc9f6',
+    ctaHover: '#b2daf9',
+    ctaText: '#0b2858',
+    ctaBadgeBg: '#0b2858',
+    ctaBadgeText: '#8dc9f6',
+    dotAccent: '#8dc9f6',
+    cardAccentBg: 'linear-gradient(135deg, #2b8cff 0%, #1455b8 100%)',
+    cardAccentText: '#ffffff',
+  },
+  coral: {
+    id: 'coral',
+    name: 'Warm Coral',
+    nameTh: 'B: ส้มคอรัล & ครีมอบอุ่น (Editorial Studio)',
+    descTh: 'เข้ากับแดดสีส้มตอนกลางวัน และตัดกับฟ้ากลางคืนได้สวยละมุน',
+    ctaBg: '#ff7a59',
+    ctaHover: '#ff9075',
+    ctaText: '#ffffff',
+    ctaBadgeBg: '#1c1917',
+    ctaBadgeText: '#ffcfb8',
+    dotAccent: '#ff7a59',
+    cardAccentBg: 'linear-gradient(135deg, #ff7a59 0%, #e65239 100%)',
+    cardAccentText: '#ffffff',
+  },
+  mint: {
+    id: 'mint',
+    name: 'Soft Mint',
+    nameTh: 'C: มิ้นต์-พิสตาชิโอ (นุ่มกว่านีออนเดิม)',
+    descTh: 'ลดความแสบตาจากเหลืองนีออนเดิม ให้ดูครีเอทีฟและทันสมัยขึ้น',
+    ctaBg: '#b8f28a',
+    ctaHover: '#ccf7a8',
+    ctaText: '#0b1f1a',
+    ctaBadgeBg: '#0b1f1a',
+    ctaBadgeText: '#b8f28a',
+    dotAccent: '#b8f28a',
+    cardAccentBg: 'linear-gradient(135deg, #b8f28a 0%, #7de09c 100%)',
+    cardAccentText: '#0b1f1a',
+  },
+};
 
 export interface SkyPalette {
   hour: number;
@@ -78,14 +137,14 @@ const KEYFRAMES: Keyframe[] = [
   // 06:30 — Morning Blue (Exact Finagotchi Blue Palette)
   {
     hour: 6.5,
-    skyTop: [18, 61, 119],      // #123d77
-    skyMid: [38, 104, 184],     // #2668b8
-    skyLow: [145, 190, 233],    // #91bee9
-    skyHorizon: [216, 233, 248],// #d8e9f8
+    skyTop: [18, 61, 119],
+    skyMid: [38, 104, 184],
+    skyLow: [145, 190, 233],
+    skyHorizon: [216, 233, 248],
     auraColor: [145, 208, 255],
     auraOpacity: 0.55,
     cloudFill: [255, 255, 255],
-    cloudShade: [189, 215, 240],// #bdd7f0
+    cloudShade: [189, 215, 240],
     dotColor: [255, 255, 255],
     dotOpacity: 0.15,
     sunOpacity: 0.5,
@@ -109,18 +168,18 @@ const KEYFRAMES: Keyframe[] = [
     moonOpacity: 0,
     starOpacity: 0,
   },
-  // 11:30 — Thailand Midday: Vibrant Warm Orange + Golden Yellow (2-color pair!)
+  // 11:30 — Thailand Midday: Sunlit Orange + Golden Yellow
   {
     hour: 11.5,
-    skyTop: [224, 96, 24],      // Rich Sunlit Orange
-    skyMid: [244, 146, 38],     // Warm Amber Orange
-    skyLow: [253, 208, 82],     // Bright Golden Yellow
-    skyHorizon: [255, 242, 180],// Soft Sunlight Yellow
+    skyTop: [224, 96, 24],
+    skyMid: [244, 146, 38],
+    skyLow: [253, 208, 82],
+    skyHorizon: [255, 242, 180],
     auraColor: [255, 244, 168],
     auraOpacity: 0.62,
     cloudFill: [255, 252, 240],
     cloudShade: [242, 174, 96],
-    dotColor: [122, 38, 6],     // Crisp dark burnt-orange dots -> super visible on orange/yellow!
+    dotColor: [122, 38, 6],
     dotOpacity: 0.14,
     sunOpacity: 1,
     moonOpacity: 0,
@@ -143,7 +202,7 @@ const KEYFRAMES: Keyframe[] = [
     moonOpacity: 0,
     starOpacity: 0,
   },
-  // 18:00 — Dusk Twilight (Navy + Warm Sunset Coral)
+  // 18:00 — Dusk Twilight
   {
     hour: 18,
     skyTop: [22, 46, 98],
@@ -249,7 +308,6 @@ export function getSkyPaletteAtHour(rawHour: number): SkyPalette {
   const skyLow = lerpRgb(k1.skyLow, k2.skyLow, s);
   const skyHorizon = lerpRgb(k1.skyHorizon, k2.skyHorizon, s);
 
-  // Use top/mid sky luminance so Hero headline is always high-contrast & crisp
   const lum = (0.299 * skyTop[0] + 0.587 * skyTop[1] + 0.114 * skyTop[2]) / 255;
   const isDarkText = lum > 0.62;
 
