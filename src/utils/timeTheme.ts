@@ -1,7 +1,7 @@
-// Continuous 24-hour atmospheric sky interpolation engine tailored to Thailand's light:
-// - Early Morning (05:30–08:30): Cool crisp morning blue
-// - Midday Sun (10:00–15:30): Bright sunlit warm orange / amber-gold
-// - Night (19:00–04:30): Deep midnight navy blue
+// Continuous 24-hour atmospheric sky interpolation engine with 2-color harmony per phase:
+// 1. Morning (06:00–09:00): Finagotchi exact crisp sky-blue palette (#123d77 -> #2668b8 -> #91bee9 -> #d8e9f8)
+// 2. Midday Thailand (10:00–15:30): Vibrant Sunlit Orange + Golden Yellow (#e5641a -> #f59b2a -> #fddc5c -> #fff3ba)
+// 3. Night (19:30–04:30): Deep Midnight Navy + Luminous Cobalt Blue (#071430 -> #0b2858 -> #16448c -> #245eb0)
 
 export interface SkyPalette {
   hour: number;
@@ -11,6 +11,8 @@ export interface SkyPalette {
   skyMid: [number, number, number];
   skyLow: [number, number, number];
   skyHorizon: [number, number, number];
+  auraColor: [number, number, number];
+  auraOpacity: number;
   cloudFill: [number, number, number];
   cloudShade: [number, number, number];
   dotColor: [number, number, number];
@@ -27,6 +29,8 @@ interface Keyframe {
   skyMid: [number, number, number];
   skyLow: [number, number, number];
   skyHorizon: [number, number, number];
+  auraColor: [number, number, number];
+  auraOpacity: number;
   cloudFill: [number, number, number];
   cloudShade: [number, number, number];
   dotColor: [number, number, number];
@@ -37,17 +41,19 @@ interface Keyframe {
 }
 
 const KEYFRAMES: Keyframe[] = [
-  // 00:00 — Deep Midnight Navy
+  // 00:00 — Deep Midnight Navy + Electric Cobalt Aura
   {
     hour: 0,
     skyTop: [7, 20, 48],
-    skyMid: [11, 36, 82],
-    skyLow: [18, 56, 114],
-    skyHorizon: [26, 74, 140],
-    cloudFill: [145, 185, 232],
-    cloudShade: [45, 82, 138],
-    dotColor: [176, 209, 242],
-    dotOpacity: 0.085,
+    skyMid: [11, 40, 88],
+    skyLow: [20, 66, 134],
+    skyHorizon: [34, 92, 168],
+    auraColor: [74, 152, 245],
+    auraOpacity: 0.42,
+    cloudFill: [158, 198, 242],
+    cloudShade: [46, 88, 148],
+    dotColor: [188, 220, 255],
+    dotOpacity: 0.14,
     sunOpacity: 0,
     moonOpacity: 1,
     starOpacity: 1,
@@ -55,119 +61,135 @@ const KEYFRAMES: Keyframe[] = [
   // 04:30 — Pre-dawn Deep Blue
   {
     hour: 4.5,
-    skyTop: [12, 34, 78],
-    skyMid: [22, 62, 122],
-    skyLow: [46, 98, 162],
-    skyHorizon: [88, 144, 204],
-    cloudFill: [182, 214, 245],
-    cloudShade: [96, 138, 192],
-    dotColor: [176, 209, 242],
-    dotOpacity: 0.085,
+    skyTop: [11, 40, 88],
+    skyMid: [22, 68, 136],
+    skyLow: [52, 114, 188],
+    skyHorizon: [118, 172, 228],
+    auraColor: [122, 188, 255],
+    auraOpacity: 0.46,
+    cloudFill: [206, 228, 250],
+    cloudShade: [108, 152, 206],
+    dotColor: [200, 226, 255],
+    dotOpacity: 0.14,
     sunOpacity: 0,
-    moonOpacity: 0.65,
-    starOpacity: 0.7,
+    moonOpacity: 0.6,
+    starOpacity: 0.65,
   },
-  // 06:30 — Early Morning Cool Blue (เช้ามืด/เช้าสีฟ้าสดใส)
+  // 06:30 — Morning Blue (Exact Finagotchi Blue Palette)
   {
     hour: 6.5,
-    skyTop: [56, 122, 204],
-    skyMid: [112, 174, 234],
-    skyLow: [172, 214, 248],
-    skyHorizon: [218, 236, 252],
+    skyTop: [18, 61, 119],      // #123d77
+    skyMid: [38, 104, 184],     // #2668b8
+    skyLow: [145, 190, 233],    // #91bee9
+    skyHorizon: [216, 233, 248],// #d8e9f8
+    auraColor: [145, 208, 255],
+    auraOpacity: 0.55,
     cloudFill: [255, 255, 255],
-    cloudShade: [189, 215, 240],
-    dotColor: [11, 40, 88],
-    dotOpacity: 0.065,
-    sunOpacity: 0.55,
+    cloudShade: [189, 215, 240],// #bdd7f0
+    dotColor: [255, 255, 255],
+    dotOpacity: 0.15,
+    sunOpacity: 0.5,
     moonOpacity: 0,
-    starOpacity: 0.1,
+    starOpacity: 0.08,
   },
-  // 08:30 — Transition into Warm Sunlight
+  // 08:30 — Morning to Sunlit Transition
   {
     hour: 8.5,
-    skyTop: [108, 168, 224],
-    skyMid: [182, 214, 238],
-    skyLow: [244, 224, 192],
-    skyHorizon: [254, 234, 198],
-    cloudFill: [255, 252, 245],
-    cloudShade: [236, 208, 178],
-    dotColor: [120, 62, 18],
-    dotOpacity: 0.06,
-    sunOpacity: 0.88,
+    skyTop: [46, 128, 206],
+    skyMid: [112, 178, 232],
+    skyLow: [224, 216, 194],
+    skyHorizon: [254, 236, 190],
+    auraColor: [255, 224, 130],
+    auraOpacity: 0.52,
+    cloudFill: [255, 253, 246],
+    cloudShade: [222, 208, 186],
+    dotColor: [255, 255, 255],
+    dotOpacity: 0.16,
+    sunOpacity: 0.85,
     moonOpacity: 0,
     starOpacity: 0,
   },
-  // 11:30 — Thailand Midday Blazing Warm Orange Sun (10:00–14:00 แดดจ้าโทนส้ม)
+  // 11:30 — Thailand Midday: Vibrant Warm Orange + Golden Yellow (2-color pair!)
   {
     hour: 11.5,
-    skyTop: [228, 118, 38],
-    skyMid: [246, 158, 72],
-    skyLow: [254, 202, 128],
-    skyHorizon: [255, 236, 196],
-    cloudFill: [255, 248, 236],
-    cloudShade: [244, 184, 122],
-    dotColor: [124, 48, 10],
-    dotOpacity: 0.075,
+    skyTop: [224, 96, 24],      // Rich Sunlit Orange
+    skyMid: [244, 146, 38],     // Warm Amber Orange
+    skyLow: [253, 208, 82],     // Bright Golden Yellow
+    skyHorizon: [255, 242, 180],// Soft Sunlight Yellow
+    auraColor: [255, 244, 168],
+    auraOpacity: 0.62,
+    cloudFill: [255, 252, 240],
+    cloudShade: [242, 174, 96],
+    dotColor: [122, 38, 6],     // Crisp dark burnt-orange dots -> super visible on orange/yellow!
+    dotOpacity: 0.14,
     sunOpacity: 1,
     moonOpacity: 0,
     starOpacity: 0,
   },
-  // 15:00 — Warm Afternoon Golden Orange
+  // 15:00 — Afternoon Golden Orange & Yellow
   {
     hour: 15,
-    skyTop: [216, 108, 42],
-    skyMid: [240, 148, 78],
-    skyLow: [252, 194, 134],
-    skyHorizon: [255, 228, 186],
-    cloudFill: [255, 244, 230],
-    cloudShade: [238, 172, 118],
-    dotColor: [120, 46, 12],
-    dotOpacity: 0.075,
+    skyTop: [212, 88, 28],
+    skyMid: [238, 138, 46],
+    skyLow: [252, 196, 92],
+    skyHorizon: [255, 234, 174],
+    auraColor: [255, 226, 138],
+    auraOpacity: 0.56,
+    cloudFill: [255, 248, 234],
+    cloudShade: [234, 162, 96],
+    dotColor: [114, 34, 8],
+    dotOpacity: 0.14,
     sunOpacity: 0.95,
     moonOpacity: 0,
     starOpacity: 0,
   },
-  // 18:00 — Dusk Transition
+  // 18:00 — Dusk Twilight (Navy + Warm Sunset Coral)
   {
     hour: 18,
-    skyTop: [38, 62, 116],
-    skyMid: [96, 86, 138],
-    skyLow: [204, 122, 92],
-    skyHorizon: [242, 168, 116],
-    cloudFill: [248, 210, 184],
-    cloudShade: [148, 102, 126],
-    dotColor: [210, 224, 248],
-    dotOpacity: 0.08,
-    sunOpacity: 0.3,
+    skyTop: [22, 46, 98],
+    skyMid: [76, 78, 138],
+    skyLow: [198, 112, 88],
+    skyHorizon: [244, 172, 110],
+    auraColor: [255, 162, 108],
+    auraOpacity: 0.45,
+    cloudFill: [250, 214, 190],
+    cloudShade: [132, 92, 126],
+    dotColor: [235, 242, 255],
+    dotOpacity: 0.13,
+    sunOpacity: 0.25,
     moonOpacity: 0.35,
     starOpacity: 0.45,
   },
-  // 20:00 — Deep Night Navy
+  // 20:00 — Deep Night Navy + Luminous Blue
   {
     hour: 20,
-    skyTop: [8, 24, 56],
-    skyMid: [12, 42, 92],
-    skyLow: [20, 62, 124],
-    skyHorizon: [28, 80, 148],
-    cloudFill: [145, 185, 232],
-    cloudShade: [45, 82, 138],
-    dotColor: [176, 209, 242],
-    dotOpacity: 0.085,
+    skyTop: [7, 22, 52],
+    skyMid: [11, 40, 88],
+    skyLow: [22, 68, 136],
+    skyHorizon: [36, 96, 172],
+    auraColor: [78, 158, 248],
+    auraOpacity: 0.45,
+    cloudFill: [158, 198, 242],
+    cloudShade: [46, 88, 148],
+    dotColor: [188, 220, 255],
+    dotOpacity: 0.14,
     sunOpacity: 0,
     moonOpacity: 0.95,
     starOpacity: 0.95,
   },
-  // 24:00 — Wrap back to 00:00
+  // 24:00 — Wrap back
   {
     hour: 24,
     skyTop: [7, 20, 48],
-    skyMid: [11, 36, 82],
-    skyLow: [18, 56, 114],
-    skyHorizon: [26, 74, 140],
-    cloudFill: [145, 185, 232],
-    cloudShade: [45, 82, 138],
-    dotColor: [176, 209, 242],
-    dotOpacity: 0.085,
+    skyMid: [11, 40, 88],
+    skyLow: [20, 66, 134],
+    skyHorizon: [34, 92, 168],
+    auraColor: [74, 152, 245],
+    auraOpacity: 0.42,
+    cloudFill: [158, 198, 242],
+    cloudShade: [46, 88, 148],
+    dotColor: [188, 220, 255],
+    dotOpacity: 0.14,
     sunOpacity: 0,
     moonOpacity: 1,
     starOpacity: 1,
@@ -220,7 +242,6 @@ export function getSkyPaletteAtHour(rawHour: number): SkyPalette {
 
   const span = Math.max(0.001, k2.hour - k1.hour);
   const t = (hour - k1.hour) / span;
-  // Smoothstep for silky transitions
   const s = t * t * (3 - 2 * t);
 
   const skyTop = lerpRgb(k1.skyTop, k2.skyTop, s);
@@ -228,21 +249,21 @@ export function getSkyPaletteAtHour(rawHour: number): SkyPalette {
   const skyLow = lerpRgb(k1.skyLow, k2.skyLow, s);
   const skyHorizon = lerpRgb(k1.skyHorizon, k2.skyHorizon, s);
 
-  // Determine luminance of mid-sky for crisp text contrast
-  const lum = (0.299 * skyMid[0] + 0.587 * skyMid[1] + 0.114 * skyMid[2]) / 255;
-  const isDarkText = lum > 0.56;
+  // Use top/mid sky luminance so Hero headline is always high-contrast & crisp
+  const lum = (0.299 * skyTop[0] + 0.587 * skyTop[1] + 0.114 * skyTop[2]) / 255;
+  const isDarkText = lum > 0.62;
 
-  let labelTh = 'กลางคืน';
-  let labelEn = 'Midnight';
+  let labelTh = 'กลางคืน · น้ำเงินเข้ม';
+  let labelEn = 'Midnight Blue';
   if (hour >= 5 && hour < 9.2) {
     labelTh = 'เช้ามืด · ฟ้าสาง';
     labelEn = 'Morning Blue';
   } else if (hour >= 9.2 && hour < 17) {
-    labelTh = 'กลางวัน · แดดจ้า';
-    labelEn = 'Midday Sun';
+    labelTh = 'กลางวัน · ส้มแดดจ้า';
+    labelEn = 'Sunlit Amber';
   } else if (hour >= 17 && hour < 19.2) {
-    labelTh = 'พลบค่ำ';
-    labelEn = 'Dusk';
+    labelTh = 'พลบค่ำ · ทไวไลท์';
+    labelEn = 'Twilight';
   }
 
   return {
@@ -253,6 +274,8 @@ export function getSkyPaletteAtHour(rawHour: number): SkyPalette {
     skyMid,
     skyLow,
     skyHorizon,
+    auraColor: lerpRgb(k1.auraColor, k2.auraColor, s),
+    auraOpacity: lerp(k1.auraOpacity, k2.auraOpacity, s),
     cloudFill: lerpRgb(k1.cloudFill, k2.cloudFill, s),
     cloudShade: lerpRgb(k1.cloudShade, k2.cloudShade, s),
     dotColor: lerpRgb(k1.dotColor, k2.dotColor, s),

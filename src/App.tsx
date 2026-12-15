@@ -30,47 +30,39 @@ export function App() {
 
   return (
     <div
-      className={`relative min-h-screen transition-colors duration-300 ${
+      className={`relative min-h-screen overflow-x-hidden transition-colors duration-300 ${
         isLight ? 'text-[#0b2858]' : 'text-[#f6faff]'
       }`}
     >
-      {/* Continuous 24h Sky + Conic Square-Dot Matrix + Pixel Sun/Moon/Clouds/Stars */}
+      {/* Continuous 24h Sky + Glow Orb + Visible Square-Dot Matrix + Scroll-only Clouds/Sun/Moon/Stars */}
       <PixelSky palette={palette} />
 
-      {/* Finagotchi-style Adaptive Floating Pill Header */}
-      <header className="sticky top-3 z-40 mx-auto max-w-[1120px] px-4">
+      {/* Adaptive Floating Pill Header */}
+      <header className="sticky top-3 z-40 mx-auto max-w-[1160px] px-4">
         <div
           className={`flex items-center justify-between rounded-[20px] px-5 py-3 transition-all duration-300 ${
-            isScrolled
-              ? 'header-pill-scrolled text-white'
-              : isLight
-                ? 'text-[#0b2858]'
-                : 'text-white'
+            isScrolled ? 'header-pill-scrolled text-white' : 'text-white'
           }`}
         >
           <a href="#" className="text-2xl font-bold tracking-[-0.046em] flex items-center gap-0.5">
             <span>kleangkao</span>
-            <span className="text-[#8dc9f6]">.</span>
+            <span className="text-[#d9f954]">.</span>
           </a>
 
-          <nav className="hidden md:flex items-center gap-7 text-[15px] font-medium">
+          <nav className="hidden md:flex items-center gap-7 text-xs font-semibold uppercase tracking-wider">
             <a href="#combo-lab" className="opacity-85 hover:opacity-100 transition-opacity">
               Combo Lab
             </a>
             <a href="#works" className="opacity-85 hover:opacity-100 transition-opacity">
               Works
             </a>
-            <span className="opacity-55 text-xs font-mono">james.kleangkao.inc</span>
+            <span className="opacity-55 font-mono normal-case">james.kleangkao.inc</span>
           </nav>
 
-          {/* Compact Live Time Pill */}
+          {/* Aeline-style Lime-Yellow Pill with Live Clock */}
           <a
-            href="#"
-            className={`inline-flex items-center gap-2 rounded-[12px] px-3.5 py-2 text-xs font-semibold transition ${
-              isScrolled || !isLight
-                ? 'bg-[#8dc9f6] text-[#0b2858] hover:bg-[#b6dcf9]'
-                : 'bg-[#0b2858] text-white hover:bg-[#174386]'
-            }`}
+            href="#combo-lab"
+            className="aeline-lime-cta inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold tracking-wide transition"
           >
             <span className="font-mono">{formatHourToClock(palette.hour)}</span>
             <span className="hidden sm:inline opacity-80">· {palette.labelEn}</span>
@@ -92,7 +84,7 @@ export function App() {
 
       {/* Clean Single-Row Footer */}
       <footer className="relative z-30 mt-10 bg-[#0b2858] text-[#c7dcf2]">
-        <div className="mx-auto max-w-[1120px] px-5 min-h-[72px] py-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+        <div className="mx-auto max-w-[1160px] px-5 min-h-[72px] py-4 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
           <div>© 2026 kleangkao.inc — Motion, Video &amp; Craft</div>
           <div className="flex items-center gap-6 font-mono">
             <a href="#combo-lab" className="hover:text-white transition-colors">

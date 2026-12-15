@@ -21,31 +21,31 @@
 }
 
 /* === FINAGOTCHI-STYLE CONIC-GRADIENT SQUARE-DOT MATRIX === */
-/* Crisp 8px x 8px square dots that breathe smoothly with directional mask */
+/* Crisp 8px x 8px square dots visible across Morning, Orange Midday, and Night */
 .square-dot-matrix {
   background: conic-gradient(
       from 90deg,
       transparent 0deg 270deg,
-      var(--dot-color, rgba(176, 209, 242, 1)) 270deg 360deg
+      var(--dot-color, rgba(255, 255, 255, 1)) 270deg 360deg
     )
     0 0 / 8px 8px;
   -webkit-mask-image: linear-gradient(
     180deg,
-    rgba(0, 0, 0, 0.25) 0%,
-    rgba(0, 0, 0, 0.9) 35%,
-    rgba(0, 0, 0, 0.55) 75%,
-    rgba(0, 0, 0, 0.2) 100%
+    rgba(0, 0, 0, 0.55) 0%,
+    rgba(0, 0, 0, 1) 40%,
+    rgba(0, 0, 0, 0.72) 80%,
+    rgba(0, 0, 0, 0.35) 100%
   );
   mask-image: linear-gradient(
     180deg,
-    rgba(0, 0, 0, 0.25) 0%,
-    rgba(0, 0, 0, 0.9) 35%,
-    rgba(0, 0, 0, 0.55) 75%,
-    rgba(0, 0, 0, 0.2) 100%
+    rgba(0, 0, 0, 0.55) 0%,
+    rgba(0, 0, 0, 1) 40%,
+    rgba(0, 0, 0, 0.72) 80%,
+    rgba(0, 0, 0, 0.35) 100%
   );
 }
 
-/* 8-bit Stepped Star Blink (authentic Finagotchi steps(2, jump-none)) */
+/* 8-bit Stepped Star Blink */
 @keyframes star-blink {
   0%, 100% {
     opacity: 1;
@@ -59,46 +59,73 @@
   animation: 4s steps(2, jump-none) infinite star-blink;
 }
 
-/* Multi-plane smooth pointer parallax */
-.sky-layer {
-  will-change: transform;
-  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+/* Continuous 3D Curved Card Wheel Rotation (Aeline-inspired) */
+@keyframes wheel-spin {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(-360deg);
+  }
+}
+
+.wheel-scene {
+  perspective: 1150px;
+  perspective-origin: 50% 46%;
+}
+
+.wheel-ring {
+  transform-style: preserve-3d;
+  animation: wheel-spin 34s linear infinite;
+}
+
+.wheel-scene:hover .wheel-ring {
+  animation-play-state: paused;
 }
 
 /* Refined Atmospheric Glass Panels */
 .atmo-panel-light {
-  background: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.8);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.75);
   box-shadow:
-    0 24px 64px -20px rgba(15, 28, 56, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    0 24px 64px -20px rgba(15, 28, 56, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .atmo-panel-dark {
-  background: rgba(9, 26, 58, 0.56);
+  background: rgba(9, 26, 58, 0.62);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(157, 203, 255, 0.2);
+  border: 1px solid rgba(157, 203, 255, 0.22);
   box-shadow:
     0 28px 72px -18px rgba(3, 14, 34, 0.58),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 /* Adaptive Scrolled Header Pill */
 .header-pill-scrolled {
-  background: rgba(11, 40, 88, 0.9);
+  background: rgba(11, 40, 88, 0.92);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(157, 203, 255, 0.18);
-  box-shadow: 0 16px 40px -10px rgba(4, 15, 38, 0.38);
+  border: 1px solid rgba(157, 203, 255, 0.2);
+  box-shadow: 0 16px 40px -10px rgba(4, 15, 38, 0.4);
+}
+
+/* Aeline-inspired Signature Lime-Yellow Pill CTA */
+.aeline-lime-cta {
+  background: #d9f954;
+  color: #0b192c;
+  box-shadow: 0 12px 30px -8px rgba(217, 249, 84, 0.55);
+}
+.aeline-lime-cta:hover {
+  background: #e4fc78;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sky-star-blink,
-  .sky-layer {
+  .wheel-ring {
     animation: none !important;
-    transition: none !important;
   }
 }
