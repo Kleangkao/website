@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search,
   Play,
@@ -12,58 +12,65 @@ import {
   Image as ImageIcon,
   Upload,
   Wand2,
+  SlidersHorizontal,
+  ChevronDown,
+  ChevronUp,
+  ExternalLink,
+  Repeat,
+  Layers,
 } from 'lucide-react';
 import { playSfx, type SfxType } from '../utils/sfx';
+import { GOOGLE_FONTS, loadGoogleFont, hexToRgbString } from '../utils/fontsAndColor';
 import type { SkyPalette } from '../utils/timeTheme';
 
 type Category = 'subtitle' | 'insert';
-type SubFont = 'clean' | 'bold' | 'mono';
-type SubColor = 'ice' | 'gold' | 'white' | 'dark';
 type InsertFrame = 'glass' | 'polaroid' | 'floating';
+type LangMode = 'th' | 'en';
 
 interface MotionAddon {
   id: string;
   group: 'entrance' | 'feel' | 'idle';
   categories: Category[];
-  nameEn: string;
   nameTh: string;
+  nameEn: string;
   keywords: string;
+  explainTh: string;
 }
 
 const MOTION_ADDONS: MotionAddon[] = [
   // Entrance
-  { id: 'popup', group: 'entrance', categories: ['subtitle', 'insert'], nameEn: 'Pop-up', nameTh: 'ป๊อปอัพขยาย', keywords: 'pop up popup scale เด้ง โผล่' },
-  { id: 'popin', group: 'entrance', categories: ['subtitle'], nameEn: 'Pop-in', nameTh: 'ป๊อปอินกระชับ', keywords: 'pop in zoom เข้า กระชับ' },
-  { id: 'slideUp', group: 'entrance', categories: ['subtitle', 'insert'], nameEn: 'Slide Up', nameTh: 'สไลด์ขึ้น', keywords: 'slide up bottom เลื่อนขึ้น ล่าง บน' },
-  { id: 'slideDown', group: 'entrance', categories: ['subtitle'], nameEn: 'Slide Down', nameTh: 'สไลด์ลง', keywords: 'slide down top เลื่อนลง บน ล่าง' },
-  { id: 'slideLeft', group: 'entrance', categories: ['insert'], nameEn: 'Slide Side', nameTh: 'สไลด์เข้าข้าง', keywords: 'slide side left เลื่อนข้าง' },
-  { id: 'fadeIn', group: 'entrance', categories: ['subtitle', 'insert'], nameEn: 'Fade In', nameTh: 'เฟดเข้า', keywords: 'fade in opacity เฟด ค่อยๆ' },
+  { id: 'popup', group: 'entrance', categories: ['subtitle', 'insert'], nameTh: 'ป๊อปอัพ', nameEn: 'Pop-up', keywords: 'pop up popup scale เด้ง โผล่ ขยาย', explainTh: 'ขยายตัวขึ้นมาจากขนาดเล็ก' },
+  { id: 'popin', group: 'entrance', categories: ['subtitle'], nameTh: 'ป๊อปอิน', nameEn: 'Pop-in', keywords: 'pop in zoom เข้า กระชับ', explainTh: 'หดจากใหญ่ลงมาพอดีกรอบ' },
+  { id: 'slideUp', group: 'entrance', categories: ['subtitle', 'insert'], nameTh: 'สไลด์ขึ้น', nameEn: 'Slide Up', keywords: 'slide up bottom เลื่อนขึ้น ล่าง บน', explainTh: 'เลื่อนขึ้นมาจากด้านล่าง' },
+  { id: 'slideDown', group: 'entrance', categories: ['subtitle'], nameTh: 'สไลด์ลง', nameEn: 'Slide Down', keywords: 'slide down top เลื่อนลง บน ล่าง', explainTh: 'เลื่อนลงมาจากด้านบน' },
+  { id: 'slideLeft', group: 'entrance', categories: ['insert'], nameTh: 'สไลด์ข้าง', nameEn: 'Slide Side', keywords: 'slide side left เลื่อนข้าง', explainTh: 'สไลด์พุ่งเข้ามาจากด้านข้าง' },
+  { id: 'fadeIn', group: 'entrance', categories: ['subtitle', 'insert'], nameTh: 'เฟดเข้า', nameEn: 'Fade In', keywords: 'fade in opacity เฟด ค่อยๆ', explainTh: 'ค่อย ๆ ปรากฏจากโปร่งใส' },
 
   // Feel
-  { id: 'bounce', group: 'feel', categories: ['subtitle', 'insert'], nameEn: 'Spring Bounce', nameTh: 'เด้งดึ๋ง', keywords: 'bounce spring เด้ง น่ารัก' },
-  { id: 'smooth', group: 'feel', categories: ['subtitle', 'insert'], nameEn: 'Smooth Ease', nameTh: 'นุ่มนวล', keywords: 'smooth ease out นุ่ม ลื่น' },
-  { id: 'snap', group: 'feel', categories: ['subtitle', 'insert'], nameEn: 'Fast Snap', nameTh: 'ฉับไว', keywords: 'snap fast quick เร็ว ตัดต่อ' },
+  { id: 'bounce', group: 'feel', categories: ['subtitle', 'insert'], nameTh: 'เด้งดึ๋ง', nameEn: 'Spring Bounce', keywords: 'bounce spring เด้ง น่ารัก', explainTh: 'เลยจุดหมายเล็กน้อยแล้วเด้งกลับ' },
+  { id: 'smooth', group: 'feel', categories: ['subtitle', 'insert'], nameTh: 'นุ่มนวล', nameEn: 'Smooth Ease', keywords: 'smooth ease out นุ่ม ลื่น', explainTh: 'เข้าไวแล้วค่อย ๆ ชะลอหยุดนิ่ง' },
+  { id: 'snap', group: 'feel', categories: ['subtitle', 'insert'], nameTh: 'ฉับไว', nameEn: 'Fast Snap', keywords: 'snap fast quick เร็ว ตัดต่อ', explainTh: 'เข้าจุดหมายรวดเร็วทันใจ' },
 
-  // Idle / After-Entrance
-  { id: 'none', group: 'idle', categories: ['subtitle', 'insert'], nameEn: 'Static Hold', nameTh: 'นิ่งหลังเข้า', keywords: 'none static นิ่ง' },
-  { id: 'float', group: 'idle', categories: ['subtitle', 'insert'], nameEn: 'Gentle Float', nameTh: 'ลอยเบา ๆ', keywords: 'float hover ลอย ขยับ' },
-  { id: 'slowScale', group: 'idle', categories: ['insert'], nameEn: 'Slow Scale-up', nameTh: 'ซูมเข้าช้า ๆ', keywords: 'scale zoom ken burns ช้า ซูม' },
-  { id: 'wiggle', group: 'idle', categories: ['subtitle', 'insert'], nameEn: 'Micro Wiggle', nameTh: 'ขยับเอียงนิด ๆ', keywords: 'wiggle tilt เอียง ขยับ' },
+  // Idle
+  { id: 'none', group: 'idle', categories: ['subtitle', 'insert'], nameTh: 'นิ่งหลังเข้า', nameEn: 'Static Hold', keywords: 'none static นิ่ง', explainTh: 'หยุดนิ่งหลังแอนิเมชันเข้าเสร็จ' },
+  { id: 'float', group: 'idle', categories: ['subtitle', 'insert'], nameTh: 'ลอยเบา ๆ', nameEn: 'Gentle Float', keywords: 'float hover ลอย ขยับ', explainTh: 'ลอยขึ้นลงเบา ๆ ต่อเนื่อง' },
+  { id: 'slowScale', group: 'idle', categories: ['insert'], nameTh: 'ซูมเข้าช้า ๆ', nameEn: 'Slow Scale-up', keywords: 'scale zoom ken burns ช้า ซูม', explainTh: 'ค่อย ๆ ซูมขยายช้า ๆ แบบภาพยนตร์' },
+  { id: 'wiggle', group: 'idle', categories: ['subtitle', 'insert'], nameTh: 'ขยับเอียง', nameEn: 'Micro Wiggle', keywords: 'wiggle tilt เอียง ขยับ', explainTh: 'เอียงซ้ายขวาเบา ๆ เพิ่มลูกเล่น' },
 ];
 
-const SFX_LIST: { id: SfxType; label: string; labelTh: string }[] = [
-  { id: 'pop', label: 'Pop!', labelTh: 'เสียงป๊อป' },
-  { id: 'whoosh', label: 'Whoosh', labelTh: 'เสียงวูบ' },
-  { id: 'click', label: 'Click', labelTh: 'เสียงคลิก' },
-  { id: 'spark', label: 'Spark', labelTh: 'เสียงวิ้ง' },
-  { id: 'none', label: 'Mute', labelTh: 'ไม่มีเสียง' },
+const SFX_LIST: { id: SfxType; labelTh: string; labelEn: string; myInstantsQuery: string }[] = [
+  { id: 'pop', labelTh: 'ป๊อป', labelEn: 'Pop', myInstantsQuery: 'pop' },
+  { id: 'whoosh', labelTh: 'วูบ', labelEn: 'Whoosh', myInstantsQuery: 'whoosh' },
+  { id: 'click', labelTh: 'คลิก', labelEn: 'Click', myInstantsQuery: 'mouse+click' },
+  { id: 'spark', labelTh: 'วิ้ง', labelEn: 'Spark', myInstantsQuery: 'sparkle' },
+  { id: 'none', labelTh: 'ปิดเสียง', labelEn: 'Mute', myInstantsQuery: '' },
 ];
 
-const SUB_COLORS: { id: SubColor; label: string; previewBg: string; classes: string }[] = [
-  { id: 'ice', label: 'Ice Blue', previewBg: '#8dc9f6', classes: 'bg-[#8dc9f6] text-[#0b2858]' },
-  { id: 'gold', label: 'Warm Gold', previewBg: '#fde067', classes: 'bg-[#fde067] text-[#1c1917]' },
-  { id: 'white', label: 'Clean White', previewBg: '#ffffff', classes: 'bg-white text-[#0b192c]' },
-  { id: 'dark', label: 'Dark Pill', previewBg: '#0f172a', classes: 'bg-[#0f172a]/90 text-white border border-white/20' },
+const COLOR_SWATCHES = [
+  { bg: '#8dc9f6', text: '#0b2858', name: 'Ice Blue' },
+  { bg: '#fde067', text: '#1c1917', name: 'Warm Gold' },
+  { bg: '#ffffff', text: '#0b192c', name: 'Clean White' },
+  { bg: '#0f172a', text: '#ffffff', name: 'Dark Pill' },
 ];
 
 interface MotionComboBuilderProps {
@@ -72,19 +79,32 @@ interface MotionComboBuilderProps {
 
 export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette }) => {
   const [category, setCategory] = useState<Category>('subtitle');
+  const [lang, setLang] = useState<LangMode>('th');
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const [search, setSearch] = useState('');
 
-  // Subtitle-specific style state
-  const [subText, setSubText] = useState('ตัวอย่างซับไตเติ้ลเด้ง!');
-  const [subFont, setSubFont] = useState<SubFont>('clean');
-  const [subColor, setSubColor] = useState<SubColor>('ice');
+  // Subtitle 3-Line Continuous Loop State
+  const [subLines, setSubLines] = useState<[string, string, string]>([
+    'สวัสดีทุกคน!',
+    'ลองผสมท่า Motion กัน',
+    'เด้งนุ่ม ๆ แบบนี้เลย',
+  ]);
+  const [activeLineIdx, setActiveLineIdx] = useState(0);
+  const [autoLoopSub, setAutoLoopSub] = useState(true);
 
-  // Insert-specific style state
+  // Subtitle Font & RGB Color State
+  const [selectedFontId, setSelectedFontId] = useState('noto');
+  const [customGoogleFont, setCustomGoogleFont] = useState('');
+  const [subBgHex, setSubBgHex] = useState('#8dc9f6');
+  const [subTextHex, setSubTextHex] = useState('#0b2858');
+  const [copiedColor, setCopiedColor] = useState(false);
+
+  // Insert Media State
   const [insertFrame, setInsertFrame] = useState<InsertFrame>('glass');
   const [customImageUrl, setCustomImageUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Shared Motion Add-ons + SFX
+  // Motion Add-ons + SFX
   const [entrance, setEntrance] = useState('popup');
   const [withFade, setWithFade] = useState(true);
   const [feel, setFeel] = useState('bounce');
@@ -95,7 +115,7 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
   const [copiedWording, setCopiedWording] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
 
-  // Hydrate shared combo from URL query params on mount
+  // Hydrate shared combo from URL query params
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
@@ -111,18 +131,32 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
       if (fd === '0' || fd === '1') setWithFade(fd === '1');
       const sx = params.get('sfx') as SfxType | null;
       if (sx && SFX_LIST.some((s) => s.id === sx)) setSfx(sx);
-      const txt = params.get('txt');
-      if (txt) setSubText(txt);
-      const sf = params.get('font') as SubFont | null;
-      if (sf && ['clean', 'bold', 'mono'].includes(sf)) setSubFont(sf);
-      const sc = params.get('color') as SubColor | null;
-      if (sc && ['ice', 'gold', 'white', 'dark'].includes(sc)) setSubColor(sc);
-      const fr = params.get('frame') as InsertFrame | null;
-      if (fr && ['glass', 'polaroid', 'floating'].includes(fr)) setInsertFrame(fr);
+      const bg = params.get('bg');
+      if (bg && /^#[0-9a-fA-F]{6}$/.test(bg)) setSubBgHex(bg);
+      const tc = params.get('tc');
+      if (tc && /^#[0-9a-fA-F]{6}$/.test(tc)) setSubTextHex(tc);
+      const fn = params.get('font');
+      if (fn) setSelectedFontId(fn);
     } catch {
-      // Ignore URL parse errors in sandboxed iframes
+      // Ignore in sandboxed iframe
     }
   }, []);
+
+  // Load selected Google Font dynamically
+  useEffect(() => {
+    const found = GOOGLE_FONTS.find((f) => f.id === selectedFontId);
+    if (found) loadGoogleFont(found.googleFamily);
+  }, [selectedFontId]);
+
+  // Continuous 3-line subtitle loop timer (shows continuity!)
+  useEffect(() => {
+    if (category !== 'subtitle' || !autoLoopSub) return;
+    const interval = setInterval(() => {
+      setActiveLineIdx((prev) => (prev + 1) % 3);
+      setPlayKey((k) => k + 1);
+    }, 2100);
+    return () => clearInterval(interval);
+  }, [category, autoLoopSub]);
 
   const isLight = palette.isDarkText;
   const panelClass = isLight ? 'atmo-panel-light text-[#0b2858]' : 'atmo-panel-dark text-white';
@@ -149,13 +183,23 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
     playSfx(overrideSfx ?? sfx);
   };
 
+  const handleApplyCustomFont = () => {
+    if (!customGoogleFont.trim()) return;
+    loadGoogleFont(`${customGoogleFont.trim()}:wght@400;700`);
+    setSelectedFontId(`custom:${customGoogleFont.trim()}`);
+    triggerPlay();
+  };
+
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const url = URL.createObjectURL(file);
-    setCustomImageUrl(url);
+    setCustomImageUrl(URL.createObjectURL(file));
     triggerPlay();
   };
+
+  const activeFontCss = selectedFontId.startsWith('custom:')
+    ? `"${selectedFontId.replace('custom:', '')}", "Noto Sans Thai", sans-serif`
+    : (GOOGLE_FONTS.find((f) => f.id === selectedFontId)?.cssFamily ?? '"Noto Sans Thai", sans-serif');
 
   const filteredAddons = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -163,8 +207,8 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
       if (!a.categories.includes(category)) return false;
       if (!q) return true;
       return (
-        a.nameEn.toLowerCase().includes(q) ||
         a.nameTh.toLowerCase().includes(q) ||
+        a.nameEn.toLowerCase().includes(q) ||
         a.keywords.toLowerCase().includes(q)
       );
     });
@@ -172,20 +216,20 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
 
   const getInitial = () => ({
     opacity: withFade || entrance === 'fadeIn' ? 0 : 1,
-    scale: entrance === 'popup' ? 0.55 : entrance === 'popin' ? 1.28 : 1,
-    y: entrance === 'slideUp' ? 60 : entrance === 'slideDown' ? -56 : 0,
-    x: entrance === 'slideLeft' ? -68 : 0,
+    scale: entrance === 'popup' ? 0.58 : entrance === 'popin' ? 1.24 : 1,
+    y: entrance === 'slideUp' ? 52 : entrance === 'slideDown' ? -48 : 0,
+    x: entrance === 'slideLeft' ? -64 : 0,
   });
 
   const getTransition = () => {
     if (feel === 'bounce') return { type: 'spring' as const, stiffness: 300, damping: 14 };
-    if (feel === 'snap') return { duration: 0.26, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] };
-    return { duration: 0.65, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] };
+    if (feel === 'snap') return { duration: 0.25, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] };
+    return { duration: 0.62, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] };
   };
 
   const getIdleAnimation = () => {
     if (idle === 'float') {
-      return { y: [0, -8, 0], transition: { duration: 2.5, repeat: Infinity, ease: 'easeInOut' as const } };
+      return { y: [0, -8, 0], transition: { duration: 2.4, repeat: Infinity, ease: 'easeInOut' as const } };
     }
     if (idle === 'slowScale') {
       return {
@@ -194,7 +238,7 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
       };
     }
     if (idle === 'wiggle') {
-      return { rotate: [-1.5, 1.5, -1.5], transition: { duration: 2.1, repeat: Infinity, ease: 'easeInOut' as const } };
+      return { rotate: [-1.5, 1.5, -1.5], transition: { duration: 2.0, repeat: Infinity, ease: 'easeInOut' as const } };
     }
     return {};
   };
@@ -205,12 +249,12 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
   const sfxObj = SFX_LIST.find((s) => s.id === sfx) || SFX_LIST[0];
 
   const summaryWording = [
-    category === 'subtitle' ? `[Subtitle · ${subFont}]` : `[Insert · ${insertFrame}]`,
+    category === 'subtitle' ? '[ซับไตเติ้ล]' : '[Insert ภาพ]',
     entObj.nameEn,
     withFade && entrance !== 'fadeIn' ? '+ Fade In' : '',
     `+ ${feelObj.nameEn}`,
     idle !== 'none' ? `→ ${idleObj.nameEn}` : '',
-    sfx !== 'none' ? `+ ${sfxObj.label} SFX` : '',
+    sfx !== 'none' ? `+ ${sfxObj.labelEn} SFX` : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -221,6 +265,13 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
     setTimeout(() => setCopiedWording(false), 1500);
   };
 
+  const handleCopyColor = () => {
+    const code = `BG: ${subBgHex} (${hexToRgbString(subBgHex)}) | Text: ${subTextHex} (${hexToRgbString(subTextHex)})`;
+    navigator.clipboard.writeText(code).catch(() => {});
+    setCopiedColor(true);
+    setTimeout(() => setCopiedColor(false), 1500);
+  };
+
   const handleShareLink = () => {
     const params = new URLSearchParams({
       cat: category,
@@ -229,14 +280,10 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
       idle,
       fade: withFade ? '1' : '0',
       sfx,
+      bg: subBgHex,
+      tc: subTextHex,
+      font: selectedFontId,
     });
-    if (category === 'subtitle') {
-      params.set('txt', subText);
-      params.set('font', subFont);
-      params.set('color', subColor);
-    } else {
-      params.set('frame', insertFrame);
-    }
     const base =
       window.location.origin && window.location.origin !== 'null'
         ? `${window.location.origin}${window.location.pathname}`
@@ -252,13 +299,9 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
     setTimeout(() => setCopiedShare(false), 1800);
   };
 
-  const activeSubColor = SUB_COLORS.find((c) => c.id === subColor) || SUB_COLORS[0];
-  const subFontClass =
-    subFont === 'bold'
-      ? 'font-extrabold tracking-tight uppercase'
-      : subFont === 'mono'
-        ? 'font-mono font-semibold'
-        : 'font-bold tracking-tight';
+  const myInstantsHref = sfxObj.myInstantsQuery
+    ? `https://www.myinstants.com/en/search/?name=${sfxObj.myInstantsQuery}`
+    : 'https://www.myinstants.com/en/categories/sound%20effects/us/';
 
   return (
     <motion.section
@@ -269,9 +312,9 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
       transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
       className="mx-auto max-w-[1120px] px-5 py-16"
     >
-      {/* Header + Clear 2-Category Switcher */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
-        <div className="space-y-2">
+      {/* Header + Clean Category & Language Switch */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-7">
+        <div className="space-y-1.5">
           <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest opacity-75">
             <Wand2 className="h-3.5 w-3.5" />
             <span>Motion Combo Studio</span>
@@ -279,300 +322,457 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
           <h2 className="text-3xl sm:text-5xl font-medium tracking-[-0.045em] leading-[1.04]">
             เลือกหมวด แล้วผสมท่า Motion
           </h2>
-          <p className="text-sm sm:text-base opacity-80 max-w-xl">
-            แยกหมวดซับไตเติ้ลและหมวด Insert ชัดเจน ปรับหน้าตา ผสมเอฟเฟกต์ + เสียงประกอบ แล้วกดแชร์ลิงก์ให้เพื่อนลองได้ทันที
-          </p>
         </div>
 
-        {/* Big Clear Category Tabs */}
-        <div
-          className={`inline-flex rounded-2xl p-1.5 border self-start md:self-auto ${
-            isLight ? 'bg-white/70 border-[#0b2858]/14' : 'bg-white/10 border-white/18'
-          }`}
-        >
-          <button
-            type="button"
-            onClick={() => switchCategory('subtitle')}
-            className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition cursor-pointer ${
-              category === 'subtitle'
-                ? 'bg-[#0b2858] text-white shadow-md'
-                : 'opacity-75 hover:opacity-100'
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* Category Tabs */}
+          <div
+            className={`inline-flex rounded-2xl p-1 border ${
+              isLight ? 'bg-white/75 border-[#0b2858]/14' : 'bg-white/10 border-white/18'
             }`}
           >
-            <Type className="h-4 w-4" />
-            หมวดซับไตเติ้ล
-          </button>
-          <button
-            type="button"
-            onClick={() => switchCategory('insert')}
-            className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition cursor-pointer ${
-              category === 'insert'
-                ? 'bg-[#0b2858] text-white shadow-md'
-                : 'opacity-75 hover:opacity-100'
+            <button
+              type="button"
+              onClick={() => switchCategory('subtitle')}
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition cursor-pointer ${
+                category === 'subtitle'
+                  ? 'bg-[#0b2858] text-white shadow'
+                  : 'opacity-75 hover:opacity-100'
+              }`}
+            >
+              <Type className="h-4 w-4" />
+              ซับไตเติ้ล
+            </button>
+            <button
+              type="button"
+              onClick={() => switchCategory('insert')}
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition cursor-pointer ${
+                category === 'insert'
+                  ? 'bg-[#0b2858] text-white shadow'
+                  : 'opacity-75 hover:opacity-100'
+              }`}
+            >
+              <ImageIcon className="h-4 w-4" />
+              Insert ภาพ
+            </button>
+          </div>
+
+          {/* Clean TH / EN Toggle */}
+          <div
+            className={`inline-flex rounded-xl p-1 border text-xs font-bold ${
+              isLight ? 'bg-white/75 border-[#0b2858]/14' : 'bg-white/10 border-white/18'
             }`}
           >
-            <ImageIcon className="h-4 w-4" />
-            หมวด Insert ภาพ/คลิป
-          </button>
+            <button
+              type="button"
+              onClick={() => setLang('th')}
+              className={`rounded-lg px-2.5 py-1.5 cursor-pointer ${
+                lang === 'th' ? 'bg-[#0b2858] text-white' : 'opacity-65 hover:opacity-100'
+              }`}
+            >
+              ไทย
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang('en')}
+              className={`rounded-lg px-2.5 py-1.5 cursor-pointer ${
+                lang === 'en' ? 'bg-[#0b2858] text-white' : 'opacity-65 hover:opacity-100'
+              }`}
+            >
+              EN
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Main Studio Panel */}
+      {/* Main Compact Studio Panel */}
       <div className={`rounded-[28px] p-5 sm:p-8 ${panelClass}`}>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* LEFT: Clean Step-by-Step Controls (6 cols) */}
-          <div className="lg:col-span-6 space-y-6">
-            {/* Step 1: Category-Specific Style Customization */}
-            <div className="space-y-3 pb-5 border-b border-current/10">
-              <div className="text-xs font-bold uppercase tracking-wider opacity-70">
-                1. ปรับหน้าตา ({category === 'subtitle' ? 'ซับไตเติ้ล' : 'กรอบ Insert'})
-              </div>
+          {/* LEFT: Compact Controls + Expandable Advanced Drawer (6 cols) */}
+          <div className="lg:col-span-6 space-y-5">
+            {/* Motion Add-ons (Clean single-language pills!) */}
+            {(['entrance', 'feel', 'idle'] as const).map((group) => {
+              const items = filteredAddons.filter((a) => a.group === group);
+              if (items.length === 0) return null;
+              const label =
+                group === 'entrance'
+                  ? lang === 'th' ? '1. จังหวะเปิดตัว' : '1. Entrance'
+                  : group === 'feel'
+                    ? lang === 'th' ? '2. อารมณ์การขยับ' : '2. Motion Feel'
+                    : lang === 'th' ? '3. ขยับต่อเนื่อง' : '3. After Entrance';
+              const selected = group === 'entrance' ? entrance : group === 'feel' ? feel : idle;
 
-              {category === 'subtitle' ? (
-                <div className="space-y-3">
-                  <input
-                    type="text"
-                    value={subText}
-                    onChange={(e) => setSubText(e.target.value)}
-                    placeholder="พิมพ์ข้อความซับไตเติ้ลของคุณ..."
-                    className={`w-full rounded-xl px-4 py-2.5 text-sm font-medium outline-none border ${
-                      isLight
-                        ? 'bg-white/90 border-[#0b2858]/15 text-[#0b2858]'
-                        : 'bg-black/25 border-white/15 text-white'
-                    }`}
-                  />
-
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    {/* Font Style */}
-                    <div className="flex items-center gap-1.5">
-                      {(['clean', 'bold', 'mono'] as SubFont[]).map((f) => (
+              return (
+                <div key={group} className="space-y-2">
+                  <div className="text-xs font-bold opacity-70">{label}</div>
+                  <div className="flex flex-wrap gap-2">
+                    {items.map((item) => {
+                      const active = selected === item.id;
+                      return (
                         <button
-                          key={f}
+                          key={item.id}
                           type="button"
                           onClick={() => {
-                            setSubFont(f);
+                            if (group === 'entrance') setEntrance(item.id);
+                            if (group === 'feel') setFeel(item.id);
+                            if (group === 'idle') setIdle(item.id);
                             triggerPlay();
                           }}
-                          className={`rounded-lg px-3 py-1.5 text-xs font-semibold border cursor-pointer ${
-                            subFont === f
-                              ? 'bg-[#0b2858] text-white border-transparent'
+                          className={`rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold border transition cursor-pointer ${
+                            active
+                              ? isLight
+                                ? 'bg-[#0b2858] text-white border-transparent shadow'
+                                : 'bg-[#8dc9f6] text-[#0b2858] border-transparent shadow'
                               : isLight
-                                ? 'bg-white/60 border-[#0b2858]/12'
-                                : 'bg-white/8 border-white/12'
+                                ? 'bg-white/70 hover:bg-white border-[#0b2858]/12'
+                                : 'bg-white/8 hover:bg-white/15 border-white/12'
                           }`}
                         >
-                          {f === 'clean' ? 'Clean' : f === 'bold' ? 'Bold' : 'Mono'}
+                          {lang === 'th' ? item.nameTh : item.nameEn}
                         </button>
-                      ))}
-                    </div>
-
-                    {/* Color Swatches */}
-                    <div className="flex items-center gap-2">
-                      {SUB_COLORS.map((c) => (
-                        <button
-                          key={c.id}
-                          type="button"
-                          onClick={() => {
-                            setSubColor(c.id);
-                            triggerPlay();
-                          }}
-                          title={c.label}
-                          className={`h-7 w-7 rounded-full border-2 transition cursor-pointer ${
-                            subColor === c.id ? 'scale-110 border-[#2668b8] ring-2 ring-white/60' : 'border-black/20'
-                          }`}
-                          style={{ backgroundColor: c.previewBg }}
-                        />
-                      ))}
-                    </div>
+                      );
+                    })}
                   </div>
                 </div>
-              ) : (
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-1.5">
-                    {(['glass', 'polaroid', 'floating'] as InsertFrame[]).map((fr) => (
-                      <button
-                        key={fr}
-                        type="button"
-                        onClick={() => {
-                          setInsertFrame(fr);
-                          triggerPlay();
-                        }}
-                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold border cursor-pointer ${
-                          insertFrame === fr
-                            ? 'bg-[#0b2858] text-white border-transparent'
-                            : isLight
-                              ? 'bg-white/60 border-[#0b2858]/12'
-                              : 'bg-white/8 border-white/12'
-                        }`}
-                      >
-                        {fr === 'glass' ? 'Glass Card' : fr === 'polaroid' ? 'Polaroid' : 'Clean'}
-                      </button>
-                    ))}
-                  </div>
+              );
+            })}
 
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleImageUpload}
-                    className="hidden"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold border cursor-pointer ${
-                      isLight
-                        ? 'bg-white/80 hover:bg-white border-[#0b2858]/15'
-                        : 'bg-white/10 hover:bg-white/18 border-white/15'
-                    }`}
-                  >
-                    <Upload className="h-3.5 w-3.5" />
-                    อัปโหลดรูปมาลอง
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Step 2: Search + Modular Motion Add-ons */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-xs font-bold uppercase tracking-wider opacity-70">
-                  2. ผสมท่า Motion (Add-ons)
+            {/* Fade Toggle + Sound Effects + MyInstants Link */}
+            <div className="space-y-2.5 pt-3 border-t border-current/10">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold opacity-70 inline-flex items-center gap-1.5">
+                  <Volume2 className="h-3.5 w-3.5" />
+                  {lang === 'th' ? '4. เสียงประกอบ (SFX)' : '4. Sound Effect'}
                 </span>
-                <div className="relative w-48 sm:w-56">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 opacity-50" />
-                  <input
-                    type="text"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="ค้นหา: เด้ง, ลอย, ซูม..."
-                    className={`w-full rounded-lg pl-8 pr-3 py-1.5 text-xs outline-none border ${
-                      isLight
-                        ? 'bg-white/85 border-[#0b2858]/14 text-[#0b2858]'
-                        : 'bg-black/25 border-white/14 text-white'
-                    }`}
-                  />
-                </div>
+                <a
+                  href={myInstantsHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold opacity-75 hover:opacity-100 underline underline-offset-2"
+                >
+                  โหลดเสียงฟรี MyInstants
+                  <ExternalLink className="h-3 w-3" />
+                </a>
               </div>
 
-              {(['entrance', 'feel', 'idle'] as const).map((group) => {
-                const items = filteredAddons.filter((a) => a.group === group);
-                if (items.length === 0) return null;
-                const label =
-                  group === 'entrance'
-                    ? 'เปิดตัว (Entrance)'
-                    : group === 'feel'
-                      ? 'จังหวะ (Feel)'
-                      : 'ขยับต่อ (Idle)';
-                const selected = group === 'entrance' ? entrance : group === 'feel' ? feel : idle;
+              <div className="flex flex-wrap items-center gap-2">
+                {SFX_LIST.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => {
+                      setSfx(s.id);
+                      triggerPlay(s.id);
+                    }}
+                    className={`rounded-xl px-3 py-1.5 text-xs font-semibold border cursor-pointer ${
+                      sfx === s.id
+                        ? isLight
+                          ? 'bg-[#0b2858] text-white border-transparent'
+                          : 'bg-[#8dc9f6] text-[#0b2858] border-transparent'
+                        : isLight
+                          ? 'bg-white/70 border-[#0b2858]/12'
+                          : 'bg-white/8 border-white/12'
+                    }`}
+                  >
+                    {lang === 'th' ? s.labelTh : s.labelEn}
+                  </button>
+                ))}
 
-                return (
-                  <div key={group} className="space-y-1.5">
-                    <div className="text-[11px] font-semibold opacity-65">{label}</div>
-                    <div className="flex flex-wrap gap-2">
-                      {items.map((item) => {
-                        const active = selected === item.id;
-                        return (
-                          <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => {
-                              if (group === 'entrance') setEntrance(item.id);
-                              if (group === 'feel') setFeel(item.id);
-                              if (group === 'idle') setIdle(item.id);
-                              triggerPlay();
-                            }}
-                            className={`rounded-xl px-3.5 py-2 text-xs font-semibold border transition cursor-pointer ${
-                              active
-                                ? isLight
-                                  ? 'bg-[#0b2858] text-white border-transparent shadow'
-                                  : 'bg-[#8dc9f6] text-[#0b2858] border-transparent shadow'
-                                : isLight
-                                  ? 'bg-white/65 hover:bg-white border-[#0b2858]/12'
-                                  : 'bg-white/8 hover:bg-white/15 border-white/12'
-                            }`}
-                          >
-                            {item.nameTh}{' '}
-                            <span className="font-mono text-[10px] opacity-65">({item.nameEn})</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
-
-              {/* Fade Toggle + SFX Pill Row */}
-              <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-current/10">
                 <button
                   type="button"
                   onClick={() => {
                     setWithFade((f) => !f);
                     triggerPlay();
                   }}
-                  className={`rounded-xl px-3.5 py-2 text-xs font-semibold border cursor-pointer ${
+                  className={`ml-auto rounded-xl px-3 py-1.5 text-xs font-semibold border cursor-pointer ${
                     withFade
                       ? 'bg-[#0b2858] text-white border-transparent'
                       : isLight
-                        ? 'bg-white/60 border-[#0b2858]/12 opacity-75'
-                        : 'bg-white/8 border-white/12 opacity-75'
+                        ? 'bg-white/60 border-[#0b2858]/12 opacity-70'
+                        : 'bg-white/8 border-white/12 opacity-70'
                   }`}
                 >
-                  + Fade In: {withFade ? 'ON' : 'OFF'}
+                  + เฟดเข้า {withFade ? 'ON' : 'OFF'}
                 </button>
+              </div>
+            </div>
 
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <Volume2 className="h-3.5 w-3.5 opacity-65 ml-1" />
-                  {SFX_LIST.map((s) => (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => {
-                        setSfx(s.id);
-                        triggerPlay(s.id);
-                      }}
-                      className={`rounded-lg px-2.5 py-1.5 text-[11px] font-semibold border cursor-pointer ${
-                        sfx === s.id
-                          ? isLight
-                            ? 'bg-[#0b2858] text-white border-transparent'
-                            : 'bg-[#8dc9f6] text-[#0b2858] border-transparent'
-                          : isLight
-                            ? 'bg-white/60 border-[#0b2858]/12'
-                            : 'bg-white/8 border-white/12'
+            {/* Expandable Advanced Button */}
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() => setShowAdvanced((v) => !v)}
+                className={`w-full flex items-center justify-between rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold border transition cursor-pointer ${
+                  isLight
+                    ? 'bg-white/75 hover:bg-white border-[#0b2858]/15'
+                    : 'bg-white/8 hover:bg-white/14 border-white/15'
+                }`}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <SlidersHorizontal className="h-4 w-4 opacity-75" />
+                  ปรับละเอียด (Advanced: สี RGB, ฟอนต์ Google, ค้นหา, แก้ประโยค)
+                </span>
+                {showAdvanced ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+              </button>
+
+              <AnimatePresence initial={false}>
+                {showAdvanced && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.25 }}
+                    className="overflow-hidden"
+                  >
+                    <div
+                      className={`mt-3 rounded-2xl p-4 space-y-4 border ${
+                        isLight ? 'bg-white/75 border-[#0b2858]/12' : 'bg-black/25 border-white/12'
                       }`}
                     >
-                      {s.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
+                      {/* Search filter */}
+                      <div className="relative">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 opacity-50" />
+                        <input
+                          type="text"
+                          value={search}
+                          onChange={(e) => setSearch(e.target.value)}
+                          placeholder="ค้นหาท่า Motion เช่น เด้ง, ลอย, ซูม, สไลด์..."
+                          className={`w-full rounded-xl pl-8 pr-3 py-2 text-xs outline-none border ${
+                            isLight
+                              ? 'bg-white border-[#0b2858]/15 text-[#0b2858]'
+                              : 'bg-black/30 border-white/15 text-white'
+                          }`}
+                        />
+                      </div>
+
+                      {category === 'subtitle' ? (
+                        <>
+                          {/* 3 Continuous Subtitle Lines */}
+                          <div className="space-y-2">
+                            <div className="text-xs font-bold opacity-75">
+                              แก้ข้อความ 3 จังหวะ (วนต่อเนื่องให้เห็นจังหวะจริง)
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                              {subLines.map((line, i) => (
+                                <input
+                                  key={i}
+                                  type="text"
+                                  value={line}
+                                  onChange={(e) => {
+                                    const next: [string, string, string] = [...subLines] as [string, string, string];
+                                    next[i] = e.target.value;
+                                    setSubLines(next);
+                                  }}
+                                  placeholder={`ประโยค ${i + 1}`}
+                                  className={`rounded-xl px-3 py-2 text-xs font-medium outline-none border ${
+                                    isLight
+                                      ? 'bg-white border-[#0b2858]/15 text-[#0b2858]'
+                                      : 'bg-black/30 border-white/15 text-white'
+                                  }`}
+                                />
+                              ))}
+                            </div>
+                          </div>
+
+                          {/* Google Fonts Picker */}
+                          <div className="space-y-2">
+                            <div className="text-xs font-bold opacity-75">ฟอนต์ (Google Fonts)</div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {GOOGLE_FONTS.map((f) => (
+                                <button
+                                  key={f.id}
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedFontId(f.id);
+                                    triggerPlay();
+                                  }}
+                                  className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold border cursor-pointer ${
+                                    selectedFontId === f.id
+                                      ? 'bg-[#0b2858] text-white border-transparent'
+                                      : isLight
+                                        ? 'bg-white border-[#0b2858]/12'
+                                        : 'bg-white/8 border-white/12'
+                                  }`}
+                                >
+                                  {f.label}
+                                </button>
+                              ))}
+                            </div>
+                            <div className="flex gap-2">
+                              <input
+                                type="text"
+                                value={customGoogleFont}
+                                onChange={(e) => setCustomGoogleFont(e.target.value)}
+                                placeholder="หรือพิมพ์ชื่อ Google Font อื่น เช่น Sarabun, Pridi..."
+                                className={`flex-1 rounded-xl px-3 py-1.5 text-xs outline-none border ${
+                                  isLight
+                                    ? 'bg-white border-[#0b2858]/15 text-[#0b2858]'
+                                    : 'bg-black/30 border-white/15 text-white'
+                                }`}
+                              />
+                              <button
+                                type="button"
+                                onClick={handleApplyCustomFont}
+                                className="rounded-xl bg-[#0b2858] text-white px-3 py-1.5 text-xs font-bold cursor-pointer"
+                              >
+                                โหลดฟอนต์
+                              </button>
+                            </div>
+                          </div>
+
+                          {/* Custom RGB / HEX Color Picker + Copy */}
+                          <div className="space-y-2">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-bold opacity-75">สีซับไตเติ้ล (HEX / RGB)</span>
+                              <button
+                                type="button"
+                                onClick={handleCopyColor}
+                                className="inline-flex items-center gap-1 text-[11px] font-semibold opacity-80 hover:opacity-100 cursor-pointer"
+                              >
+                                {copiedColor ? <Check className="h-3 w-3 text-emerald-500" /> : <Copy className="h-3 w-3" />}
+                                {copiedColor ? 'คัดลอกโค้ดสีแล้ว' : 'คัดลอก RGB / HEX'}
+                              </button>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-3">
+                              {COLOR_SWATCHES.map((sw) => (
+                                <button
+                                  key={sw.name}
+                                  type="button"
+                                  onClick={() => {
+                                    setSubBgHex(sw.bg);
+                                    setSubTextHex(sw.text);
+                                  }}
+                                  title={sw.name}
+                                  className="h-6 w-6 rounded-full border border-black/20 cursor-pointer"
+                                  style={{ backgroundColor: sw.bg }}
+                                />
+                              ))}
+
+                              <label className="inline-flex items-center gap-1.5 text-xs font-mono">
+                                <span>พื้น:</span>
+                                <input
+                                  type="color"
+                                  value={subBgHex}
+                                  onChange={(e) => setSubBgHex(e.target.value)}
+                                  className="h-7 w-7 rounded cursor-pointer border-0 bg-transparent"
+                                />
+                                <span className="opacity-75">{hexToRgbString(subBgHex)}</span>
+                              </label>
+
+                              <label className="inline-flex items-center gap-1.5 text-xs font-mono">
+                                <span>อักษร:</span>
+                                <input
+                                  type="color"
+                                  value={subTextHex}
+                                  onChange={(e) => setSubTextHex(e.target.value)}
+                                  className="h-7 w-7 rounded cursor-pointer border-0 bg-transparent"
+                                />
+                              </label>
+                            </div>
+                          </div>
+                        </>
+                      ) : (
+                        /* Insert Advanced: Frame & Image Upload */
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div className="flex items-center gap-1.5">
+                            {(['glass', 'polaroid', 'floating'] as InsertFrame[]).map((fr) => (
+                              <button
+                                key={fr}
+                                type="button"
+                                onClick={() => {
+                                  setInsertFrame(fr);
+                                  triggerPlay();
+                                }}
+                                className={`rounded-lg px-3 py-1.5 text-xs font-semibold border cursor-pointer ${
+                                  insertFrame === fr
+                                    ? 'bg-[#0b2858] text-white border-transparent'
+                                    : isLight
+                                      ? 'bg-white border-[#0b2858]/12'
+                                      : 'bg-white/8 border-white/12'
+                                }`}
+                              >
+                                {fr === 'glass' ? 'Glass Card' : fr === 'polaroid' ? 'Polaroid' : 'Clean'}
+                              </button>
+                            ))}
+                          </div>
+
+                          <input
+                            ref={fileInputRef}
+                            type="file"
+                            accept="image/*"
+                            onChange={handleImageUpload}
+                            className="hidden"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => fileInputRef.current?.click()}
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0b2858] text-white px-3.5 py-2 text-xs font-semibold cursor-pointer"
+                          >
+                            <Upload className="h-3.5 w-3.5" />
+                            อัปโหลดรูปตัวเอง
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
 
-          {/* RIGHT: Live Preview Stage + Share & Copy Bar (6 cols) */}
+          {/* RIGHT: Live Preview Stage + Remotion-style Deconstruct + Share (6 cols) */}
           <div className="lg:col-span-6 flex flex-col justify-between gap-4">
-            {/* Stage */}
+            {/* Live Stage */}
             <div
-              onClick={() => triggerPlay()}
-              className="relative flex-1 min-h-[290px] rounded-[24px] bg-[#071734] text-white border border-white/15 flex flex-col items-center justify-center p-6 overflow-hidden cursor-pointer select-none"
+              onClick={() => {
+                if (category === 'subtitle') setActiveLineIdx((i) => (i + 1) % 3);
+                triggerPlay();
+              }}
+              className="relative flex-1 min-h-[280px] rounded-[24px] bg-[#071734] text-white border border-white/15 flex flex-col items-center justify-center p-6 overflow-hidden cursor-pointer select-none"
             >
               <div
                 className="square-dot-matrix pointer-events-none absolute inset-0"
                 style={{ '--dot-color': 'rgba(176, 209, 242, 1)', opacity: 0.09 } as React.CSSProperties}
               />
 
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  triggerPlay();
-                }}
-                className="absolute top-4 right-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#8dc9f6] hover:bg-[#b2daf9] text-[#0b2858] px-4 py-1.5 text-xs font-bold shadow cursor-pointer"
-              >
-                <Play className="h-3.5 w-3.5 fill-current" />
-                Play
-              </button>
+              {/* Top Stage Controls */}
+              <div className="absolute top-4 left-4 right-4 z-20 flex items-center justify-between">
+                {category === 'subtitle' ? (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setAutoLoopSub((v) => !v);
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold border cursor-pointer ${
+                      autoLoopSub
+                        ? 'bg-white/15 border-white/25 text-white'
+                        : 'bg-black/30 border-white/10 text-white/55'
+                    }`}
+                  >
+                    <Repeat className="h-3 w-3" />
+                    วน 3 ประโยค ({activeLineIdx + 1}/3)
+                  </button>
+                ) : (
+                  <span className="font-mono text-[10px] text-white/55 uppercase">INSERT PREVIEW</span>
+                )}
 
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (category === 'subtitle') setActiveLineIdx((i) => (i + 1) % 3);
+                    triggerPlay();
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#8dc9f6] hover:bg-[#b2daf9] text-[#0b2858] px-4 py-1.5 text-xs font-bold shadow cursor-pointer"
+                >
+                  <Play className="h-3.5 w-3.5 fill-current" />
+                  Play + เสียง
+                </button>
+              </div>
+
+              {/* Animated Element */}
               <motion.div
                 key={playKey}
                 initial={getInitial()}
@@ -583,9 +783,14 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
                 <motion.div animate={getIdleAnimation()}>
                   {category === 'subtitle' ? (
                     <div
-                      className={`rounded-2xl px-6 py-3.5 text-lg sm:text-2xl shadow-2xl text-center ${activeSubColor.classes} ${subFontClass}`}
+                      style={{
+                        backgroundColor: subBgHex,
+                        color: subTextHex,
+                        fontFamily: activeFontCss,
+                      }}
+                      className="rounded-2xl px-6 py-3.5 text-xl sm:text-2xl font-bold shadow-2xl text-center"
                     >
-                      {subText || 'ตัวอย่างซับไตเติ้ล'}
+                      {subLines[activeLineIdx] || 'ตัวอย่างซับไตเติ้ล'}
                     </div>
                   ) : (
                     <div
@@ -621,21 +826,50 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
                 </motion.div>
               </motion.div>
 
-              <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between font-mono text-[10px] text-white/45">
-                <span>CLICK STAGE TO REPLAY</span>
-                <span>SFX: {sfxObj.label.toUpperCase()}</span>
-              </div>
+              {/* Progress dots for 3-line subtitle continuity */}
+              {category === 'subtitle' && (
+                <div className="absolute bottom-3.5 flex items-center gap-1.5">
+                  {[0, 1, 2].map((idx) => (
+                    <span
+                      key={idx}
+                      className={`h-1.5 rounded-full transition-all ${
+                        activeLineIdx === idx ? 'w-6 bg-[#8dc9f6]' : 'w-1.5 bg-white/25'
+                      }`}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
 
-            {/* Action Output Bar: Copy Wording + Share Combo Link */}
+            {/* Remotion / Hyperframe-style Deconstruct (แกะสูตรว่าซีนนี้ใช้อะไรบ้าง) */}
             <div
-              className={`rounded-2xl p-4 border space-y-3 ${
+              className={`rounded-2xl p-4 border space-y-2.5 ${
                 isLight ? 'bg-white/85 border-[#0b2858]/12' : 'bg-black/30 border-white/14'
               }`}
             >
-              <code className="block text-xs sm:text-sm font-medium leading-relaxed">
-                {summaryWording}
-              </code>
+              <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider opacity-70">
+                <Layers className="h-3.5 w-3.5" />
+                แกะสูตรซีนนี้ (Deconstruct)
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                <div className={`rounded-xl p-2.5 ${isLight ? 'bg-[#0b2858]/5' : 'bg-white/6'}`}>
+                  <div className="text-[10px] opacity-60">เปิดตัว</div>
+                  <div className="font-bold mt-0.5">{entObj.nameTh}</div>
+                </div>
+                <div className={`rounded-xl p-2.5 ${isLight ? 'bg-[#0b2858]/5' : 'bg-white/6'}`}>
+                  <div className="text-[10px] opacity-60">จังหวะ</div>
+                  <div className="font-bold mt-0.5">{feelObj.nameTh}</div>
+                </div>
+                <div className={`rounded-xl p-2.5 ${isLight ? 'bg-[#0b2858]/5' : 'bg-white/6'}`}>
+                  <div className="text-[10px] opacity-60">ต่อเนื่อง</div>
+                  <div className="font-bold mt-0.5">{idleObj.nameTh}</div>
+                </div>
+                <div className={`rounded-xl p-2.5 ${isLight ? 'bg-[#0b2858]/5' : 'bg-white/6'}`}>
+                  <div className="text-[10px] opacity-60">เสียง SFX</div>
+                  <div className="font-bold mt-0.5">{sfxObj.labelTh}</div>
+                </div>
+              </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-current/10">
                 <div className="flex flex-wrap items-center gap-2">
@@ -652,7 +886,7 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
                     ) : (
                       <>
                         <Share2 className="h-3.5 w-3.5" />
-                        แชร์ให้เพื่อน (Copy Link)
+                        แชร์ให้เพื่อน
                       </>
                     )}
                   </button>
@@ -674,14 +908,14 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({ palette 
                     ) : (
                       <>
                         <Copy className="h-3.5 w-3.5" />
-                        คัดลอกสเปก
+                        คัดลอกสูตร
                       </>
                     )}
                   </button>
                 </div>
 
                 <span className="font-mono text-[10px] opacity-55">
-                  TODO: AI Prompt / Export (รอบถัดไป)
+                  TODO: AI Prompt ไส้ใน (รอทำรอบถัดไป)
                 </span>
               </div>
             </div>
