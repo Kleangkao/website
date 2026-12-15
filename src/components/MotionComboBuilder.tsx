@@ -41,14 +41,15 @@ import {
   type InsertFrame,
   type LangMode,
 } from '../types/combo';
-
-const SFX_LIST: readonly { id: SfxType; labelTh: string; labelEn: string; myInstantsQuery: string }[] = [
-  { id: 'none', labelTh: 'ไม่มีเสียง', labelEn: 'Mute', myInstantsQuery: '' },
-  { id: 'pop', labelTh: 'ป๊อป', labelEn: 'Pop', myInstantsQuery: 'pop' },
-  { id: 'whoosh', labelTh: 'วูบ', labelEn: 'Whoosh', myInstantsQuery: 'whoosh' },
-  { id: 'click', labelTh: 'คลิก', labelEn: 'Click', myInstantsQuery: 'mouse+click' },
-  { id: 'spark', labelTh: 'วิ้ง', labelEn: 'Spark', myInstantsQuery: 'sparkle' },
-];
+import {
+  SUBTITLE_PRESETS,
+  INSERT_PRESETS,
+  SFX_META,
+  type CraftPreset,
+  type InsertCount,
+  type InsertLayout,
+} from '../data/craftPresets';
+import { InsertStage } from './InsertStage';
 
 const COLOR_SWATCHES = [
   { bg: '#8dc9f6', text: '#0b2858', name: 'Ice Blue' },
@@ -66,13 +67,8 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
   palette,
   externalPreset,
 }) => {
-  const [combo, setCombo] = useState<ComboMotionConfig>({
-    category: 'subtitle',
-    entrances: ['scaleUp', 'fadeIn'],
-    timing: 'spring',
-    idles: [],
-    sfx: 'pop',
-  });
+  const [combo, setCombo] = useState<ComboMotionConfig>(SUBTITLE_PRESETS[0].combo);
+  const [activePresetId, setActivePresetId] = useState<string | null>(SUBTITLE_PRESETS[0].id);
   const [lang, setLang] = useState<LangMode>('th');
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [search, setSearch] = useState('');
@@ -80,8 +76,8 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
   // Subtitle 3-Line Continuous Loop
   const [subLines, setSubLines] = useState<[string, string, string]>([
     'สวัสดีทุกคน!',
-    'ผสมกี่ท่าก็ได้ในบรรทัดเดียว',
-    'หรือไม่เลือกเลยก็ทำได้',
+    'เลือกสูตรสำเร็จพร้อมใช้ได้เลย',
+    'หรือปรับผสมเพิ่มเองได้อิสระ',
   ]);
   const [activeLineIdx, setActiveLineIdx] = useState(0);
   const [autoLoopSub, setAutoLoopSub] = useState(true);
@@ -93,7 +89,10 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
   const [subTextHex, setSubTextHex] = useState('#0b2858');
   const [copiedColor, setCopiedColor] = useState(false);
 
-  // Insert Media State
+  // Multi-Image Insert State (1, 2, 3, or 4 images!)
+  const [imageCount, setImageCount] = useState<InsertCount>(3);
+  const [insertLayout, setInsertLayout] = useState<InsertLayout>('cascade');
+  const [staggerMs, setStaggerMs] = useState<number>(120);
   const [insertFrame, setInsertFrame] = useState<InsertFrame>('glass');
   const [customImageUrl, setCustomImageUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -102,15 +101,16 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
   const [copiedWording, setCopiedWording] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
 
-  // Apply preset clicked from Hero 3D Wheel
+  // Apply preset clicked from Hero 3D Wheel or Docs
   useEffect(() => {
     if (!externalPreset) return;
     setCombo(externalPreset.config);
+    setActivePresetId(null);
     setPlayKey((k) => k + 1);
     playSfx(externalPreset.config.sfx);
   }, [externalPreset]);
 
-  // Safe URL hydration for shared multi-select combos
+  // Safe URL hydration for shared combos
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
@@ -123,18 +123,15 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
       if (cat || entRaw !== null || tim || idlRaw !== null || sx) {
         setCombo((prev) => ({
           category: isCategory(cat) ? cat : prev.category,
-          entrances:
-            entRaw !== null
-              ? entRaw.split(',').filter(isEntranceId)
-              : prev.entrances,
+          entrances: entRaw !== null ? entRaw.split(',').filter(isEntranceId) : prev.entrances,
           timing: isTimingId(tim) ? tim : prev.timing,
-          idles:
-            idlRaw !== null
-              ? idlRaw.split(',').filter(isIdleId)
-              : prev.idles,
+          idles: idlRaw !== null ? idlRaw.split(',').filter(isIdleId) : prev.idles,
           sfx: isSfxType(sx) ? sx : prev.sfx,
         }));
+        setActivePresetId(null);
       }
+      const cnt = Number(params.get('cnt'));
+      if (cnt === 1 || cnt === 2 || cnt === 3 || cnt === 4) setImageCount(cnt);
       const bg = params.get('bg');
       if (bg && /^#[0-9a-fA-F]{6}$/.test(bg)) setSubBgHex(bg);
       const tc = params.get('tc');
@@ -170,11 +167,42 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
     playSfx(overrideSfx ?? combo.sfx);
   };
 
+  const applyCraftPreset = (preset: CraftPreset) => {
+    setActivePresetId(preset.id);
+    setCombo(preset.combo);
+    if (preset.imageCount) setImageCount(preset.imageCount);
+    if (preset.insertLayout) setInsertLayout(preset.insertLayout);
+    if (preset.insertFrame) setInsertFrame(preset.insertFrame);
+    if (preset.staggerMs !== undefined) setStaggerMs(preset.staggerMs);
+    setPlayKey((k) => k + 1);
+    playSfx(preset.combo.sfx);
+  };
+
+  const handleSelectImageCount = (cnt: InsertCount) => {
+    setImageCount(cnt);
+    const firstForCount = INSERT_PRESETS.find((p) => p.imageCount === cnt);
+    if (firstForCount) {
+      applyCraftPreset(firstForCount);
+    } else {
+      triggerPlay();
+    }
+  };
+
+  const switchCategory = (next: Category) => {
+    setSearch('');
+    if (next === 'subtitle') {
+      applyCraftPreset(SUBTITLE_PRESETS[0]);
+    } else {
+      const firstForCount = INSERT_PRESETS.find((p) => p.imageCount === imageCount) ?? INSERT_PRESETS[0];
+      applyCraftPreset(firstForCount);
+    }
+  };
+
   const toggleEntrance = (id: EntranceId) => {
+    setActivePresetId(null);
     setCombo((prev) => {
       const exists = prev.entrances.includes(id);
       let next = exists ? prev.entrances.filter((e) => e !== id) : [...prev.entrances, id];
-      // Prevent physically contradictory pairs in the same frame (slideUp vs slideDown, scaleUp vs scaleDown)
       if (!exists) {
         if (id === 'slideUp') next = next.filter((e) => e !== 'slideDown');
         if (id === 'slideDown') next = next.filter((e) => e !== 'slideUp');
@@ -187,6 +215,7 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
   };
 
   const toggleIdle = (id: IdleId) => {
+    setActivePresetId(null);
     setCombo((prev) => {
       const exists = prev.idles.includes(id);
       const next = exists ? prev.idles.filter((i) => i !== id) : [...prev.idles, id];
@@ -196,13 +225,8 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
   };
 
   const resetAll = () => {
+    setActivePresetId(null);
     setCombo((prev) => ({ ...EMPTY_COMBO, category: prev.category }));
-    setPlayKey((k) => k + 1);
-  };
-
-  const switchCategory = (next: Category) => {
-    setSearch('');
-    setCombo((prev) => ({ ...prev, category: next }));
     setPlayKey((k) => k + 1);
   };
 
@@ -251,8 +275,7 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
     [q]
   );
 
-  // Compose combined initial state from ALL selected entrances simultaneously
-  const getCombinedInitial = () => {
+  const getSubInitial = () => {
     const ent = combo.entrances;
     if (ent.length === 0) {
       return { opacity: 1, scale: 1, x: 0, y: 0, rotate: 0, filter: 'blur(0px)' };
@@ -267,7 +290,7 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
     };
   };
 
-  const getTransition = () => {
+  const getSubTransition = () => {
     if (combo.entrances.length === 0) return { duration: 0 };
     if (combo.timing === 'spring') return { type: 'spring' as const, stiffness: 300, damping: 14 };
     if (combo.timing === 'snap') return { duration: 0.24, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] };
@@ -275,8 +298,7 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
     return { duration: 0.5, ease: 'linear' as const };
   };
 
-  // Compose combined idle loop from ALL selected idles simultaneously
-  const getCombinedIdle = () => {
+  const getSubIdle = () => {
     const idl = combo.idles;
     if (idl.length === 0) return {};
     const anim: Record<string, unknown> = {};
@@ -291,7 +313,12 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
   };
 
   const timingObj = TIMING_CURVES.find((t) => t.id === combo.timing) ?? TIMING_CURVES[0];
-  const sfxObj = SFX_LIST.find((s) => s.id === combo.sfx) ?? SFX_LIST[0];
+  const sfxObj = SFX_META.find((s) => s.id === combo.sfx) ?? SFX_META[0];
+
+  const visiblePresets =
+    combo.category === 'subtitle'
+      ? SUBTITLE_PRESETS
+      : INSERT_PRESETS.filter((p) => p.imageCount === imageCount);
 
   const activeEntranceLabels = combo.entrances.map((id) => {
     const f = ENTRANCE_EFFECTS.find((e) => e.id === id)!;
@@ -304,10 +331,12 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
   });
 
   const summaryWording = [
-    combo.category === 'subtitle' ? '[Subtitle]' : '[Insert]',
+    combo.category === 'subtitle'
+      ? '[Subtitle]'
+      : `[Insert ${imageCount} ภาพ · ${insertLayout}${staggerMs > 0 ? ` · Stagger ${staggerMs}ms` : ''}]`,
     combo.entrances.length > 0
       ? combo.entrances.map((id) => ENTRANCE_EFFECTS.find((e) => e.id === id)!.nameEn).join(' + ')
-      : 'No Entrance (Static)',
+      : 'Static',
     combo.entrances.length > 0 ? `(${timingObj.nameEn})` : '',
     combo.idles.length > 0
       ? `→ ${combo.idles.map((id) => IDLE_EFFECTS.find((i) => i.id === id)!.nameEn).join(' + ')}`
@@ -333,6 +362,7 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
   const handleShareLink = () => {
     const params = new URLSearchParams({
       cat: combo.category,
+      cnt: String(imageCount),
       ent: combo.entrances.join(','),
       tim: combo.timing,
       idle: combo.idles.join(','),
@@ -366,22 +396,22 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
       id="combo-lab"
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.1 }}
+      viewport={{ once: true, amount: 0.08 }}
       transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
       className="mx-auto max-w-[1140px] px-5 py-14"
     >
       {/* Header + Category / Language / Reset */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-7">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-6">
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest opacity-75">
             <Wand2 className="h-3.5 w-3.5" />
-            <span>Motion Combo Studio</span>
+            <span>Craft Presets &amp; Motion Studio</span>
           </div>
           <h2 className="text-3xl sm:text-5xl font-medium tracking-[-0.045em] leading-[1.04]">
-            ผสมกี่ท่าก็ได้ในซีนเดียว
+            สูตรสำเร็จพร้อมใช้ หรือผสมเอง
           </h2>
           <p className="text-sm opacity-80">
-            แตะเลือกหรือเอาออกได้อิสระ ไม่บังคับเลือก เริ่มจากศูนย์แล้วค่อย ๆ ซ้อนเอฟเฟกต์ทีละชั้น
+            คัดสูตรที่ลงตัวจาก Remotion, HyperFrames และงานตัดต่อจริง (รองรับ Insert 1–4 ภาพ) เลือกใช้ทันทีหรือปรับต่อได้
           </p>
         </div>
 
@@ -413,7 +443,7 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
               }`}
             >
               <ImageIcon className="h-4 w-4" />
-              Insert ภาพ
+              Insert ภาพ (1–4)
             </button>
           </div>
 
@@ -459,15 +489,88 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
       </div>
 
       {/* Main Studio Panel */}
-      <div className={`rounded-[28px] p-5 sm:p-8 ${panelClass}`}>
+      <div className={`rounded-[28px] p-5 sm:p-8 space-y-7 ${panelClass}`}>
+        {/* TOP BAND: Curated Craft Presets Library (+ 1/2/3/4 Image Count Picker for Insert) */}
+        <div className="space-y-3 pb-6 border-b border-current/10">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider opacity-80">
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>
+                {combo.category === 'subtitle'
+                  ? 'สูตรสำเร็จซับไตเติ้ล (คลิกเพื่อดูและแกะสูตร)'
+                  : 'สูตรสำเร็จ Insert ภาพ (เลือกจำนวนภาพ 1–4 ใบ)'}
+              </span>
+            </div>
+
+            {combo.category === 'insert' && (
+              <div className="inline-flex items-center gap-1 rounded-xl p-1 bg-black/10 border border-current/10">
+                {([1, 2, 3, 4] as const).map((cnt) => (
+                  <button
+                    key={cnt}
+                    type="button"
+                    onClick={() => handleSelectImageCount(cnt)}
+                    className={`rounded-lg px-3 py-1 text-xs font-bold transition cursor-pointer ${
+                      imageCount === cnt
+                        ? isLight
+                          ? 'bg-[#0b2858] text-white shadow'
+                          : 'bg-[#8dc9f6] text-[#0b2858] shadow'
+                        : 'opacity-75 hover:opacity-100'
+                    }`}
+                  >
+                    {cnt} ภาพ
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            {visiblePresets.map((preset) => {
+              const active = activePresetId === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => applyCraftPreset(preset)}
+                  className={`rounded-2xl p-3.5 text-left border transition cursor-pointer ${
+                    active
+                      ? isLight
+                        ? 'bg-[#0b2858] text-white border-transparent shadow-lg'
+                        : 'bg-[#8dc9f6] text-[#0b2858] border-transparent shadow-lg'
+                      : isLight
+                        ? 'bg-white/75 hover:bg-white border-[#0b2858]/12'
+                        : 'bg-white/8 hover:bg-white/14 border-white/12'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] font-bold opacity-70">
+                      {preset.sourceTag}
+                    </span>
+                    {preset.staggerMs ? (
+                      <span className="font-mono text-[10px] opacity-65">
+                        +{preset.staggerMs}ms
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="text-sm font-bold mt-1">{preset.nameTh}</div>
+                  <div className="text-[11px] opacity-75 mt-0.5 leading-snug">
+                    {preset.useCaseTh}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* BOTTOM BAND: Fine-tune Multi-Select Chips + Live Stage */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* LEFT: Multi-select Controls (6 cols) */}
           <div className="lg:col-span-6 space-y-5">
-            {/* 1. Entrance Multi-Select (0 to N) */}
+            {/* 1. Entrance Multi-Select */}
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-bold opacity-80">
-                  {lang === 'th' ? '1. การเปิดตัว (เลือกผสมกี่อันก็ได้)' : '1. Entrance (Multi-select)'}
+                  {lang === 'th' ? '1. การเปิดตัว (เลือกผสมหรือเอาออกได้อิสระ)' : '1. Entrance (Multi-select)'}
                 </span>
                 <span className="font-mono text-[11px] opacity-60">
                   เลือกอยู่ {combo.entrances.length}
@@ -513,6 +616,7 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
                       key={item.id}
                       type="button"
                       onClick={() => {
+                        setActivePresetId(null);
                         setCombo((c) => ({ ...c, timing: item.id }));
                         triggerPlay();
                       }}
@@ -534,11 +638,11 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
               </div>
             </div>
 
-            {/* 3. Idle / After-Entrance Multi-Select (0 to N) */}
+            {/* 3. Idle Multi-Select */}
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-bold opacity-80">
-                  {lang === 'th' ? '3. ขยับต่อเนื่องหลังเข้า (เลือกผสมหรือเว้นว่างได้)' : '3. Continuous Loop (Optional)'}
+                  {lang === 'th' ? '3. ขยับต่อเนื่องหลังเข้า (เว้นว่างได้)' : '3. Continuous Loop (Optional)'}
                 </span>
                 <span className="font-mono text-[11px] opacity-60">
                   เลือกอยู่ {combo.idles.length}
@@ -571,7 +675,7 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
               </div>
             </div>
 
-            {/* 4. Sound Effect + MyInstants */}
+            {/* 4. Sound Effects + MyInstants */}
             <div className="space-y-2 pt-3 border-t border-current/10">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold opacity-80 inline-flex items-center gap-1.5">
@@ -590,7 +694,7 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
               </div>
 
               <div className="flex flex-wrap gap-2">
-                {SFX_LIST.map((s) => (
+                {SFX_META.map((s) => (
                   <button
                     key={s.id}
                     type="button"
@@ -627,7 +731,7 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
               >
                 <span className="inline-flex items-center gap-2">
                   <SlidersHorizontal className="h-4 w-4 opacity-75" />
-                  ปรับละเอียด (สี RGB, ฟอนต์ Google, ค้นหา, แก้ข้อความ)
+                  ปรับละเอียด (สี RGB, ฟอนต์ Google, ค้นหา, รูปตัวเอง)
                 </span>
                 {showAdvanced ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
               </button>
@@ -788,44 +892,67 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
                           </div>
                         </>
                       ) : (
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                          <div className="flex items-center gap-1.5">
-                            {(['glass', 'polaroid', 'floating'] as const).map((fr) => (
-                              <button
-                                key={fr}
-                                type="button"
-                                onClick={() => {
-                                  setInsertFrame(fr);
-                                  triggerPlay();
-                                }}
-                                className={`rounded-lg px-3 py-1.5 text-xs font-semibold border cursor-pointer ${
-                                  insertFrame === fr
-                                    ? 'bg-[#0b2858] text-white border-transparent'
-                                    : isLight
-                                      ? 'bg-white border-[#0b2858]/12'
-                                      : 'bg-white/8 border-white/12'
-                                }`}
-                              >
-                                {fr === 'glass' ? 'Glass Card' : fr === 'polaroid' ? 'Polaroid' : 'Clean'}
-                              </button>
-                            ))}
+                        <div className="space-y-3">
+                          <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div className="flex items-center gap-1.5">
+                              {(['glass', 'polaroid', 'floating'] as const).map((fr) => (
+                                <button
+                                  key={fr}
+                                  type="button"
+                                  onClick={() => {
+                                    setInsertFrame(fr);
+                                    triggerPlay();
+                                  }}
+                                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold border cursor-pointer ${
+                                    insertFrame === fr
+                                      ? 'bg-[#0b2858] text-white border-transparent'
+                                      : isLight
+                                        ? 'bg-white border-[#0b2858]/12'
+                                        : 'bg-white/8 border-white/12'
+                                  }`}
+                                >
+                                  {fr === 'glass' ? 'Glass Card' : fr === 'polaroid' ? 'Polaroid' : 'Clean'}
+                                </button>
+                              ))}
+                            </div>
+
+                            <input
+                              ref={fileInputRef}
+                              type="file"
+                              accept="image/*"
+                              onChange={handleImageUpload}
+                              className="hidden"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => fileInputRef.current?.click()}
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0b2858] text-white px-3.5 py-2 text-xs font-semibold cursor-pointer"
+                            >
+                              <Upload className="h-3.5 w-3.5" />
+                              อัปโหลดรูปตัวเอง
+                            </button>
                           </div>
 
-                          <input
-                            ref={fileInputRef}
-                            type="file"
-                            accept="image/*"
-                            onChange={handleImageUpload}
-                            className="hidden"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => fileInputRef.current?.click()}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0b2858] text-white px-3.5 py-2 text-xs font-semibold cursor-pointer"
-                          >
-                            <Upload className="h-3.5 w-3.5" />
-                            อัปโหลดรูปตัวเอง
-                          </button>
+                          {imageCount > 1 && (
+                            <div className="space-y-1">
+                              <div className="flex justify-between text-xs">
+                                <span className="opacity-75">ระยะห่างการเด้งทีละใบ (Stagger)</span>
+                                <span className="font-mono font-semibold">{staggerMs}ms</span>
+                              </div>
+                              <input
+                                type="range"
+                                min={0}
+                                max={260}
+                                step={10}
+                                value={staggerMs}
+                                onChange={(e) => {
+                                  setStaggerMs(Number(e.target.value));
+                                  triggerPlay();
+                                }}
+                                className="w-full accent-[#0b2858] cursor-pointer"
+                              />
+                            </div>
+                          )}
                         </div>
                       )}
                     </div>
@@ -835,21 +962,21 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
             </div>
           </div>
 
-          {/* RIGHT: Live Preview Stage + Multi-Layer Deconstruct + Share */}
+          {/* RIGHT: Live Preview Stage + Deconstruct + Share */}
           <div className="lg:col-span-6 flex flex-col justify-between gap-4">
             <div
               onClick={() => {
                 if (combo.category === 'subtitle') setActiveLineIdx((i) => (i + 1) % 3);
                 triggerPlay();
               }}
-              className="relative flex-1 min-h-[300px] rounded-[24px] bg-[#071734] text-white border border-white/15 flex flex-col items-center justify-center p-6 overflow-hidden cursor-pointer select-none"
+              className="relative flex-1 min-h-[320px] rounded-[24px] bg-[#071734] text-white border border-white/15 flex flex-col items-center justify-center p-6 overflow-hidden cursor-pointer select-none"
             >
               <div
                 className="square-dot-matrix pointer-events-none absolute inset-0"
                 style={{ '--dot-color': 'rgba(176, 209, 242, 1)', opacity: 0.08 } as React.CSSProperties}
               />
 
-              <div className="absolute top-4 left-4 right-4 z-20 flex items-center justify-between">
+              <div className="absolute top-4 left-4 right-4 z-30 flex items-center justify-between">
                 {combo.category === 'subtitle' ? (
                   <button
                     type="button"
@@ -867,7 +994,9 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
                     วน 3 ประโยค ({activeLineIdx + 1}/3)
                   </button>
                 ) : (
-                  <span className="font-mono text-[10px] text-white/55 uppercase">INSERT PREVIEW</span>
+                  <span className="font-mono text-[10px] text-white/70 uppercase bg-white/10 px-2.5 py-1 rounded-full">
+                    {imageCount} ภาพ · {insertLayout} {staggerMs > 0 ? `· +${staggerMs}ms` : ''}
+                  </span>
                 )}
 
                 <button
@@ -884,15 +1013,15 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
                 </button>
               </div>
 
-              <motion.div
-                key={playKey}
-                initial={getCombinedInitial()}
-                animate={{ opacity: 1, scale: 1, x: 0, y: 0, rotate: 0, filter: 'blur(0px)' }}
-                transition={getTransition()}
-                className="relative z-10 max-w-full"
-              >
-                <motion.div animate={getCombinedIdle()}>
-                  {combo.category === 'subtitle' ? (
+              {combo.category === 'subtitle' ? (
+                <motion.div
+                  key={playKey}
+                  initial={getSubInitial()}
+                  animate={{ opacity: 1, scale: 1, x: 0, y: 0, rotate: 0, filter: 'blur(0px)' }}
+                  transition={getSubTransition()}
+                  className="relative z-10 max-w-full"
+                >
+                  <motion.div animate={getSubIdle()}>
                     <div
                       style={{
                         backgroundColor: subBgHex,
@@ -903,39 +1032,19 @@ export const MotionComboBuilder: React.FC<MotionComboBuilderProps> = ({
                     >
                       {subLines[activeLineIdx] || 'ตัวอย่างซับไตเติ้ล'}
                     </div>
-                  ) : (
-                    <div
-                      className={
-                        insertFrame === 'polaroid'
-                          ? 'w-56 rounded-xl bg-white text-[#0b192c] p-2.5 pb-4 shadow-2xl'
-                          : insertFrame === 'floating'
-                            ? 'w-56 rounded-2xl overflow-hidden shadow-2xl'
-                            : 'w-56 rounded-2xl bg-white/12 backdrop-blur-md border border-white/20 p-3 shadow-2xl'
-                      }
-                    >
-                      {customImageUrl ? (
-                        <img
-                          src={customImageUrl}
-                          alt="Uploaded preview"
-                          className="h-32 w-full object-cover rounded-xl"
-                        />
-                      ) : (
-                        <div className="h-28 rounded-xl bg-gradient-to-br from-[#8dc9f6] via-[#2668b8] to-[#0b2858] flex items-center justify-center">
-                          <Sparkles className="h-8 w-8 text-white" />
-                        </div>
-                      )}
-                      {insertFrame !== 'floating' && (
-                        <div className="mt-2.5 flex items-center justify-between text-xs px-0.5">
-                          <span className="font-semibold truncate">
-                            {customImageUrl ? 'Your Image' : 'Insert Card.png'}
-                          </span>
-                          <span className="font-mono text-[10px] opacity-65">60 FPS</span>
-                        </div>
-                      )}
-                    </div>
-                  )}
+                  </motion.div>
                 </motion.div>
-              </motion.div>
+              ) : (
+                <InsertStage
+                  playKey={playKey}
+                  combo={combo}
+                  imageCount={imageCount}
+                  layout={insertLayout}
+                  frame={insertFrame}
+                  staggerMs={staggerMs}
+                  customImageUrl={customImageUrl}
+                />
+              )}
 
               {combo.category === 'subtitle' && (
                 <div className="absolute bottom-3.5 flex items-center gap-1.5">
