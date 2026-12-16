@@ -1,38 +1,72 @@
 import React from 'react';
 import { ArrowUpRight, Sparkles, Layers, Zap } from 'lucide-react';
 import type { SkyPalette } from '../utils/timeTheme';
+import type { MasterPresetCategory } from '../data/masterPresets';
 
 interface WorksShowcaseProps {
   palette: SkyPalette;
+  onSelectCategory: (category: MasterPresetCategory) => void;
+  onOpenPot: () => void;
 }
 
-const PACKS = [
+const PACKS: readonly {
+  id: string;
+  title: string;
+  tag: string;
+  desc: string;
+  actionLabel: string;
+  targetCategory?: MasterPresetCategory;
+  opensPot?: boolean;
+  icon: typeof Sparkles;
+}[] = [
   {
     id: 'pack-viral',
     title: 'Viral Shorts Subtitle & Punch Pack',
-    tag: 'FREE · 12 PRESETS',
-    desc: 'Word-by-word Hormozi captions, sliding highlight boxes, and 1.22x Ali Abdaal punch-in camera cuts.',
+    tag: 'FREE · 24 PRESETS',
+    desc: 'Word-by-word Hormozi captions, sliding highlight boxes, and 1.22x punch-in camera cuts.',
+    actionLabel: 'Filter Subtitle Presets',
+    targetCategory: 'subtitle',
     icon: Sparkles,
   },
   {
     id: 'pack-vox',
     title: 'Vox & Editorial Documentary Kit',
-    tag: 'FREE · 10 PRESETS',
+    tag: 'FREE · 18 PRESETS',
     desc: '12fps paper cutouts, yellow marker sweeps, hand-drawn SVG circles, and animated map routes.',
+    actionLabel: 'Filter Insert & Cutout Presets',
+    targetCategory: 'insert',
     icon: Layers,
   },
   {
     id: 'pack-agent',
-    title: 'AI Agent Skill & Remotion Bundle',
-    tag: 'COMING SOON · PRO',
-    desc: 'One-click SKILL.md and production React/Remotion components synced with all 100 kleangkao presets.',
+    title: 'Mixing Pot & AI Recipe Builder',
+    tag: 'LIVE · 1→2→3',
+    desc: 'Break down any preset into 81 atomic primitives, remix timings, and export recipes for your AI agent.',
+    actionLabel: 'Open Mixing Pot',
+    opensPot: true,
     icon: Zap,
   },
 ];
 
-export const WorksShowcase: React.FC<WorksShowcaseProps> = ({ palette }) => {
+export const WorksShowcase: React.FC<WorksShowcaseProps> = ({
+  palette,
+  onSelectCategory,
+  onOpenPot,
+}) => {
   const isLight = palette.isDarkText;
   const panelClass = isLight ? 'atmo-panel-light text-[#0b2858]' : 'atmo-panel-dark text-white';
+
+  const handleAction = (pack: (typeof PACKS)[number]) => {
+    if (pack.opensPot) {
+      onOpenPot();
+      return;
+    }
+    if (pack.targetCategory) {
+      onSelectCategory(pack.targetCategory);
+      const el = document.getElementById('combo-lab');
+      el?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
   return (
     <section id="works" className="relative z-10 mx-auto max-w-[1220px] px-4 sm:px-6 pb-16">
@@ -40,18 +74,22 @@ export const WorksShowcase: React.FC<WorksShowcaseProps> = ({ palette }) => {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="space-y-1">
             <div className="font-mono text-[11px] uppercase tracking-widest opacity-70">
-              Curated Collections
+              Curated Workflows
             </div>
             <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight">
-              Preset Packs &amp; Agent Kits
+              Preset Packs &amp; Mixing Pot
             </h2>
           </div>
-          <a
-            href="#combo-lab"
-            className="inline-flex items-center gap-1.5 text-xs font-bold underline underline-offset-4 opacity-80 hover:opacity-100"
+          <button
+            type="button"
+            onClick={() => {
+              onSelectCategory('all');
+              document.getElementById('combo-lab')?.scrollIntoView({ behavior: 'smooth' });
+            }}
+            className="inline-flex items-center gap-1.5 text-xs font-bold underline underline-offset-4 opacity-80 hover:opacity-100 cursor-pointer"
           >
             Browse all 100 presets <ArrowUpRight className="h-3.5 w-3.5" />
-          </a>
+          </button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -77,16 +115,17 @@ export const WorksShowcase: React.FC<WorksShowcaseProps> = ({ palette }) => {
                   <p className="text-xs opacity-75 leading-relaxed">{pack.desc}</p>
                 </div>
 
-                <a
-                  href="#combo-lab"
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-bold border transition ${
+                <button
+                  type="button"
+                  onClick={() => handleAction(pack)}
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-bold border transition cursor-pointer ${
                     isLight
                       ? 'bg-[#0b2858] text-white border-transparent hover:bg-[#133b7a]'
                       : 'bg-white/15 text-white border-white/20 hover:bg-white/25'
                   }`}
                 >
-                  Open in Gallery <ArrowUpRight className="h-3.5 w-3.5" />
-                </a>
+                  {pack.actionLabel} <ArrowUpRight className="h-3.5 w-3.5" />
+                </button>
               </div>
             );
           })}

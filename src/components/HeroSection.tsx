@@ -10,14 +10,15 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { formatHourToClock, type SkyPalette } from '../utils/timeTheme';
-import { WHEEL_PRESETS, type ComboMotionConfig } from '../types/combo';
+import { WHEEL_PRESETS } from '../types/combo';
 
 interface HeroSectionProps {
   palette: SkyPalette;
   isAutoTime: boolean;
   onSelectAuto: () => void;
   onScrubHour: (hour: number) => void;
-  onSelectPreset: (config: ComboMotionConfig) => void;
+  onSelectPresetId: (presetId: string) => void;
+  onOpenPot: () => void;
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
@@ -25,7 +26,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   isAutoTime,
   onSelectAuto,
   onScrubHour,
-  onSelectPreset,
+  onSelectPresetId,
+  onOpenPot,
 }) => {
   const isLight = palette.isDarkText;
   const { accent } = palette;
@@ -111,12 +113,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <a
-            href="#works"
-            className="inline-flex items-center justify-center rounded-full min-h-[46px] px-6 text-xs sm:text-sm font-semibold uppercase tracking-wider bg-[#0b2858]/50 hover:bg-[#0b2858]/70 text-white border border-white/25 backdrop-blur-md transition"
+          <button
+            type="button"
+            onClick={onOpenPot}
+            className="inline-flex items-center justify-center rounded-full min-h-[46px] px-6 text-xs sm:text-sm font-semibold uppercase tracking-wider bg-[#0b2858]/50 hover:bg-[#0b2858]/70 text-white border border-white/25 backdrop-blur-md transition cursor-pointer"
           >
-            Preset Packs
-          </a>
+            Mixing Pot 1→2→3
+          </button>
 
           <a
             href="#combo-lab"
@@ -181,7 +184,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   key={card.id}
                   type="button"
                   onClick={() => {
-                    if (!didDragRef.current) onSelectPreset(card.combo);
+                    if (!didDragRef.current) onSelectPresetId(card.presetId);
                   }}
                   className={`absolute inset-0 rounded-[16px] p-3 text-left flex flex-col justify-between transition-transform hover:scale-105 cursor-pointer ${baseClass}`}
                   style={{
@@ -221,7 +224,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <ChevronLeft className="h-3.5 w-3.5" />
           </button>
           <span className="opacity-85 drop-shadow-[0_1px_4px_rgba(0,0,0,0.2)]">
-            {isPaused ? 'Click any card to open in Studio' : 'Hover to pause · Drag to spin'}
+            {isPaused ? 'Click any card to inspect recipe' : 'Hover to pause · Drag to spin'}
           </span>
           <button
             type="button"
@@ -234,78 +237,67 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </div>
       </div>
 
-      {/* 24h Sky Time Scrubber */}
-      <div className="mt-7 flex justify-center">
+      {/* Compact 1-Row 24h Sky Time Bar */}
+      <div className="mt-6 flex justify-center">
         <div
-          className={`w-full max-w-xl rounded-[20px] p-4 space-y-2.5 text-left ${
+          className={`w-full max-w-3xl rounded-2xl sm:rounded-full px-4 py-2.5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs ${
             isLight ? 'atmo-panel-light text-[#0b2858]' : 'atmo-panel-dark text-white'
           }`}
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div className="inline-flex items-center gap-1.5 font-semibold">
-              <Clock className="h-3.5 w-3.5 opacity-75" />
-              <span className="font-mono text-sm">{clockStr}</span>
-              <span className="opacity-75">· {palette.labelEn}</span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1">
-              {[
-                { label: 'Auto', action: onSelectAuto, active: isAutoTime },
-                {
-                  label: 'Morning',
-                  action: () => onScrubHour(6.5),
-                  active: !isAutoTime && palette.hour >= 5 && palette.hour < 9,
-                },
-                {
-                  label: 'Midday',
-                  action: () => onScrubHour(11.5),
-                  active: !isAutoTime && palette.hour >= 9 && palette.hour < 17,
-                },
-                {
-                  label: 'Night',
-                  action: () => onScrubHour(21.5),
-                  active: !isAutoTime && (palette.hour >= 19 || palette.hour < 5),
-                },
-              ].map((btn) => (
-                <button
-                  key={btn.label}
-                  type="button"
-                  onClick={btn.action}
-                  className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold cursor-pointer ${
-                    btn.active
-                      ? isLight
-                        ? 'bg-[#0b2858] text-white'
-                        : 'bg-[#8dc9f6] text-[#0b2858]'
-                      : isLight
-                        ? 'bg-[#0b2858]/10 hover:bg-[#0b2858]/18'
-                        : 'bg-white/12 hover:bg-white/22'
-                  }`}
-                >
-                  {btn.label}
-                </button>
-              ))}
-            </div>
+          <div className="inline-flex items-center gap-1.5 font-semibold shrink-0">
+            <Clock className="h-3.5 w-3.5 opacity-75" />
+            <span className="font-mono text-xs">{clockStr}</span>
+            <span className="opacity-70">· {palette.labelEn}</span>
           </div>
 
-          <div className="space-y-1">
-            <input
-              type="range"
-              min={0}
-              max={23.95}
-              step={0.05}
-              value={palette.hour}
-              onChange={(e) => onScrubHour(parseFloat(e.target.value))}
-              aria-label="Scrub 24-hour sky theme"
-              className="w-full cursor-pointer"
-              style={{ accentColor: accent.ctaBg }}
-            />
-            <div className="flex justify-between font-mono text-[10px] opacity-60">
-              <span>00:00 Night</span>
-              <span>06:30 Dawn</span>
-              <span>12:00 Sunlit</span>
-              <span>18:00 Dusk</span>
-              <span>24:00</span>
-            </div>
+          <input
+            type="range"
+            min={0}
+            max={23.95}
+            step={0.05}
+            value={palette.hour}
+            onChange={(e) => onScrubHour(parseFloat(e.target.value))}
+            aria-label="Scrub 24-hour sky theme"
+            className="w-full sm:flex-1 cursor-pointer"
+            style={{ accentColor: accent.ctaBg }}
+          />
+
+          <div className="flex items-center gap-1 shrink-0">
+            {[
+              { label: 'Auto', action: onSelectAuto, active: isAutoTime },
+              {
+                label: 'Morning',
+                action: () => onScrubHour(6.5),
+                active: !isAutoTime && palette.hour >= 5 && palette.hour < 9,
+              },
+              {
+                label: 'Midday',
+                action: () => onScrubHour(11.5),
+                active: !isAutoTime && palette.hour >= 9 && palette.hour < 17,
+              },
+              {
+                label: 'Night',
+                action: () => onScrubHour(21.5),
+                active: !isAutoTime && (palette.hour >= 19 || palette.hour < 5),
+              },
+            ].map((btn) => (
+              <button
+                key={btn.label}
+                type="button"
+                onClick={btn.action}
+                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold cursor-pointer transition ${
+                  btn.active
+                    ? isLight
+                      ? 'bg-[#0b2858] text-white'
+                      : 'bg-[#8dc9f6] text-[#0b2858]'
+                    : isLight
+                      ? 'bg-[#0b2858]/10 hover:bg-[#0b2858]/18'
+                      : 'bg-white/12 hover:bg-white/22'
+                }`}
+              >
+                {btn.label}
+              </button>
+            ))}
           </div>
         </div>
       </div>

@@ -28,6 +28,8 @@ import { ViewportStage } from './ViewportStage';
 
 interface PresetGallerySectionProps {
   palette: SkyPalette;
+  externalPresetId?: { id: string; seq: number } | null;
+  externalCategory?: { category: MasterPresetCategory; seq: number } | null;
   onCustomizePreset: (combo: ComboMotionConfig) => void;
   onBreakDownInPot: (presetName: string, atomicIds: string[]) => void;
   onOpenStudioPot: () => void;
@@ -64,6 +66,8 @@ function getMasonryHeightClass(preset: MasterPreset, index: number): string {
 
 export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
   palette,
+  externalPresetId,
+  externalCategory,
   onCustomizePreset,
   onBreakDownInPot,
   onOpenStudioPot,
@@ -77,6 +81,21 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
   const [visibleCount, setVisibleCount] = useState(24);
   const [selectedPreset, setSelectedPreset] = useState<MasterPreset | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!externalPresetId) return;
+    const found = MASTER_PRESETS.find((p) => p.id === externalPresetId.id);
+    if (found) {
+      setSelectedPreset(found);
+    }
+  }, [externalPresetId]);
+
+  useEffect(() => {
+    if (!externalCategory) return;
+    setCategory(externalCategory.category);
+    setOnlyLiked(false);
+    setVisibleCount(24);
+  }, [externalCategory]);
 
   useEffect(() => {
     try {

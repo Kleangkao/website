@@ -6,6 +6,7 @@ import {
   formatHourToClock,
 } from './utils/timeTheme';
 import type { ComboMotionConfig, PageTab } from './types/combo';
+import type { MasterPresetCategory } from './data/masterPresets';
 import { PixelSky } from './components/PixelSky';
 import { HeroSection } from './components/HeroSection';
 import { MotionComboBuilder } from './components/MotionComboBuilder';
@@ -53,6 +54,11 @@ export function App() {
     seq: number;
   } | null>(null);
   const [externalPotRecipe, setExternalPotRecipe] = useState<PotRecipePayload | null>(null);
+  const [externalPresetId, setExternalPresetId] = useState<{ id: string; seq: number } | null>(null);
+  const [externalCategory, setExternalCategory] = useState<{
+    category: MasterPresetCategory;
+    seq: number;
+  } | null>(null);
 
   useEffect(() => {
     const timer = setInterval(() => setLiveHour(getLocalDecimalHour()), 30000);
@@ -196,10 +202,18 @@ export function App() {
               isAutoTime={manualHour === null}
               onSelectAuto={() => setManualHour(null)}
               onScrubHour={(h) => setManualHour(h)}
-              onSelectPreset={handleOpenPresetInStudio}
+              onSelectPresetId={(id) =>
+                setExternalPresetId((prev) => ({ id, seq: (prev?.seq ?? 0) + 1 }))
+              }
+              onOpenPot={() => {
+                setStudioView('pot');
+                switchTab('studio');
+              }}
             />
             <PresetGallerySection
               palette={palette}
+              externalPresetId={externalPresetId}
+              externalCategory={externalCategory}
               onCustomizePreset={handleOpenPresetInStudio}
               onBreakDownInPot={handleBreakDownInPot}
               onOpenStudioPot={() => {
@@ -208,7 +222,16 @@ export function App() {
               }}
               onOpenAtomicGallery={() => switchTab('gallery')}
             />
-            <WorksShowcase palette={palette} />
+            <WorksShowcase
+              palette={palette}
+              onSelectCategory={(category) =>
+                setExternalCategory((prev) => ({ category, seq: (prev?.seq ?? 0) + 1 }))
+              }
+              onOpenPot={() => {
+                setStudioView('pot');
+                switchTab('studio');
+              }}
+            />
           </>
         )}
 
