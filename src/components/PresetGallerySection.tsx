@@ -11,6 +11,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Sparkles,
+  Heart,
 } from 'lucide-react';
 import type { SkyPalette } from '../utils/timeTheme';
 import type { ComboMotionConfig } from '../types/combo';
@@ -31,11 +32,25 @@ interface PresetGallerySectionProps {
   onOpenAtomicGallery: () => void;
 }
 
+const LIKED_PRESETS_KEY = 'kleangkao_liked_presets';
+
 const ASPECT_FILTERS: readonly { id: 'all' | AspectTag; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: '9:16', label: '9:16' },
   { id: '16:9', label: '16:9' },
 ];
+
+function loadLikedPresets(): string[] {
+  try {
+    const raw = window.localStorage.getItem(LIKED_PRESETS_KEY);
+    if (!raw) return ['mp-01', 'mp-24', 'mp-47'];
+    const parsed: unknown = JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.every((x) => typeof x === 'string')) return parsed;
+    return ['mp-01', 'mp-24', 'mp-47'];
+  } catch {
+    return ['mp-01', 'mp-24', 'mp-47'];
+  }
+}
 
 /** Organic masonry card heights matching ChatGPT Images variable-size rhythm */
 function getMasonryHeightClass(preset: MasterPreset, index: number): string {
@@ -53,10 +68,27 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
 }) => {
   const [category, setCategory] = useState<MasterPresetCategory>('all');
   const [aspectFilter, setAspectFilter] = useState<'all' | AspectTag>('all');
+  const [onlyLiked, setOnlyLiked] = useState(false);
+  const [likedIds, setLikedIds] = useState<string[]>(() => loadLikedPresets());
   const [query, setQuery] = useState('');
   const [visibleCount, setVisibleCount] = useState(24);
   const [selectedPreset, setSelectedPreset] = useState<MasterPreset | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(LIKED_PRESETS_KEY, JSON.stringify(likedIds));
+    } catch {
+      // ignore storage errors
+    }
+  }, [likedIds]);
+
+  const toggleLike = (id: string, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    setLikedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
 
   const isLight = palette.isDarkText;
   const panelClass = isLight ? 'atmo-panel-light text-[#0b2858]' : 'atmo-panel-dark text-white';
@@ -64,6 +96,7 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return MASTER_PRESETS.filter((p) => {
+      if (onlyLiked && !likedIds.includes(p.id)) return false;
       if (category !== 'all' && p.category !== category) return false;
       if (aspectFilter !== 'all' && p.aspect !== aspectFilter && p.aspect !== 'both') return false;
       if (!q) return true;
@@ -74,10 +107,10 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
         p.anatomy.some((a) => a.toLowerCase().includes(q))
       );
     });
-  }, [category, aspectFilter, query]);
+  }, [category, aspectFilter, query, onlyLiked, likedIds]);
 
   const showItems =
-    category === 'all' && !query.trim() && aspectFilter === 'all'
+    category === 'all' && !query.trim() && aspectFilter === 'all' && !onlyLiked
       ? filtered.slice(0, visibleCount)
       : filtered;
   const remaining = filtered.length - showItems.length;
@@ -124,14 +157,29 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
             <span className="text-base sm:text-lg font-bold tracking-tight shrink-0 pr-1">
               Presets
             </span>
+            <button
+              type="button"
+              onClick={() => setOnlyLiked((v) => !v)}
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition cursor-pointer shrink-0 ${
+                onlyLiked
+                  ? 'bg-rose-500 text-white shadow-sm'
+                  : isLight
+                    ? 'bg-white/60 text-[#0b2858]/80 hover:bg-white/85'
+                    : 'bg-white/10 text-white/80 hover:bg-white/15'
+              }`}
+            >
+              <Heart className={`h-3.5 w-3.5 ${onlyLiked ? 'fill-current' : 'text-rose-500'}`} />
+              <span>Saved ({likedIds.length})</span>
+            </button>
             <div className="flex items-center gap-1">
               {MASTER_CATEGORY_META.map((tab) => {
-                const active = category === tab.id;
+                const active = category === tab.id && !onlyLiked;
                 return (
                   <button
                     key={tab.id}
                     type="button"
                     onClick={() => {
+                      setOnlyLiked(false);
                       setCategory(tab.id);
                       setVisibleCount(24);
                     }}
@@ -139,7 +187,7 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
                       active
                         ? 'bg-[#0b2858] text-white shadow-sm'
                         : isLight
-                          ? 'text-[#0b2858]/75 hover:bg-white/70 hover:text-[#0b2858]'
+                          ? 'text-[#0b2858]/75 hover:bg-white/65 hover:text-[#0b2858]'
                           : 'text-white/75 hover:bg-white/10 hover:text-white'
                     }`}
                   >
@@ -168,7 +216,7 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
               ))}
             </div>
 
-            <div className="relative flex-1 sm:w-52">
+            <div className="relative flex-1 sm:w-48">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 opacity-55" />
               <input
                 type="text"
@@ -177,7 +225,7 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
                 placeholder="Search presets..."
                 className={`w-full rounded-full pl-8 pr-3 py-1.5 text-xs outline-none border ${
                   isLight
-                    ? 'bg-white/95 border-[#0b2858]/15 text-[#0b2858] placeholder:text-[#0b2858]/45'
+                    ? 'bg-white/80 border-[#0b2858]/15 text-[#0b2858] placeholder:text-[#0b2858]/45'
                     : 'bg-black/25 border-white/15 text-white placeholder:text-white/45'
                 }`}
               />
@@ -185,45 +233,69 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
           </div>
         </div>
 
-        {/* Pure Visual Masonry Wall (Bright white/adaptive cards that harmonize with every sky phase!) */}
+        {/* Pure Visual Masonry Wall — Translucent Frosted Glass Cards */}
         <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-3.5 space-y-3.5">
-          {showItems.map((preset, index) => (
-            <button
-              key={preset.id}
-              type="button"
-              onClick={() => setSelectedPreset(preset)}
-              className={`group relative block w-full text-left break-inside-avoid rounded-[18px] overflow-hidden border bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl cursor-pointer ${
-                isLight
-                  ? 'border-[#0b2858]/10 hover:border-[#0b2858]/30'
-                  : 'border-white/20 hover:border-[#8dc9f6]'
-              } ${getMasonryHeightClass(preset, index)}`}
-            >
-              <ViewportStage className="h-full w-full">
-                <PresetLiveRenderer preset={preset} />
-              </ViewportStage>
+          {showItems.map((preset, index) => {
+            const isLiked = likedIds.includes(preset.id);
+            return (
+              <div
+                key={preset.id}
+                role="button"
+                tabIndex={0}
+                onClick={() => setSelectedPreset(preset)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedPreset(preset);
+                  }
+                }}
+                className={`group relative block w-full text-left break-inside-avoid rounded-[18px] overflow-hidden border backdrop-blur-md shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl cursor-pointer ${
+                  isLight
+                    ? 'bg-white/55 border-white/65 hover:bg-white/70 hover:border-white'
+                    : 'bg-white/75 border-white/35 hover:bg-white/88 hover:border-[#8dc9f6]'
+                } ${getMasonryHeightClass(preset, index)}`}
+              >
+                <ViewportStage className="h-full w-full">
+                  <PresetLiveRenderer preset={preset} />
+                </ViewportStage>
 
-              {/* Subtle Hover Scrim */}
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b2858]/90 via-[#0b2858]/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-between p-3">
-                <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-[#0b2858]/80 backdrop-blur-sm border border-white/20 px-2.5 py-0.5 text-[10px] font-bold text-white">
-                    {preset.badge}
-                  </span>
-                  <span className="rounded-md bg-[#0b2858]/80 backdrop-blur-sm border border-white/20 px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#8dc9f6]">
-                    {preset.aspect === 'both' ? '9:16 · 16:9' : preset.aspect}
-                  </span>
-                </div>
+                {/* Heart ❤️ Favorite Button (Always visible when liked, reveals on hover otherwise) */}
+                <button
+                  type="button"
+                  onClick={(e) => toggleLike(preset.id, e)}
+                  aria-label={isLiked ? 'Remove from favorites' : 'Save preset'}
+                  className={`absolute top-2.5 right-2.5 z-20 flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-md transition cursor-pointer ${
+                    isLiked
+                      ? 'bg-rose-500 text-white border-rose-400 shadow-md opacity-100 scale-100'
+                      : 'bg-white/80 text-slate-600 border-slate-200/80 opacity-0 group-hover:opacity-100 hover:text-rose-500 hover:bg-white'
+                  }`}
+                >
+                  <Heart className={`h-4 w-4 ${isLiked ? 'fill-current' : ''}`} />
+                </button>
 
-                <div className="space-y-0.5">
-                  <div className="text-xs font-bold text-white leading-snug line-clamp-1">
-                    {preset.name}
+                {/* Subtle Hover Scrim */}
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b2858]/90 via-[#0b2858]/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-between p-3">
+                  <div className="flex items-center gap-1.5 pr-9">
+                    <span className="rounded-full bg-[#0b2858]/80 backdrop-blur-sm border border-white/20 px-2.5 py-0.5 text-[10px] font-bold text-white">
+                      {preset.badge}
+                    </span>
+                    <span className="rounded-md bg-[#0b2858]/80 backdrop-blur-sm border border-white/20 px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#8dc9f6]">
+                      {preset.aspect === 'both' ? '9:16 · 16:9' : preset.aspect}
+                    </span>
                   </div>
-                  <div className="text-[10px] text-[#8dc9f6] font-semibold">
-                    Click to inspect & edit style →
+
+                  <div className="space-y-0.5">
+                    <div className="text-xs font-bold text-white leading-snug line-clamp-1">
+                      {preset.name}
+                    </div>
+                    <div className="text-[10px] text-[#8dc9f6] font-semibold">
+                      Click to inspect & edit style →
+                    </div>
                   </div>
                 </div>
               </div>
-            </button>
-          ))}
+            );
+          })}
         </div>
 
         {/* Load More */}
@@ -234,7 +306,7 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
               onClick={() => setVisibleCount((c) => c + 24)}
               className={`inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-xs font-bold border transition cursor-pointer ${
                 isLight
-                  ? 'bg-white border-[#0b2858]/20 text-[#0b2858] hover:bg-[#0b2858]/5'
+                  ? 'bg-white/75 border-[#0b2858]/15 text-[#0b2858] hover:bg-white'
                   : 'bg-white/10 border-white/20 text-white hover:bg-white/15'
               }`}
             >
@@ -248,7 +320,7 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
         <div
           className={`rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 border ${
             isLight
-              ? 'bg-[#0b2858]/5 border-[#0b2858]/10'
+              ? 'bg-white/40 border-white/50'
               : 'bg-white/6 border-white/10'
           }`}
         >
@@ -261,7 +333,7 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
               onClick={onOpenAtomicGallery}
               className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold border transition cursor-pointer ${
                 isLight
-                  ? 'bg-white border-[#0b2858]/15 text-[#0b2858]'
+                  ? 'bg-white/80 border-[#0b2858]/15 text-[#0b2858]'
                   : 'bg-white/10 border-white/15 text-white'
               }`}
             >
@@ -280,28 +352,44 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
         </div>
       </div>
 
-      {/* === LIGHTBOX INSPECTOR MODAL (Clean White/Navy Studio Inspector) === */}
+      {/* === LIGHTBOX INSPECTOR MODAL === */}
       {selectedPreset && (
         <div
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4"
           onClick={() => setSelectedPreset(null)}
         >
           <div
-            className="relative w-full max-w-4xl rounded-[26px] bg-white border border-slate-200 text-[#0f172a] shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12"
+            className="relative w-full max-w-4xl rounded-[26px] bg-white/95 backdrop-blur-xl border border-white/60 text-[#0f172a] shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Close */}
-            <button
-              type="button"
-              onClick={() => setSelectedPreset(null)}
-              className="absolute top-3.5 right-3.5 z-30 h-9 w-9 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 flex items-center justify-center text-slate-700 cursor-pointer"
-              aria-label="Close modal"
-            >
-              <X className="h-4 w-4" />
-            </button>
+            {/* Top-Right Close + Heart */}
+            <div className="absolute top-3.5 right-3.5 z-30 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={(e) => toggleLike(selectedPreset.id, e)}
+                aria-label="Favorite preset"
+                className={`h-9 w-9 rounded-full border flex items-center justify-center transition cursor-pointer ${
+                  likedIds.includes(selectedPreset.id)
+                    ? 'bg-rose-500 text-white border-rose-400 shadow'
+                    : 'bg-slate-100 hover:bg-slate-200 border-slate-200 text-slate-600'
+                }`}
+              >
+                <Heart
+                  className={`h-4 w-4 ${likedIds.includes(selectedPreset.id) ? 'fill-current' : ''}`}
+                />
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedPreset(null)}
+                className="h-9 w-9 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 flex items-center justify-center text-slate-700 cursor-pointer"
+                aria-label="Close modal"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
 
             {/* Left: Large Live Stage */}
-            <div className="md:col-span-7 relative bg-[#f1f5f9] flex items-center justify-center p-6 min-h-[300px] sm:min-h-[380px]">
+            <div className="md:col-span-7 relative bg-slate-100/90 flex items-center justify-center p-6 min-h-[300px] sm:min-h-[380px]">
               <div
                 className={`relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl ${
                   selectedPreset.aspect === '9:16'
@@ -312,7 +400,6 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
                 <PresetLiveRenderer preset={selectedPreset} />
               </div>
 
-              {/* Prev / Next */}
               <button
                 type="button"
                 onClick={() => navigateModal(-1)}
@@ -334,7 +421,7 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
             {/* Right: Breakdown, Anatomy, Copy & Edit Style */}
             <div className="md:col-span-5 p-6 flex flex-col justify-between gap-5 border-t md:border-t-0 md:border-l border-slate-200">
               <div className="space-y-4">
-                <div className="flex items-center gap-2 pr-8">
+                <div className="flex items-center gap-2 pr-20">
                   <span className="rounded-full bg-[#0b2858]/10 px-2.5 py-0.5 text-[10px] font-bold text-[#0b2858]">
                     {selectedPreset.badge}
                   </span>
@@ -352,7 +439,6 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
                   </p>
                 </div>
 
-                {/* Anatomy Breakdown */}
                 <div className="space-y-1.5">
                   <div className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-slate-500">
                     <Sparkles className="h-3 w-3 text-[#2563eb]" />
@@ -370,7 +456,6 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
                   </div>
                 </div>
 
-                {/* Exact AI Agent Recipe Box */}
                 <div className="space-y-1.5">
                   <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
                     AI Agent Recipe
@@ -381,7 +466,6 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
                 </div>
               </div>
 
-              {/* Action Buttons */}
               <div className="space-y-2 pt-2 border-t border-slate-200">
                 <button
                   type="button"

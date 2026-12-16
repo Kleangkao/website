@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Star, Flame, Sparkles } from 'lucide-react';
+import { Heart, Flame, Sparkles } from 'lucide-react';
 import {
   getLocalDecimalHour,
   getSkyPaletteAtHour,
@@ -149,8 +149,8 @@ export function App() {
                 >
                   <span>{tab.label}</span>
                   {tab.id === 'gallery' && starredIds.length > 0 && (
-                    <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 px-1.5 py-0.5 text-[10px] font-mono text-amber-200 leading-none">
-                      <Star className="w-2.5 h-2.5 fill-amber-300 text-amber-300" />
+                    <span className="inline-flex items-center gap-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 px-1.5 py-0.5 text-[10px] font-mono text-rose-200 leading-none">
+                      <Heart className="w-2.5 h-2.5 fill-rose-400 text-rose-400" />
                       {starredIds.length}
                     </span>
                   )}
@@ -246,7 +246,7 @@ export function App() {
                           : 'bg-amber-400/20 text-amber-200'
                       }`}
                     >
-                      ⭐ {starredIds.length}
+                      ❤️ {starredIds.length}
                     </span>
                   )}
                 </button>

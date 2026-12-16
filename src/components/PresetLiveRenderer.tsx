@@ -50,7 +50,7 @@ const SubtitleSequenceRenderer: React.FC<{ variant: string }> = ({ variant }) =>
     const charCount = step % totalPerLine;
     const line = lines[lineIdx] ?? lines[0];
     return (
-      <div className="h-full w-full bg-[#ffffff] flex flex-col items-center justify-center px-4 gap-1.5">
+      <div className="h-full w-full bg-transparent flex flex-col items-center justify-center px-4 gap-1.5">
         <div className="font-mono text-[9px] text-slate-400">
           LINE {lineIdx + 1}/3
         </div>
@@ -69,7 +69,7 @@ const SubtitleSequenceRenderer: React.FC<{ variant: string }> = ({ variant }) =>
   if (variant === 'oneword') {
     const word = words[wordIdx] ?? words[0];
     return (
-      <div className="h-full w-full bg-[#f8fafc] flex flex-col items-center justify-center">
+      <div className="h-full w-full bg-transparent flex flex-col items-center justify-center">
         <motion.div
           key={`${sentenceIdx}-${wordIdx}`}
           initial={{ scale: 0.72 }}
@@ -93,7 +93,7 @@ const SubtitleSequenceRenderer: React.FC<{ variant: string }> = ({ variant }) =>
 
   if (variant === 'maskline') {
     return (
-      <div className="h-full w-full bg-[#ffffff] flex flex-col items-center justify-center px-4">
+      <div className="h-full w-full bg-transparent flex flex-col items-center justify-center px-4">
         <div className="overflow-hidden border-b border-slate-200 pb-1">
           <motion.div
             key={sentenceIdx}
@@ -113,7 +113,7 @@ const SubtitleSequenceRenderer: React.FC<{ variant: string }> = ({ variant }) =>
   }
 
   return (
-    <div className="h-full w-full bg-[#ffffff] flex flex-col items-center justify-center px-3 gap-2.5">
+    <div className="h-full w-full bg-transparent flex flex-col items-center justify-center px-3 gap-2.5">
       <div
         className={`flex flex-wrap items-center justify-center gap-1.5 ${
           variant === 'ali' ? 'rounded-2xl bg-slate-100 border border-slate-200 px-3 py-2' : ''
@@ -284,7 +284,7 @@ const TitleSequenceRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   if (variant === 'threebeat') {
     const dirX = idx === 0 ? -45 : idx === 1 ? 45 : 0;
     return (
-      <div className="h-full w-full bg-[#ffffff] flex items-center justify-center overflow-hidden px-4">
+      <div className="h-full w-full bg-transparent flex items-center justify-center overflow-hidden px-4">
         <motion.div
           key={idx}
           initial={{ x: dirX, scale: idx === 2 ? 0.7 : 1 }}
@@ -299,7 +299,7 @@ const TitleSequenceRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === 'rotate3d') {
     return (
-      <div className="h-full w-full bg-[#f8fafc] flex flex-col items-center justify-center" style={{ perspective: 450 }}>
+      <div className="h-full w-full bg-transparent flex flex-col items-center justify-center" style={{ perspective: 450 }}>
         <span className="text-[10px] font-mono text-slate-400 mb-1">MOTION CRAFT</span>
         <motion.div
           key={idx}
@@ -317,7 +317,7 @@ const TitleSequenceRenderer: React.FC<{ variant: string }> = ({ variant }) => {
     const words = ['VIRAL', 'CRAFT', 'HOOKS'];
     const w = words[idx] ?? words[0];
     return (
-      <div className="h-full w-full bg-[#f1f5f9] flex items-center justify-center gap-1.5">
+      <div className="h-full w-full bg-transparent flex items-center justify-center gap-1.5">
         {w.split('').map((ch, i) => (
           <motion.div
             key={`${idx}-${i}`}
@@ -336,7 +336,7 @@ const TitleSequenceRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   if (variant === 'stomp') {
     const beats = ['FAST!', 'CLEAR!', 'VIRAL!'];
     return (
-      <div className="h-full w-full bg-[#ffffff] flex items-center justify-center">
+      <div className="h-full w-full bg-transparent flex items-center justify-center">
         <motion.div
           key={idx}
           initial={{ scale: 1.75 }}
@@ -351,7 +351,7 @@ const TitleSequenceRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === 'focusblur') {
     return (
-      <div className="h-full w-full bg-[#f8fafc] flex items-center justify-center">
+      <div className="h-full w-full bg-transparent flex items-center justify-center">
         <motion.div
           animate={{
             letterSpacing: ['-0.08em', '0.16em', '0.16em', '-0.08em'],
@@ -367,7 +367,7 @@ const TitleSequenceRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === 'quote') {
     return (
-      <div className="h-full w-full bg-[#ffffff] flex items-center justify-center px-6">
+      <div className="h-full w-full bg-transparent flex items-center justify-center px-6">
         <div className="flex items-center gap-3">
           <motion.div
             animate={{ scaleY: [0, 1, 1, 0] }}
@@ -427,7 +427,7 @@ const TitleSequenceRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   // Chapter card default
   return (
-    <div className="h-full w-full bg-[#ffffff] flex flex-col items-center justify-center px-5 space-y-1.5">
+    <div className="h-full w-full bg-transparent flex flex-col items-center justify-center px-5 space-y-1.5">
       <div className="font-mono text-[10px] tracking-[0.2em] text-[#2563eb]">CHAPTER 0{idx + 1}</div>
       <div className="font-black text-base text-[#0f172a]">{phrase}</div>
       <motion.div
@@ -443,7 +443,7 @@ const TitleSequenceRenderer: React.FC<{ variant: string }> = ({ variant }) => {
 const InsertMultiRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   if (variant === '1-float') {
     return (
-      <div className="h-full w-full bg-[#f8fafc] flex items-center justify-center">
+      <div className="h-full w-full bg-transparent flex items-center justify-center">
         <motion.div
           animate={{ y: [-7, 7, -7] }}
           transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
@@ -458,7 +458,7 @@ const InsertMultiRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === '1-tilt3d') {
     return (
-      <div className="h-full w-full bg-[#ffffff] flex items-center justify-center" style={{ perspective: 520 }}>
+      <div className="h-full w-full bg-transparent flex items-center justify-center" style={{ perspective: 520 }}>
         <motion.div
           animate={{ rotateY: [-20, 20, -20] }}
           transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
@@ -508,7 +508,7 @@ const InsertMultiRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === '1-polaroid') {
     return (
-      <div className="h-full w-full bg-[#f1f5f9] flex items-center justify-center overflow-hidden">
+      <div className="h-full w-full bg-transparent flex items-center justify-center overflow-hidden">
         <motion.div
           animate={{ y: [-90, 0, 0, -90], rotate: [-14, -4, -4, -14] }}
           transition={{ duration: 2.6, times: [0, 0.32, 0.8, 1], ease: [0.16, 1, 0.3, 1], repeat: Infinity }}
@@ -523,7 +523,7 @@ const InsertMultiRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === '2-vs-h') {
     return (
-      <div className="relative h-full w-full bg-[#ffffff] flex items-center gap-2 px-3 overflow-hidden">
+      <div className="relative h-full w-full bg-transparent flex items-center gap-2 px-3 overflow-hidden">
         <motion.div
           animate={{ x: [-90, 0, 0, -90] }}
           transition={{ duration: 2.5, times: [0, 0.3, 0.8, 1], ease: [0.16, 1, 0.3, 1], repeat: Infinity }}
@@ -546,7 +546,7 @@ const InsertMultiRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === '2-vs-v') {
     return (
-      <div className="h-full w-full bg-[#f8fafc] flex flex-col gap-1.5 p-2.5 overflow-hidden">
+      <div className="h-full w-full bg-transparent flex flex-col gap-1.5 p-2.5 overflow-hidden">
         <motion.div
           animate={{ y: [-50, 0, 0, -50] }}
           transition={{ duration: 2.5, times: [0, 0.3, 0.8, 1], ease: [0.16, 1, 0.3, 1], repeat: Infinity }}
@@ -582,7 +582,7 @@ const InsertMultiRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === '2-swap') {
     return (
-      <div className="relative h-full w-full bg-[#ffffff] flex items-center justify-center">
+      <div className="relative h-full w-full bg-transparent flex items-center justify-center">
         <motion.div
           animate={{ x: [-24, 24, -24], scale: [0.85, 1.08, 0.85], zIndex: [1, 10, 1] }}
           transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
@@ -622,7 +622,7 @@ const InsertMultiRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === '3-cascade') {
     return (
-      <div className="h-full w-full bg-[#ffffff] flex flex-col justify-center gap-1.5 px-5 overflow-hidden">
+      <div className="h-full w-full bg-transparent flex flex-col justify-center gap-1.5 px-5 overflow-hidden">
         {['01 · Hook frame', '02 · Visual proof', '03 · Result'].map((t, i) => (
           <motion.div
             key={t}
@@ -639,7 +639,7 @@ const InsertMultiRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === '3-podium') {
     return (
-      <div className="h-full w-full bg-[#f8fafc] flex items-end justify-center gap-2.5 px-6 pb-3 overflow-hidden">
+      <div className="h-full w-full bg-transparent flex items-end justify-center gap-2.5 px-6 pb-3 overflow-hidden">
         {[
           { n: '#2', h: '58%', cls: 'bg-[#8dc9f6] text-[#0b2858]', d: 0.12 },
           { n: '#1', h: '84%', cls: 'bg-[#0b2858] text-[#fde047]', d: 0 },
@@ -660,7 +660,7 @@ const InsertMultiRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === '4-film') {
     return (
-      <div className="h-full w-full bg-[#f1f5f9] flex items-center overflow-hidden">
+      <div className="h-full w-full bg-transparent flex items-center overflow-hidden">
         <motion.div
           animate={{ x: ['0%', '-50%'] }}
           transition={{ duration: 4.5, repeat: Infinity, ease: 'linear' }}
@@ -680,7 +680,7 @@ const InsertMultiRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   // 4-bento default
   return (
-    <div className="h-full w-full bg-[#ffffff] p-3 grid grid-cols-2 grid-rows-2 gap-2">
+    <div className="h-full w-full bg-transparent p-3 grid grid-cols-2 grid-rows-2 gap-2">
       {[
         { t: '01', cls: 'bg-[#0b2858] text-white', d: 0 },
         { t: '02', cls: 'bg-[#8dc9f6] text-[#0b2858]', d: 0.09 },
@@ -922,7 +922,7 @@ const DataRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   if (variant === 'counter') {
     const label = counter >= 100000 ? '100K' : counter.toLocaleString('en-US');
     return (
-      <div className="h-full w-full bg-[#ffffff] flex flex-col items-center justify-center">
+      <div className="h-full w-full bg-transparent flex flex-col items-center justify-center">
         <span className="font-mono font-black text-3xl text-[#0b2858] tabular-nums">{label}</span>
         <span className="text-[11px] text-emerald-600 font-bold mt-1">▲ +240% 24h Views</span>
       </div>
@@ -930,7 +930,7 @@ const DataRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === 'bar') {
     return (
-      <div className="h-full w-full bg-[#f8fafc] flex items-end justify-center gap-3 pb-4 pt-6">
+      <div className="h-full w-full bg-transparent flex items-end justify-center gap-3 pb-4 pt-6">
         {[
           { h: '36%', c: 'bg-slate-300', d: 0 },
           { h: '58%', c: 'bg-[#93c5fd]', d: 0.1 },
@@ -951,7 +951,7 @@ const DataRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === 'line') {
     return (
-      <div className="h-full w-full bg-[#ffffff] flex items-center justify-center px-5">
+      <div className="h-full w-full bg-transparent flex items-center justify-center px-5">
         <svg viewBox="0 0 200 80" className="w-full h-24 overflow-visible">
           <motion.path
             d="M 8 68 L 52 54 L 96 60 L 142 26 L 190 12"
@@ -969,7 +969,7 @@ const DataRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === 'ring') {
     return (
-      <div className="h-full w-full bg-[#ffffff] flex items-center justify-center relative">
+      <div className="h-full w-full bg-transparent flex items-center justify-center relative">
         <svg viewBox="0 0 80 80" className="h-24 w-24 -rotate-90">
           <circle cx="40" cy="40" r="30" fill="none" stroke="#e2e8f0" strokeWidth="8" />
           <motion.circle
@@ -1012,7 +1012,7 @@ const DataRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === 'timeline') {
     return (
-      <div className="h-full w-full bg-[#ffffff] flex items-center justify-center px-6">
+      <div className="h-full w-full bg-transparent flex items-center justify-center px-6">
         <div className="relative w-full flex items-center justify-between">
           <motion.div
             animate={{ scaleX: [0, 1, 1, 0] }}
@@ -1057,7 +1057,7 @@ const DataRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   if (variant === 'rank') {
     const flipped = step % 2 === 1;
     return (
-      <div className="h-full w-full bg-[#f8fafc] flex flex-col justify-center gap-2 px-6">
+      <div className="h-full w-full bg-transparent flex flex-col justify-center gap-2 px-6">
         <motion.div
           animate={{ y: flipped ? 34 : 0 }}
           transition={{ type: 'spring', stiffness: 320, damping: 24 }}
@@ -1079,7 +1079,7 @@ const DataRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === 'table') {
     return (
-      <div className="h-full w-full bg-[#ffffff] flex items-center justify-center gap-3 px-4">
+      <div className="h-full w-full bg-transparent flex items-center justify-center gap-3 px-4">
         <div className="flex-1 rounded-xl bg-slate-100 p-2.5 space-y-1 text-center">
           <div className="text-[10px] text-slate-500 font-bold">Manual</div>
           <div className="text-rose-500 font-black text-sm">✗ Slow</div>
@@ -1100,7 +1100,7 @@ const DataRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   // Countdown 3-2-1
   const n = 3 - (step % 3);
   return (
-    <div className="h-full w-full bg-[#ffffff] flex items-center justify-center">
+    <div className="h-full w-full bg-transparent flex items-center justify-center">
       <motion.div
         key={n}
         initial={{ scale: 1.8, opacity: 0.4 }}
@@ -1139,7 +1139,7 @@ const CalloutRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === 'circle') {
     return (
-      <div className="h-full w-full bg-[#ffffff] flex items-center justify-center relative">
+      <div className="h-full w-full bg-transparent flex items-center justify-center relative">
         <span className="text-base font-black text-[#0f172a]">Key Metric</span>
         <svg viewBox="0 0 180 64" className="absolute w-44 h-16">
           <motion.ellipse
@@ -1160,7 +1160,7 @@ const CalloutRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === 'arrow') {
     return (
-      <div className="h-full w-full bg-[#f8fafc] flex items-center justify-center gap-3">
+      <div className="h-full w-full bg-transparent flex items-center justify-center gap-3">
         <motion.div
           animate={{ x: [-6, 6, -6] }}
           transition={{ duration: 0.9, repeat: Infinity }}
@@ -1178,7 +1178,7 @@ const CalloutRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === 'loupe') {
     return (
-      <div className="h-full w-full bg-[#f1f5f9] flex items-center justify-center relative overflow-hidden">
+      <div className="h-full w-full bg-transparent flex items-center justify-center relative overflow-hidden">
         <span className="text-xs font-mono text-slate-400 tracking-widest">DETAIL · 2026 · DATA</span>
         <motion.div
           animate={{ x: [-55, 55, -55] }}
@@ -1206,7 +1206,7 @@ const CalloutRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === 'sticky') {
     return (
-      <div className="h-full w-full bg-[#f8fafc] flex items-center justify-center">
+      <div className="h-full w-full bg-transparent flex items-center justify-center">
         <motion.div
           animate={{ y: [-50, 0, 0, -50], rotate: [-12, -4, -4, -12] }}
           transition={{ duration: 2.6, times: [0, 0.3, 0.8, 1], ease: [0.16, 1, 0.3, 1], repeat: Infinity }}
@@ -1220,7 +1220,7 @@ const CalloutRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === 'receipt') {
     return (
-      <div className="h-full w-full bg-[#f1f5f9] flex flex-col items-center justify-center gap-1.5 px-5">
+      <div className="h-full w-full bg-transparent flex flex-col items-center justify-center gap-1.5 px-5">
         <div className="w-full h-3 rounded bg-slate-200 blur-[1px]" />
         <motion.div
           animate={{ scale: [0.94, 1.08, 1.08, 0.94] }}
@@ -1266,7 +1266,7 @@ const CalloutRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   // Checklist 3 items
   return (
-    <div className="h-full w-full bg-[#ffffff] flex flex-col justify-center gap-1.5 px-6">
+    <div className="h-full w-full bg-transparent flex flex-col justify-center gap-1.5 px-6">
       {['1. Pick a preset', '2. Copy AI recipe', '3. Ship in 3 mins'].map((item, i) => (
         <motion.div
           key={item}
@@ -1298,7 +1298,7 @@ const UiPopupRenderer: React.FC<{ variant: string }> = ({ variant }) => {
 
   if (variant === 'ios') {
     return (
-      <div className="h-full w-full bg-[#f1f5f9] flex items-start justify-center pt-5 overflow-hidden">
+      <div className="h-full w-full bg-transparent flex items-start justify-center pt-5 overflow-hidden">
         <motion.div
           animate={{ y: [-75, 0, 0, -75] }}
           transition={{ duration: 2.6, times: [0, 0.28, 0.8, 1], ease: [0.16, 1, 0.3, 1], repeat: Infinity }}
@@ -1318,7 +1318,7 @@ const UiPopupRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   if (variant === 'chat') {
     const phase = tick % 4;
     return (
-      <div className="h-full w-full bg-[#ffffff] flex flex-col justify-center gap-1.5 px-4">
+      <div className="h-full w-full bg-transparent flex flex-col justify-center gap-1.5 px-4">
         <div className="self-start rounded-2xl rounded-bl-sm bg-slate-100 px-3 py-1 text-[11px] text-[#0f172a]">
           How to boost retention?
         </div>
@@ -1337,7 +1337,7 @@ const UiPopupRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === 'tweet') {
     return (
-      <div className="h-full w-full bg-[#f8fafc] flex items-center justify-center px-4">
+      <div className="h-full w-full bg-transparent flex items-center justify-center px-4">
         <div className="w-full rounded-xl bg-white text-[#0b192c] p-3 space-y-1 shadow border border-slate-200">
           <div className="text-[10px] font-bold text-slate-400">@kleangkao · 2m</div>
           <div className="text-xs font-bold leading-snug">
@@ -1359,7 +1359,7 @@ const UiPopupRenderer: React.FC<{ variant: string }> = ({ variant }) => {
     const q = 'best viral caption presets';
     const len = tick % (q.length + 8);
     return (
-      <div className="h-full w-full bg-[#f1f5f9] flex items-center justify-center px-4">
+      <div className="h-full w-full bg-transparent flex items-center justify-center px-4">
         <div className="w-full rounded-full bg-white text-[#0b192c] px-3.5 py-2 flex items-center justify-between shadow border border-slate-200">
           <span className="text-xs font-bold truncate">
             🔍 {q.slice(0, Math.min(len, q.length))}
@@ -1372,7 +1372,7 @@ const UiPopupRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === 'cursor') {
     return (
-      <div className="h-full w-full bg-[#ffffff] flex items-center justify-center relative">
+      <div className="h-full w-full bg-transparent flex items-center justify-center relative">
         <motion.div
           animate={{ scale: [1, 1, 0.9, 1, 1] }}
           transition={{ duration: 2.2, times: [0, 0.45, 0.52, 0.6, 1], repeat: Infinity }}
@@ -1392,7 +1392,7 @@ const UiPopupRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === 'comment') {
     return (
-      <div className="h-full w-full bg-[#f8fafc] flex items-center justify-center px-4">
+      <div className="h-full w-full bg-transparent flex items-center justify-center px-4">
         <motion.div
           animate={{ scale: [0.7, 1.04, 1, 0.7] }}
           transition={{ duration: 2.5, times: [0, 0.28, 0.8, 1], repeat: Infinity }}
@@ -1406,7 +1406,7 @@ const UiPopupRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === 'stars') {
     return (
-      <div className="h-full w-full bg-[#ffffff] flex flex-col items-center justify-center gap-1.5">
+      <div className="h-full w-full bg-transparent flex flex-col items-center justify-center gap-1.5">
         <div className="flex gap-1">
           {[0, 1, 2, 3, 4].map((i) => (
             <motion.span
@@ -1425,7 +1425,7 @@ const UiPopupRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === 'browser') {
     return (
-      <div className="h-full w-full bg-[#f1f5f9] p-3 flex items-center justify-center">
+      <div className="h-full w-full bg-transparent p-3 flex items-center justify-center">
         <div className="w-full h-full rounded-xl border border-slate-200 bg-white overflow-hidden flex flex-col shadow-sm">
           <div className="h-5 bg-slate-100 px-2 flex items-center gap-1 border-b border-slate-200">
             <span className="h-1.5 w-1.5 rounded-full bg-rose-400" />
@@ -1449,7 +1449,7 @@ const UiPopupRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === 'waveform') {
     return (
-      <div className="h-full w-full bg-[#ffffff] flex items-center justify-center">
+      <div className="h-full w-full bg-transparent flex items-center justify-center">
         <div className="rounded-full bg-[#0b2858] px-5 py-3 flex items-center gap-1.5 h-14 shadow">
           {[0.4, 0.85, 0.55, 1, 0.65, 0.9, 0.5, 0.8, 0.45, 0.75].map((h, i) => (
             <motion.div
@@ -1465,7 +1465,7 @@ const UiPopupRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   // Revenue 3-stack
   return (
-    <div className="h-full w-full bg-[#f8fafc] flex flex-col justify-center gap-1.5 px-5 overflow-hidden">
+    <div className="h-full w-full bg-transparent flex flex-col justify-center gap-1.5 px-5 overflow-hidden">
       {['+$129 · Pro Pack', '+$249 · Team Kit', '+$49 · Starter'].map((t, i) => (
         <motion.div
           key={t}
@@ -1529,7 +1529,7 @@ const CameraRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === 'orbit') {
     return (
-      <div className="h-full w-full bg-[#f8fafc] flex items-center justify-center" style={{ perspective: 500 }}>
+      <div className="h-full w-full bg-transparent flex items-center justify-center" style={{ perspective: 500 }}>
         <motion.div
           animate={{ rotateY: [-22, 22, -22] }}
           transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
@@ -1619,7 +1619,7 @@ const FramingRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === 'split50v') {
     return (
-      <div className="h-full w-full bg-[#ffffff] flex flex-col">
+      <div className="h-full w-full bg-transparent flex flex-col">
         <div className="flex-1 bg-[#dbeafe] flex items-center justify-center text-xs font-black text-[#0b2858]">
           TOP: B-ROLL
         </div>
@@ -1631,7 +1631,7 @@ const FramingRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === 'podcast') {
     return (
-      <div className="h-full w-full bg-[#f8fafc] grid grid-cols-2 gap-1.5 p-2">
+      <div className="h-full w-full bg-transparent grid grid-cols-2 gap-1.5 p-2">
         <motion.div
           animate={{ borderColor: ['#2563eb', '#cbd5e1', '#2563eb'] }}
           transition={{ duration: 2.4, repeat: Infinity }}
@@ -1665,7 +1665,7 @@ const FramingRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === 'triptych') {
     return (
-      <div className="h-full w-full bg-[#ffffff] grid grid-cols-3 gap-1.5 p-2 overflow-hidden">
+      <div className="h-full w-full bg-transparent grid grid-cols-3 gap-1.5 p-2 overflow-hidden">
         {['01', '02', '03'].map((n, i) => (
           <motion.div
             key={n}
@@ -1681,7 +1681,7 @@ const FramingRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === 'lframe') {
     return (
-      <div className="h-full w-full bg-[#ffffff] flex p-2 gap-1.5 overflow-hidden">
+      <div className="h-full w-full bg-transparent flex p-2 gap-1.5 overflow-hidden">
         <motion.div
           animate={{ width: ['100%', '66%', '66%', '100%'] }}
           transition={{ duration: 2.8, times: [0, 0.35, 0.8, 1], repeat: Infinity }}
@@ -1715,7 +1715,7 @@ const FramingRenderer: React.FC<{ variant: string }> = ({ variant }) => {
 const OverlayRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   if (variant === 'progress') {
     return (
-      <div className="h-full w-full bg-[#ffffff] flex flex-col justify-between p-3">
+      <div className="h-full w-full bg-transparent flex flex-col justify-between p-3">
         <div className="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
           <motion.div
             animate={{ width: ['0%', '100%'] }}
@@ -1730,7 +1730,7 @@ const OverlayRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === 'chapters') {
     return (
-      <div className="h-full w-full bg-[#ffffff] flex flex-col justify-center gap-2 px-4">
+      <div className="h-full w-full bg-transparent flex flex-col justify-center gap-2 px-4">
         <div className="grid grid-cols-3 gap-1.5">
           {['1. Hook', '2. Craft', '3. Recap'].map((c, i) => (
             <div key={c} className="space-y-1">
@@ -1750,7 +1750,7 @@ const OverlayRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === 'cta') {
     return (
-      <div className="h-full w-full bg-[#f8fafc] flex items-center justify-center">
+      <div className="h-full w-full bg-transparent flex items-center justify-center">
         <motion.div
           animate={{ scale: [1, 1.05, 1] }}
           transition={{ duration: 2, repeat: Infinity }}
@@ -1795,7 +1795,7 @@ const OverlayRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   if (variant === 'aurora') {
     return (
-      <div className="relative h-full w-full bg-[#f8fafc] overflow-hidden flex items-center justify-center">
+      <div className="relative h-full w-full bg-transparent overflow-hidden flex items-center justify-center">
         <motion.div
           animate={{ x: [-30, 30, -30], y: [-15, 15, -15] }}
           transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
@@ -1837,7 +1837,7 @@ const OverlayRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   }
   // End screen outro
   return (
-    <div className="h-full w-full bg-[#f8fafc] flex items-center justify-center gap-2.5 px-4">
+    <div className="h-full w-full bg-transparent flex items-center justify-center gap-2.5 px-4">
       <motion.div
         animate={{ scale: [0.7, 1, 1, 0.7] }}
         transition={{ duration: 2.6, times: [0, 0.25, 0.8, 1], repeat: Infinity }}

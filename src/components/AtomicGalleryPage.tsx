@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Star, Search, Flame, Copy, Check, ArrowRight, ChevronDown } from 'lucide-react';
+import { Heart, Search, Flame, Copy, Check, ArrowRight, ChevronDown } from 'lucide-react';
 import {
   ATOMIC_MOTIONS,
   ATOMIC_GROUP_META,
@@ -129,14 +129,14 @@ export const AtomicGalleryPage: React.FC<AtomicGalleryPageProps> = ({
                   <button
                     type="button"
                     onClick={() => onToggleStar(item.id)}
-                    title={isStarred ? 'เอาดาวออก' : 'ติดดาวเก็บใส่หม้อปรุง'}
+                    title={isStarred ? 'เอาหัวใจออก' : 'กดถูกใจเก็บใส่หม้อปรุง'}
                     className={`absolute top-2.5 right-2.5 z-20 flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-sm transition cursor-pointer ${
                       isStarred
-                        ? 'bg-[#fde047] text-[#0b192c] border-transparent shadow'
+                        ? 'bg-rose-500 text-white border-rose-400 shadow'
                         : 'bg-black/45 text-white/75 border-white/20 hover:text-white'
                     }`}
                   >
-                    <Star className={`h-4 w-4 ${isStarred ? 'fill-current' : ''}`} />
+                    <Heart className={`h-4 w-4 ${isStarred ? 'fill-current' : ''}`} />
                   </button>
                 </ViewportStage>
 
@@ -205,8 +205,8 @@ export const AtomicGalleryPage: React.FC<AtomicGalleryPageProps> = ({
             onClick={onOpenMixingPot}
             className="inline-flex items-center gap-2.5 rounded-full bg-[#fde047] hover:bg-[#fef08a] text-[#0b192c] px-6 py-3 text-xs sm:text-sm font-black shadow-[0_14px_36px_rgba(0,0,0,0.45)] cursor-pointer transition hover:scale-105"
           >
-            <Star className="h-4 w-4 fill-current" />
-            <span>ติดดาวไว้ {starredIds.length} ท่า — นำไปใส่หม้อปรุง 1→2→3</span>
+            <Heart className="h-4 w-4 fill-current text-rose-500" />
+            <span>ถูกใจไว้ {starredIds.length} ท่า — นำไปใส่หม้อปรุง 1→2→3</span>
             <ArrowRight className="h-4 w-4" />
           </button>
         </div>

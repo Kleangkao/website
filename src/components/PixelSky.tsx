@@ -312,10 +312,8 @@ export const PixelSky: React.FC<PixelSkyProps> = ({ palette }) => {
             <PixelCloud key={`near-${i}`} cloud={c} fill={cloudFill} shade={cloudShade} isNightish={isNightish} />
           ))}
         </div>
-      </div>
 
-      {/* Foreground Close Clouds (z-20, 0.85x scroll speed passing near edges) */}
-      <div className="pointer-events-none fixed inset-0 z-20 overflow-hidden">
+        {/* Closest Parallax Clouds (0.85x scroll speed, strictly behind main content at z-0) */}
         <div
           className="absolute inset-0"
           style={{ transform: `translate3d(0px, ${-scrollY * 0.85}px, 0px)` }}

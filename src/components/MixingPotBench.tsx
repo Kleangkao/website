@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Star,
+  Heart,
   Plus,
   X,
   Play,
@@ -157,14 +157,14 @@ export const MixingPotBench: React.FC<MixingPotBenchProps> = ({
           onClick={onGoToGallery}
           className="inline-flex items-center gap-1.5 text-xs font-semibold underline underline-offset-2 opacity-80 hover:opacity-100 cursor-pointer"
         >
-          <Star className="h-3.5 w-3.5 text-amber-400 fill-amber-400" />
-          ไปเลือกติดดาวเพิ่มในคลังท่าเดี่ยว ({starredIds.length})
+          <Heart className="h-3.5 w-3.5 text-rose-500 fill-rose-500" />
+          ไปเลือกถูกใจเพิ่มในคลังท่าเดี่ยว ({starredIds.length})
         </button>
       </div>
 
       {/* 3-COLUMN ALCHEMY BENCH (1: Ingredients | 2: Mixing Pot | 3: Live Result) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* COLUMN 1 (4 cols): Ingredients / Starred Motions */}
+        {/* COLUMN 1 (4 cols): Ingredients / Liked Motions */}
         <div
           className={`lg:col-span-4 rounded-2xl p-3.5 border flex flex-col gap-3 ${
             isLight ? 'bg-white/70 border-[#0b2858]/12' : 'bg-black/25 border-white/12'
@@ -180,7 +180,7 @@ export const MixingPotBench: React.FC<MixingPotBenchProps> = ({
                   sourceFilter === 'starred' ? 'bg-[#0b2858] text-white' : 'opacity-70'
                 }`}
               >
-                ⭐ ดาว ({starredIds.length})
+                ❤️ ถูกใจ ({starredIds.length})
               </button>
               <button
                 type="button"
