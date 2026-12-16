@@ -25,6 +25,8 @@ import {
 } from '../data/masterPresets';
 import { PresetLiveRenderer } from './PresetLiveRenderer';
 import { ViewportStage } from './ViewportStage';
+import { ATOMIC_MOTIONS } from '../data/atomicMotions';
+import { buildRecipeExport, type ExportFormat } from '../utils/recipeExport';
 
 interface PresetGallerySectionProps {
   palette: SkyPalette;
@@ -81,6 +83,7 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
   const [visibleCount, setVisibleCount] = useState(24);
   const [selectedPreset, setSelectedPreset] = useState<MasterPreset | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [exportFormat, setExportFormat] = useState<ExportFormat>('prompt');
 
   useEffect(() => {
     if (!externalPresetId) return;
@@ -478,20 +481,78 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
                   </div>
                 </div>
 
-                <div className="space-y-1.5">
-                  <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
-                    AI Agent Recipe
-                  </div>
-                  <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 font-mono text-[11px] text-slate-700 leading-relaxed">
-                    {selectedPreset.agentRecipe}
-                  </div>
-                </div>
+                {(() => {
+                  const ids = getPresetAtomicIds(selectedPreset);
+                  const items = ids
+                    .map((id) => ATOMIC_MOTIONS.find((m) => m.id === id))
+                    .filter((x): x is (typeof ATOMIC_MOTIONS)[number] => Boolean(x));
+                  const exportMap = buildRecipeExport({
+                    title: selectedPreset.name,
+                    subject: selectedPreset.category === 'subtitle' || selectedPreset.category === 'title' ? 'subtitle' : 'insert',
+                    aspect: selectedPreset.aspect === 'both' ? '9:16 · 16:9' : selectedPreset.aspect,
+                    items,
+                    sfx: selectedPreset.studioCombo?.sfx ?? 'pop',
+                    extraNotes: selectedPreset.agentRecipe,
+                  });
+                  const activeText = exportMap[exportFormat];
+
+                  return (
+                    <>
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                            AI Export Format
+                          </span>
+                          <div className="inline-flex rounded-lg bg-slate-100 p-0.5 text-[10px] font-bold">
+                            {(
+                              [
+                                { id: 'prompt', label: 'Prompt' },
+                                { id: 'skill', label: 'SKILL.md' },
+                                { id: 'code', label: 'Code' },
+                              ] as const
+                            ).map((tab) => (
+                              <button
+                                key={tab.id}
+                                type="button"
+                                onClick={() => setExportFormat(tab.id)}
+                                className={`rounded-md px-2 py-0.5 cursor-pointer transition ${
+                                  exportFormat === tab.id
+                                    ? 'bg-[#0b2858] text-white'
+                                    : 'text-slate-600 hover:text-slate-900'
+                                }`}
+                              >
+                                {tab.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 font-mono text-[11px] text-slate-700 leading-relaxed whitespace-pre-wrap max-h-[120px] overflow-y-auto">
+                          {activeText}
+                        </div>
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
 
               <div className="space-y-2 pt-2 border-t border-slate-200">
                 <button
                   type="button"
-                  onClick={() => handleCopy(selectedPreset.id, selectedPreset.agentRecipe)}
+                  onClick={() => {
+                    const ids = getPresetAtomicIds(selectedPreset);
+                    const items = ids
+                      .map((id) => ATOMIC_MOTIONS.find((m) => m.id === id))
+                      .filter((x): x is (typeof ATOMIC_MOTIONS)[number] => Boolean(x));
+                    const exportMap = buildRecipeExport({
+                      title: selectedPreset.name,
+                      subject: selectedPreset.category === 'subtitle' || selectedPreset.category === 'title' ? 'subtitle' : 'insert',
+                      aspect: selectedPreset.aspect === 'both' ? '9:16 · 16:9' : selectedPreset.aspect,
+                      items,
+                      sfx: selectedPreset.studioCombo?.sfx ?? 'pop',
+                      extraNotes: selectedPreset.agentRecipe,
+                    });
+                    handleCopy(selectedPreset.id, exportMap[exportFormat]);
+                  }}
                   className={`w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition cursor-pointer ${
                     copiedId === selectedPreset.id
                       ? 'bg-emerald-500 text-white'
@@ -501,12 +562,12 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
                   {copiedId === selectedPreset.id ? (
                     <>
                       <Check className="h-4 w-4" />
-                      <span>Copied AI Recipe!</span>
+                      <span>Copied {exportFormat.toUpperCase()}!</span>
                     </>
                   ) : (
                     <>
                       <Copy className="h-4 w-4" />
-                      <span>Copy AI Agent Recipe</span>
+                      <span>Copy {exportFormat === 'prompt' ? 'AI Prompt' : exportFormat === 'skill' ? 'Agent SKILL.md' : 'Framer Code'}</span>
                     </>
                   )}
                 </button>
