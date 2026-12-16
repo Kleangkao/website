@@ -44,7 +44,7 @@ function loadStarredIds(): string[] {
 
 export function App() {
   const [activeTab, setActiveTab] = useState<PageTab>('home');
-  const [studioView, setStudioView] = useState<'presets' | 'pot'>('presets');
+  const [studioView, setStudioView] = useState<'presets' | 'pot'>('pot');
   const [starredIds, setStarredIds] = useState<string[]>(() => loadStarredIds());
   const [manualHour, setManualHour] = useState<number | null>(null);
   const [liveHour, setLiveHour] = useState<number>(() => getLocalDecimalHour());
@@ -248,21 +248,9 @@ export function App() {
 
         {activeTab === 'studio' && (
           <div className="pt-6">
-            {/* Segmented Mode Switch: Studio Presets vs Mixing Pot 1→2→3 */}
+            {/* Segmented Mode Switch: Mixing Pot 1→2→3 vs Style & Frame */}
             <div className="mx-auto max-w-[1160px] px-4 sm:px-6 flex justify-center">
               <div className="inline-flex items-center gap-1 rounded-full bg-[#0b2858]/80 backdrop-blur-md border border-white/15 p-1.5 shadow-lg">
-                <button
-                  type="button"
-                  onClick={() => setStudioView('presets')}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition cursor-pointer ${
-                    studioView === 'presets'
-                      ? 'bg-white text-[#0b2858] shadow-sm'
-                      : 'text-white/80 hover:text-white'
-                  }`}
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>Studio Presets (32)</span>
-                </button>
                 <button
                   type="button"
                   onClick={() => setStudioView('pot')}
@@ -285,6 +273,18 @@ export function App() {
                       ❤️ {starredIds.length}
                     </span>
                   )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStudioView('presets')}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition cursor-pointer ${
+                    studioView === 'presets'
+                      ? 'bg-white text-[#0b2858] shadow-sm'
+                      : 'text-white/80 hover:text-white'
+                  }`}
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Style &amp; Frame</span>
                 </button>
               </div>
             </div>
