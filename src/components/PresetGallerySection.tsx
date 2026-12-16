@@ -32,7 +32,7 @@ interface PresetGallerySectionProps {
 }
 
 const ASPECT_FILTERS: readonly { id: 'all' | AspectTag; label: string }[] = [
-  { id: 'all', label: 'ทุกสัดส่วน' },
+  { id: 'all', label: 'All' },
   { id: '9:16', label: '9:16' },
   { id: '16:9', label: '16:9' },
 ];
@@ -41,7 +41,6 @@ const ASPECT_FILTERS: readonly { id: 'all' | AspectTag; label: string }[] = [
 function getMasonryHeightClass(preset: MasterPreset, index: number): string {
   if (preset.aspect === '9:16') return 'h-[280px]';
   if (preset.aspect === '16:9') return index % 2 === 0 ? 'h-[176px]' : 'h-[196px]';
-  // 'both' alternates between square-ish and tall portrait for natural masonry flow
   const pattern = ['h-[210px]', 'h-[256px]', 'h-[188px]', 'h-[236px]'];
   return pattern[index % pattern.length] ?? 'h-[210px]';
 }
@@ -69,9 +68,8 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
       if (aspectFilter !== 'all' && p.aspect !== aspectFilter && p.aspect !== 'both') return false;
       if (!q) return true;
       return (
-        p.nameTh.toLowerCase().includes(q) ||
-        p.nameEn.toLowerCase().includes(q) ||
-        p.descTh.toLowerCase().includes(q) ||
+        p.name.toLowerCase().includes(q) ||
+        p.desc.toLowerCase().includes(q) ||
         p.agentRecipe.toLowerCase().includes(q) ||
         p.anatomy.some((a) => a.toLowerCase().includes(q))
       );
@@ -142,7 +140,7 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
                         ? 'bg-[#0b2858] text-white shadow-sm'
                         : isLight
                           ? 'text-[#0b2858]/75 hover:bg-white/70 hover:text-[#0b2858]'
-                          : 'text-white/70 hover:bg-white/10 hover:text-white'
+                          : 'text-white/75 hover:bg-white/10 hover:text-white'
                     }`}
                   >
                     {tab.label}
@@ -176,10 +174,10 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="ค้นหาสไตล์..."
+                placeholder="Search presets..."
                 className={`w-full rounded-full pl-8 pr-3 py-1.5 text-xs outline-none border ${
                   isLight
-                    ? 'bg-white/90 border-[#0b2858]/15 text-[#0b2858] placeholder:text-[#0b2858]/45'
+                    ? 'bg-white/95 border-[#0b2858]/15 text-[#0b2858] placeholder:text-[#0b2858]/45'
                     : 'bg-black/25 border-white/15 text-white placeholder:text-white/45'
                 }`}
               />
@@ -187,39 +185,40 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
           </div>
         </div>
 
-        {/* Pure Visual Masonry Wall (Zero text clutter — click any tile to inspect!) */}
+        {/* Pure Visual Masonry Wall (Bright white/adaptive cards that harmonize with every sky phase!) */}
         <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-3.5 space-y-3.5">
           {showItems.map((preset, index) => (
             <button
               key={preset.id}
               type="button"
               onClick={() => setSelectedPreset(preset)}
-              className={`group relative block w-full text-left break-inside-avoid rounded-[18px] overflow-hidden border border-white/12 bg-[#071734] shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:border-[#8dc9f6]/60 cursor-pointer ${getMasonryHeightClass(
-                preset,
-                index
-              )}`}
+              className={`group relative block w-full text-left break-inside-avoid rounded-[18px] overflow-hidden border bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl cursor-pointer ${
+                isLight
+                  ? 'border-[#0b2858]/10 hover:border-[#0b2858]/30'
+                  : 'border-white/20 hover:border-[#8dc9f6]'
+              } ${getMasonryHeightClass(preset, index)}`}
             >
               <ViewportStage className="h-full w-full">
                 <PresetLiveRenderer preset={preset} />
               </ViewportStage>
 
-              {/* Subtle Hover Scrim (ChatGPT Images style: clean by default, reveals title on hover) */}
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-between p-3">
+              {/* Subtle Hover Scrim */}
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b2858]/90 via-[#0b2858]/15 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col justify-between p-3">
                 <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-black/60 backdrop-blur-sm border border-white/15 px-2.5 py-0.5 text-[10px] font-bold text-white">
+                  <span className="rounded-full bg-[#0b2858]/80 backdrop-blur-sm border border-white/20 px-2.5 py-0.5 text-[10px] font-bold text-white">
                     {preset.badge}
                   </span>
-                  <span className="rounded-md bg-black/60 backdrop-blur-sm border border-white/15 px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#8dc9f6]">
+                  <span className="rounded-md bg-[#0b2858]/80 backdrop-blur-sm border border-white/20 px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#8dc9f6]">
                     {preset.aspect === 'both' ? '9:16 · 16:9' : preset.aspect}
                   </span>
                 </div>
 
                 <div className="space-y-0.5">
                   <div className="text-xs font-bold text-white leading-snug line-clamp-1">
-                    {preset.nameTh}
+                    {preset.name}
                   </div>
                   <div className="text-[10px] text-[#8dc9f6] font-semibold">
-                    คลิกเพื่อดูสูตร & ปรับสไตล์ →
+                    Click to inspect & edit style →
                   </div>
                 </div>
               </div>
@@ -240,7 +239,7 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
               }`}
             >
               <ChevronDown className="h-4 w-4" />
-              <span>โหลดเพิ่มอีก 24 สูตร (เหลือ {remaining})</span>
+              <span>Load 24 more ({remaining} left)</span>
             </button>
           </div>
         )}
@@ -254,7 +253,7 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
           }`}
         >
           <div className="text-xs font-medium opacity-85">
-            กดที่การ์ดใดก็ได้เพื่อดูสูตร Motion ข้างใน หรือเข้าไปผสมเองทีละท่า
+            Click any preset tile to inspect its motion anatomy or mix your own from 81 atomic primitives.
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -266,7 +265,7 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
                   : 'bg-white/10 border-white/15 text-white'
               }`}
             >
-              คลังท่าเดี่ยว (81)
+              81 Atomic Motions
             </button>
             <button
               type="button"
@@ -274,37 +273,37 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
               className="inline-flex items-center gap-1.5 rounded-full bg-[#0b2858] text-white px-4 py-1.5 text-xs font-bold shadow cursor-pointer"
             >
               <Flame className="h-3.5 w-3.5 text-[#fde047]" />
-              <span>หม้อปรุง 1→2→3</span>
+              <span>Mixing Pot 1→2→3</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
       </div>
 
-      {/* === LIGHTBOX INSPECTOR MODAL (Click any card → Shows what's inside + Edit Style) === */}
+      {/* === LIGHTBOX INSPECTOR MODAL (Clean White/Navy Studio Inspector) === */}
       {selectedPreset && (
         <div
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4"
           onClick={() => setSelectedPreset(null)}
         >
           <div
-            className="relative w-full max-w-4xl rounded-[26px] bg-[#0b1f44] border border-white/15 text-white shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12"
+            className="relative w-full max-w-4xl rounded-[26px] bg-white border border-slate-200 text-[#0f172a] shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Close & Prev/Next Controls */}
+            {/* Close */}
             <button
               type="button"
               onClick={() => setSelectedPreset(null)}
-              className="absolute top-3.5 right-3.5 z-30 h-9 w-9 rounded-full bg-black/50 hover:bg-black/75 border border-white/15 flex items-center justify-center text-white cursor-pointer"
-              aria-label="ปิดหน้าต่าง"
+              className="absolute top-3.5 right-3.5 z-30 h-9 w-9 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 flex items-center justify-center text-slate-700 cursor-pointer"
+              aria-label="Close modal"
             >
               <X className="h-4 w-4" />
             </button>
 
             {/* Left: Large Live Stage */}
-            <div className="md:col-span-7 relative bg-[#061229] flex items-center justify-center p-6 min-h-[300px] sm:min-h-[380px]">
+            <div className="md:col-span-7 relative bg-[#f1f5f9] flex items-center justify-center p-6 min-h-[300px] sm:min-h-[380px]">
               <div
-                className={`relative overflow-hidden rounded-2xl border border-white/15 shadow-2xl ${
+                className={`relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl ${
                   selectedPreset.aspect === '9:16'
                     ? 'w-[210px] h-[340px]'
                     : 'w-full max-w-[440px] h-[250px]'
@@ -313,56 +312,57 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
                 <PresetLiveRenderer preset={selectedPreset} />
               </div>
 
-              {/* Prev / Next Overlay Buttons */}
+              {/* Prev / Next */}
               <button
                 type="button"
                 onClick={() => navigateModal(-1)}
-                className="absolute left-3 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-black/45 hover:bg-black/75 border border-white/15 flex items-center justify-center text-white cursor-pointer"
-                aria-label="สูตรก่อนหน้า"
+                className="absolute left-3 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-white/90 hover:bg-white border border-slate-200 flex items-center justify-center text-slate-700 shadow cursor-pointer"
+                aria-label="Previous preset"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
               <button
                 type="button"
                 onClick={() => navigateModal(1)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-black/45 hover:bg-black/75 border border-white/15 flex items-center justify-center text-white cursor-pointer"
-                aria-label="สูตรถัดไป"
+                className="absolute right-3 top-1/2 -translate-y-1/2 h-9 w-9 rounded-full bg-white/90 hover:bg-white border border-slate-200 flex items-center justify-center text-slate-700 shadow cursor-pointer"
+                aria-label="Next preset"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>
 
             {/* Right: Breakdown, Anatomy, Copy & Edit Style */}
-            <div className="md:col-span-5 p-6 flex flex-col justify-between gap-5 border-t md:border-t-0 md:border-l border-white/10">
+            <div className="md:col-span-5 p-6 flex flex-col justify-between gap-5 border-t md:border-t-0 md:border-l border-slate-200">
               <div className="space-y-4">
                 <div className="flex items-center gap-2 pr-8">
-                  <span className="rounded-full bg-[#8dc9f6]/20 border border-[#8dc9f6]/40 px-2.5 py-0.5 text-[10px] font-bold text-[#8dc9f6]">
+                  <span className="rounded-full bg-[#0b2858]/10 px-2.5 py-0.5 text-[10px] font-bold text-[#0b2858]">
                     {selectedPreset.badge}
                   </span>
-                  <span className="rounded-md bg-white/10 px-2 py-0.5 font-mono text-[10px] text-white/80">
+                  <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[10px] text-slate-600">
                     {selectedPreset.aspect === 'both' ? '9:16 · 16:9' : selectedPreset.aspect}
                   </span>
                 </div>
 
                 <div className="space-y-1">
-                  <h3 className="text-xl font-bold leading-snug">{selectedPreset.nameTh}</h3>
-                  <div className="font-mono text-xs text-[#8dc9f6]">{selectedPreset.nameEn}</div>
-                  <p className="text-xs text-[#c7dcf2] leading-relaxed pt-1">
-                    {selectedPreset.descTh}
+                  <h3 className="text-xl font-bold leading-snug text-[#0f172a]">
+                    {selectedPreset.name}
+                  </h3>
+                  <p className="text-xs text-slate-600 leading-relaxed pt-1">
+                    {selectedPreset.desc}
                   </p>
                 </div>
 
                 {/* Anatomy Breakdown */}
                 <div className="space-y-1.5">
-                  <div className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-white/60">
-                    <Sparkles className="h-3 w-3 text-[#fde047]" />
-                    <span>ส่วนประกอบ Motion ข้างใน</span>
+                  <div className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                    <Sparkles className="h-3 w-3 text-[#2563eb]" />
+                    <span>Motion Anatomy</span>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {selectedPreset.anatomy.map((tag) => (
                       <span
                         key={tag}
-                        className="rounded-lg bg-white/10 border border-white/10 px-2.5 py-1 font-mono text-[11px] text-[#fde047]"
+                        className="rounded-lg bg-slate-100 border border-slate-200 px-2.5 py-1 font-mono text-[11px] font-semibold text-[#0b2858]"
                       >
                         {tag}
                       </span>
@@ -372,35 +372,35 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
 
                 {/* Exact AI Agent Recipe Box */}
                 <div className="space-y-1.5">
-                  <div className="font-mono text-[10px] uppercase tracking-wider text-white/60">
-                    ชื่อเอฟเฟกต์สำหรับสั่ง AI Agent
+                  <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                    AI Agent Recipe
                   </div>
-                  <div className="rounded-xl bg-black/35 border border-white/10 p-3 font-mono text-[11px] text-[#cfe6ff] leading-relaxed">
+                  <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 font-mono text-[11px] text-slate-700 leading-relaxed">
                     {selectedPreset.agentRecipe}
                   </div>
                 </div>
               </div>
 
               {/* Action Buttons */}
-              <div className="space-y-2 pt-2 border-t border-white/10">
+              <div className="space-y-2 pt-2 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={() => handleCopy(selectedPreset.id, selectedPreset.agentRecipe)}
                   className={`w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition cursor-pointer ${
                     copiedId === selectedPreset.id
                       ? 'bg-emerald-500 text-white'
-                      : 'bg-[#fde047] hover:bg-[#fef08a] text-[#0b192c]'
+                      : 'bg-[#0b2858] hover:bg-[#133b7a] text-white'
                   }`}
                 >
                   {copiedId === selectedPreset.id ? (
                     <>
                       <Check className="h-4 w-4" />
-                      <span>คัดลอกชื่อบอก AI แล้ว!</span>
+                      <span>Copied AI Recipe!</span>
                     </>
                   ) : (
                     <>
                       <Copy className="h-4 w-4" />
-                      <span>คัดลอกชื่อสูตรนี้ไปบอก AI</span>
+                      <span>Copy AI Agent Recipe</span>
                     </>
                   )}
                 </button>
@@ -416,10 +416,10 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
                       onOpenStudioPot();
                     }
                   }}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 px-4 py-2.5 text-xs font-bold text-white transition cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 px-4 py-2.5 text-xs font-bold text-[#0f172a] transition cursor-pointer"
                 >
-                  <Sliders className="h-4 w-4 text-[#8dc9f6]" />
-                  <span>Edit Style · ปรับฟอนต์ สี เสียงใน Studio</span>
+                  <Sliders className="h-4 w-4 text-[#2563eb]" />
+                  <span>Edit Style in Studio</span>
                 </button>
               </div>
             </div>
