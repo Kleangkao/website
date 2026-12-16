@@ -15,48 +15,59 @@ const MILESTONES: readonly Milestone[] = [
   {
     step: '01',
     status: 'done',
-    badge: 'เสร็จแล้ว',
-    title: 'โครงสร้างเว็บและท้องฟ้า 24 ชม.',
-    desc: 'วางระบบสี 4 โทนตามเวลาจริง (ฟ้าสาง ส้ม-เหลือง น้ำเงินเข้ม) พร้อมเมฆพิกเซล พระอาทิตย์ พระจันทร์ และวงล้อการ์ด 3D',
-    items: ['ท้องฟ้าเปลี่ยนอัตโนมัติตามเวลาเครื่อง', 'วงล้อ 3D ลากหมุนและคลิกเลือกท่าได้', 'แยกหมวดซับไตเติ้ลและ Insert ภาพ'],
+    badge: 'Shipped',
+    title: '24h Atmospheric Sky & Visual Masonry',
+    desc: 'Real-time 24h sky interpolation (Dawn, Sunlit Midday, Midnight), 3D interactive card wheel, and ChatGPT Images-style Visual Masonry with 100 live presets.',
+    items: [
+      '100 curated presets across 10 video categories',
+      '81 zero-slop atomic motion primitives',
+      '60fps ViewportStage + frosted glass cards',
+    ],
   },
   {
     step: '02',
     status: 'current',
-    badge: 'กำลังทำอยู่',
-    title: 'Motion Combo Studio & แชร์ลิงก์',
-    desc: 'ผสมเอฟเฟกต์กี่ท่าก็ได้ในซีนเดียว ปรับฟอนต์ Google สี RGB วนซับ 3 ประโยค เล่นเสียง SFX และส่งลิงก์ให้เพื่อน',
-    items: ['เลือกผสมหลายท่าพร้อมกัน หรือเริ่มจาก 0', 'เชื่อมต่อแหล่งโหลดเสียงฟรี MyInstants', 'คู่มือศัพท์ Motion ภาษาไทยเข้าใจง่าย'],
+    badge: 'In Progress',
+    title: 'Unified Mixing Pot & Preset Breakdown',
+    desc: 'Break down any of the 100 presets into its atomic parts inside the 1→2→3 Mixing Pot, heart ❤️ favorites, and copy exact AI-agent recipes.',
+    items: [
+      'Single source of truth between Presets & Atomics',
+      'Live Web Audio SFX + MyInstants links',
+      '9:16 Vertical & 16:9 Horizontal Safe Zones',
+    ],
   },
   {
     step: '03',
     status: 'upcoming',
-    badge: 'เร็ว ๆ นี้',
-    title: 'AI Prompt Engine & kleangkao.inc Ecosystem',
-    desc: 'ต่อยอดไส้ในของ Prompt สำหรับ Remotion / After Effects เปิดดาวน์โหลดแพ็ก Free & Pro และแยกพอร์ตโฟลิโอ james.kleangkao.inc',
-    items: ['ส่งออก Prompt และโค้ด Remotion / CSS', 'ระบบดาวน์โหลดเทมเพลต Free / Pro', 'Sub-site พอร์ตโฟลิโอ james.kleangkao.inc'],
+    badge: 'Next',
+    title: 'AI Prompt Engine & Skill Export',
+    desc: 'One-click export to Remotion React components, SKILL.md agent instructions, and downloadable creator bundles.',
+    items: [
+      'Remotion & Framer Motion code export',
+      'Ready-to-paste AI Agent SKILL.md packs',
+      'Portfolio sub-site james.kleangkao.inc',
+    ],
   },
 ];
 
 const FAQS = [
   {
-    q: 'ไม่รู้จักชื่อท่า Motion มาก่อน ใช้เว็บนี้ได้ไหม?',
-    a: 'ได้ครับ ออกแบบมาสำหรับคนทั่วไปโดยเฉพาะ ใช้คำภาษาไทยที่เข้าใจง่าย กดผสมแล้วเห็นผลลัพธ์พร้อมเสียงทันที',
+    q: 'Do I need motion design experience to use kleangkao.inc?',
+    a: 'No. Browse live visual previews, click any card to see its exact motion anatomy, and copy the AI recipe directly.',
   },
   {
-    q: 'ทำไมต้องผสมหลายท่าในซีนเดียว?',
-    a: 'งานตัดต่อจริงมักซ้อน 2–3 เอฟเฟกต์พร้อมกัน เช่น สไลด์ขึ้น + เฟดเข้า + ลอยเบา ๆ การลองผสมทีละชั้นช่วยให้เห็นจังหวะก่อนนำไปทำจริง',
+    q: 'Why separate 100 Presets from 81 Atomic Motions?',
+    a: 'Presets give you instant ready-made results. Atomics let you learn each pure building block and combine them freely in the Mixing Pot.',
   },
   {
-    q: 'เสียงประกอบเอาไปใช้ต่อได้ยังไง?',
-    a: 'เสียงบนเวทีใช้สำหรับลองจังหวะจริง และมีลิงก์เชื่อมต่อ MyInstants ให้กดเข้าไปโหลดไฟล์เสียงฟรีมาประกอบงานต่อได้ทันที',
+    q: 'How do I use the copied AI Agent Recipe?',
+    a: 'Paste the recipe name and anatomy tags into your coding or video agent (Cursor, Claude, Remotion) so it builds the exact motion without guessing.',
   },
 ];
 
 export const RoadmapPage: React.FC = () => {
   return (
     <div className="relative min-h-screen bg-[#0b2858] text-[#f6faff] pt-10 pb-20">
-      {/* Finagotchi-style subtle blue dot-grid on deep navy roadmap */}
       <div
         className="pointer-events-none absolute inset-0 opacity-[0.07]"
         style={{
@@ -66,20 +77,18 @@ export const RoadmapPage: React.FC = () => {
       />
 
       <div className="relative z-10 mx-auto max-w-[960px] px-5 space-y-16">
-        {/* Hero */}
         <div className="text-center space-y-4 pt-6">
           <div className="font-mono text-xs uppercase tracking-widest text-[#8dc9f6]">
             kleangkao.inc // Roadmap
           </div>
           <h1 className="text-4xl sm:text-6xl font-medium tracking-[-0.045em] leading-[1.02]">
-            แผนพัฒนา kleangkao.inc
+            Product Roadmap
           </h1>
           <p className="text-sm sm:text-base text-[#c7dcf2] max-w-xl mx-auto">
-            ติดตามว่าฟีเจอร์ไหนพร้อมใช้งานแล้ว กำลังพัฒนาอะไรอยู่ และก้าวต่อไปของคลัง Motion &amp; Video
+            What is live today, what we are refining now, and what is shipping next.
           </p>
         </div>
 
-        {/* Alternating Milestone Timeline */}
         <div className="relative space-y-8">
           <div className="hidden md:block absolute left-1/2 top-0 bottom-0 w-px bg-[#8dc9f6]/25 -translate-x-1/2" />
 
@@ -96,7 +105,6 @@ export const RoadmapPage: React.FC = () => {
                   isRight ? 'md:text-left' : ''
                 }`}
               >
-                {/* Center Node */}
                 <div className="hidden md:flex absolute left-1/2 -translate-x-1/2 h-10 w-10 items-center justify-center rounded-full bg-[#0b2858] border-2 border-[#8dc9f6] text-[#8dc9f6] z-10">
                   {m.status === 'done' ? (
                     <CheckCircle2 className="h-5 w-5" />
@@ -119,21 +127,19 @@ export const RoadmapPage: React.FC = () => {
                             ? 'bg-[#8dc9f6] text-[#0b2858]'
                             : m.status === 'done'
                               ? 'bg-emerald-400/20 text-emerald-300 border border-emerald-400/30'
-                              : 'bg-white/10 text-[#c7dcf2] border border-white/15'
+                              : 'bg-white/10 text-white/70'
                         }`}
                       >
                         {m.badge}
                       </span>
                     </div>
-
-                    <h2 className="text-xl font-bold tracking-tight">{m.title}</h2>
+                    <h2 className="text-xl font-bold">{m.title}</h2>
                     <p className="text-sm text-[#c7dcf2] leading-relaxed">{m.desc}</p>
-
-                    <ul className="space-y-1.5 pt-2 border-t border-white/10 text-xs text-[#e0ebf8]">
-                      {m.items.map((item) => (
-                        <li key={item} className="flex items-center gap-2">
+                    <ul className="space-y-1.5 pt-2 text-xs text-[#cfe6ff]/90">
+                      {m.items.map((it) => (
+                        <li key={it} className="flex items-center gap-2">
                           <span className="h-1.5 w-1.5 rounded-full bg-[#8dc9f6]" />
-                          {item}
+                          {it}
                         </li>
                       ))}
                     </ul>
@@ -144,25 +150,14 @@ export const RoadmapPage: React.FC = () => {
           })}
         </div>
 
-        {/* FAQ Accordion */}
-        <div className="pt-8 border-t border-white/10 grid grid-cols-1 md:grid-cols-12 gap-8">
-          <div className="md:col-span-4 space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-medium tracking-tight">คำถามที่พบบ่อย</h2>
-            <p className="text-sm text-[#c7dcf2]">
-              ข้อมูลสั้น ๆ เกี่ยวกับแนวคิดและการใช้งาน kleangkao.inc
-            </p>
-          </div>
-          <div className="md:col-span-8 divide-y divide-white/12">
-            {FAQS.map((faq) => (
-              <details key={faq.q} name="kleangkao-faq" className="group py-4">
-                <summary className="flex items-center justify-between cursor-pointer list-none font-semibold text-sm sm:text-base">
-                  <span>{faq.q}</span>
-                  <span className="text-[#8dc9f6] font-mono text-lg transition-transform group-open:rotate-45">
-                    +
-                  </span>
-                </summary>
-                <p className="mt-3 text-sm text-[#c7dcf2] leading-relaxed">{faq.a}</p>
-              </details>
+        <div className="space-y-4 pt-8 border-t border-white/10">
+          <h2 className="text-2xl font-bold tracking-tight">Frequently Asked Questions</h2>
+          <div className="divide-y divide-white/10 border-t border-b border-white/10">
+            {FAQS.map((f) => (
+              <div key={f.q} className="py-5 space-y-1.5">
+                <h3 className="font-semibold text-base text-white">{f.q}</h3>
+                <p className="text-sm text-[#c7dcf2] leading-relaxed">{f.a}</p>
+              </div>
             ))}
           </div>
         </div>

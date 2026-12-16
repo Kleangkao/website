@@ -25,18 +25,18 @@ export interface AtomicMotionItem {
   mapsToIdle?: IdleId;
 }
 
-export const ATOMIC_GROUP_META: readonly { id: 'all' | AtomicGroup; labelTh: string }[] = [
-  { id: 'all', labelTh: 'ทั้งหมด (81)' },
-  { id: 'position', labelTh: 'ตำแหน่ง & เลื่อน (6)' },
-  { id: 'scale', labelTh: 'ขนาด & ซูม (6)' },
-  { id: 'rotation', labelTh: 'หมุน & 3D (7)' },
-  { id: 'filter', labelTh: 'โปร่งใส & ฟิลเตอร์ (8)' },
-  { id: 'mask', labelTh: 'ปาดม่าน & Mask (7)' },
-  { id: 'timing', labelTh: 'จังหวะ & เฟรมเรต (9)' },
-  { id: 'text', labelTh: 'ตัวอักษร (10)' },
-  { id: 'loop', labelTh: 'ขยับวน & ดึงสายตา (9)' },
-  { id: 'data', labelTh: 'เส้น SVG & ตัวเลข (9)' },
-  { id: 'camera', labelTh: 'กล้อง & แสง (10)' },
+export const ATOMIC_GROUP_META: readonly { id: 'all' | AtomicGroup; labelTh: string; nameEn: string }[] = [
+  { id: 'all', labelTh: 'ทั้งหมด (81)', nameEn: 'All (81)' },
+  { id: 'position', labelTh: 'ตำแหน่ง & เลื่อน (6)', nameEn: 'Position & Slide (6)' },
+  { id: 'scale', labelTh: 'ขนาด & ซูม (6)', nameEn: 'Scale & Zoom (6)' },
+  { id: 'rotation', labelTh: 'หมุน & 3D (7)', nameEn: 'Rotation & 3D (7)' },
+  { id: 'filter', labelTh: 'โปร่งใส & ฟิลเตอร์ (8)', nameEn: 'Opacity & Filter (8)' },
+  { id: 'mask', labelTh: 'ปาดม่าน & Mask (7)', nameEn: 'Mask & Wipe (7)' },
+  { id: 'timing', labelTh: 'จังหวะ & เฟรมเรต (9)', nameEn: 'Timing & FPS (9)' },
+  { id: 'text', labelTh: 'ตัวอักษร (10)', nameEn: 'Kinetic Text (10)' },
+  { id: 'loop', labelTh: 'ขยับวน & ดึงสายตา (9)', nameEn: 'Loops & Attention (9)' },
+  { id: 'data', labelTh: 'เส้น SVG & ตัวเลข (9)', nameEn: 'SVG & Data (9)' },
+  { id: 'camera', labelTh: 'กล้อง & แสง (10)', nameEn: 'Camera & Light (10)' },
 ];
 
 /** 81 pstack-audited, zero-slop pure atomic motion primitives */

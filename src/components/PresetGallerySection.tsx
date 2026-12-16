@@ -18,6 +18,7 @@ import type { ComboMotionConfig } from '../types/combo';
 import {
   MASTER_PRESETS,
   MASTER_CATEGORY_META,
+  getPresetAtomicIds,
   type MasterPreset,
   type MasterPresetCategory,
   type AspectTag,
@@ -28,6 +29,7 @@ import { ViewportStage } from './ViewportStage';
 interface PresetGallerySectionProps {
   palette: SkyPalette;
   onCustomizePreset: (combo: ComboMotionConfig) => void;
+  onBreakDownInPot: (presetName: string, atomicIds: string[]) => void;
   onOpenStudioPot: () => void;
   onOpenAtomicGallery: () => void;
 }
@@ -63,6 +65,7 @@ function getMasonryHeightClass(preset: MasterPreset, index: number): string {
 export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
   palette,
   onCustomizePreset,
+  onBreakDownInPot,
   onOpenStudioPot,
   onOpenAtomicGallery,
 }) => {
@@ -249,10 +252,10 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
                     setSelectedPreset(preset);
                   }
                 }}
-                className={`group relative block w-full text-left break-inside-avoid rounded-[18px] overflow-hidden border backdrop-blur-md shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl cursor-pointer ${
+                className={`group relative block w-full text-left break-inside-avoid rounded-[18px] overflow-hidden border backdrop-blur-sm shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl cursor-pointer ${
                   isLight
-                    ? 'bg-white/55 border-white/65 hover:bg-white/70 hover:border-white'
-                    : 'bg-white/75 border-white/35 hover:bg-white/88 hover:border-[#8dc9f6]'
+                    ? 'bg-white/42 border-white/55 hover:bg-white/62 hover:border-white'
+                    : 'bg-white/62 border-white/30 hover:bg-white/78 hover:border-[#8dc9f6]'
                 } ${getMasonryHeightClass(preset, index)}`}
               >
                 <ViewportStage className="h-full w-full">
@@ -492,19 +495,31 @@ export const PresetGallerySection: React.FC<PresetGallerySectionProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    const combo = selectedPreset.studioCombo;
+                    const ids = getPresetAtomicIds(selectedPreset);
+                    const title = selectedPreset.name;
                     setSelectedPreset(null);
-                    if (combo) {
-                      onCustomizePreset(combo);
-                    } else {
-                      onOpenStudioPot();
-                    }
+                    onBreakDownInPot(title, ids);
                   }}
                   className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 px-4 py-2.5 text-xs font-bold text-[#0f172a] transition cursor-pointer"
                 >
-                  <Sliders className="h-4 w-4 text-[#2563eb]" />
-                  <span>Edit Style in Studio</span>
+                  <Flame className="h-4 w-4 text-amber-500" />
+                  <span>Break Down in Mixing Pot (1→2→3)</span>
                 </button>
+
+                {selectedPreset.studioCombo && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const combo = selectedPreset.studioCombo;
+                      setSelectedPreset(null);
+                      if (combo) onCustomizePreset(combo);
+                    }}
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 px-4 py-2 text-xs font-bold text-[#0b2858] transition cursor-pointer"
+                  >
+                    <Sliders className="h-3.5 w-3.5 text-[#2563eb]" />
+                    <span>Customize Font, Color & SFX in Studio</span>
+                  </button>
+                )}
               </div>
             </div>
           </div>

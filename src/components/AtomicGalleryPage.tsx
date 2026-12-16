@@ -56,13 +56,13 @@ export const AtomicGalleryPage: React.FC<AtomicGalleryPageProps> = ({
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-white/12">
           <div className="space-y-1.5">
             <div className="font-mono text-xs uppercase tracking-widest text-[#8dc9f6]">
-              Atomic Motion Library · {ATOMIC_MOTIONS.length} ท่าเดี่ยวแท้ · 10 กลุ่ม
+              Atomic Motion Library · {ATOMIC_MOTIONS.length} Pure Primitives · 10 Groups
             </div>
             <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.04em] leading-tight">
-              คลังท่าเดี่ยว — คัดกรองแล้ว 81 กลไกบริสุทธิ์
+              Atomic Motions — 81 Zero-Slop Building Blocks
             </h1>
             <p className="text-sm text-[#c7dcf2] max-w-2xl">
-              ตัดท่าซ้ำทิศทางและตัวปั่นจำนวนออกทั้งหมด เหลือเฉพาะกลไกเดี่ยวที่แตกต่างกันจริง ติดดาว ⭐ ท่าที่ชอบเพื่อส่งเข้าหม้อปรุง 1→2→3 ได้ทันที
+              Every card isolates a single motion mechanism with zero overlapping effects. Heart ❤️ your favorites to mix them in the 1→2→3 Mixing Pot.
             </p>
           </div>
 
@@ -72,7 +72,7 @@ export const AtomicGalleryPage: React.FC<AtomicGalleryPageProps> = ({
             className="inline-flex items-center gap-2 rounded-full bg-[#8dc9f6] hover:bg-[#b2daf9] text-[#0b2858] px-5 py-2.5 text-xs sm:text-sm font-bold shadow-lg cursor-pointer self-start md:self-auto shrink-0"
           >
             <Flame className="h-4 w-4" />
-            เปิดหม้อปรุง ({starredIds.length} ดาว)
+            Open Mixing Pot ({starredIds.length} liked)
             <ArrowRight className="h-4 w-4" />
           </button>
         </div>
@@ -94,7 +94,7 @@ export const AtomicGalleryPage: React.FC<AtomicGalleryPageProps> = ({
                     : 'bg-white/8 text-[#c7dcf2] border-white/12 hover:bg-white/14'
                 }`}
               >
-                {g.labelTh}
+                {g.nameEn ?? g.labelTh}
               </button>
             ))}
           </div>
@@ -105,7 +105,7 @@ export const AtomicGalleryPage: React.FC<AtomicGalleryPageProps> = ({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="ค้นหา เช่น 12fps, Spring, Wipe, SVG, Punch-In..."
+              placeholder="Search e.g. 12fps, Spring, Wipe, SVG, Punch-In..."
               className="w-full rounded-xl bg-black/25 border border-white/15 pl-8 pr-3 py-2 text-xs text-white placeholder:text-white/40 outline-none focus:border-[#8dc9f6]"
             />
           </div>
@@ -120,7 +120,7 @@ export const AtomicGalleryPage: React.FC<AtomicGalleryPageProps> = ({
                 key={item.id}
                 className={`rounded-[20px] overflow-hidden border flex flex-col justify-between transition ${
                   isStarred
-                    ? 'bg-[#113163] border-[#fde047]/70 shadow-[0_12px_32px_rgba(253,224,71,0.14)]'
+                    ? 'bg-[#113163] border-rose-400/70 shadow-[0_12px_32px_rgba(244,63,94,0.14)]'
                     : 'bg-[#102b56]/80 border-white/12 hover:border-white/30'
                 }`}
               >
@@ -129,7 +129,7 @@ export const AtomicGalleryPage: React.FC<AtomicGalleryPageProps> = ({
                   <button
                     type="button"
                     onClick={() => onToggleStar(item.id)}
-                    title={isStarred ? 'เอาหัวใจออก' : 'กดถูกใจเก็บใส่หม้อปรุง'}
+                    title={isStarred ? 'Remove from favorites' : 'Save to Mixing Pot'}
                     className={`absolute top-2.5 right-2.5 z-20 flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-sm transition cursor-pointer ${
                       isStarred
                         ? 'bg-rose-500 text-white border-rose-400 shadow'
@@ -143,12 +143,8 @@ export const AtomicGalleryPage: React.FC<AtomicGalleryPageProps> = ({
                 <div className="p-3.5 space-y-2.5 flex-1 flex flex-col justify-between">
                   <div className="space-y-1">
                     <div className="flex items-baseline justify-between gap-2">
-                      <h3 className="text-sm font-bold text-white leading-snug">{item.nameTh}</h3>
-                      <span className="font-mono text-[10px] text-[#8dc9f6] shrink-0">
-                        {item.nameEn}
-                      </span>
+                      <h3 className="text-sm font-bold text-white leading-snug">{item.nameEn}</h3>
                     </div>
-                    <p className="text-[11px] text-[#c7dcf2]/90 leading-relaxed">{item.descTh}</p>
                   </div>
 
                   <div className="space-y-2 pt-2 border-t border-white/10">
@@ -165,12 +161,12 @@ export const AtomicGalleryPage: React.FC<AtomicGalleryPageProps> = ({
                         {copiedId === item.id ? (
                           <>
                             <Check className="h-3 w-3 text-emerald-400" />
-                            <span className="text-emerald-300">คัดลอกแล้ว</span>
+                            <span className="text-emerald-300">Copied</span>
                           </>
                         ) : (
                           <>
                             <Copy className="h-3 w-3" />
-                            <span>คัดลอก</span>
+                            <span>Copy</span>
                           </>
                         )}
                       </button>
@@ -191,13 +187,13 @@ export const AtomicGalleryPage: React.FC<AtomicGalleryPageProps> = ({
               className="inline-flex items-center gap-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 px-6 py-2.5 text-xs font-bold text-white cursor-pointer"
             >
               <ChevronDown className="h-4 w-4" />
-              <span>แสดงเพิ่มอีก 24 ท่า (เหลืออีก {remaining} ท่า)</span>
+              <span>Load 24 more ({remaining} left)</span>
             </button>
           </div>
         )}
       </div>
 
-      {/* Floating Bottom CTA when items are starred */}
+      {/* Floating Bottom CTA when items are liked */}
       {starredIds.length > 0 && (
         <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40">
           <button
@@ -206,7 +202,7 @@ export const AtomicGalleryPage: React.FC<AtomicGalleryPageProps> = ({
             className="inline-flex items-center gap-2.5 rounded-full bg-[#fde047] hover:bg-[#fef08a] text-[#0b192c] px-6 py-3 text-xs sm:text-sm font-black shadow-[0_14px_36px_rgba(0,0,0,0.45)] cursor-pointer transition hover:scale-105"
           >
             <Heart className="h-4 w-4 fill-current text-rose-500" />
-            <span>ถูกใจไว้ {starredIds.length} ท่า — นำไปใส่หม้อปรุง 1→2→3</span>
+            <span>{starredIds.length} liked — Open Mixing Pot 1→2→3</span>
             <ArrowRight className="h-4 w-4" />
           </button>
         </div>

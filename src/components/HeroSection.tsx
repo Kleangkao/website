@@ -106,8 +106,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </h1>
 
         <p className="text-sm sm:text-base text-white/90 max-w-xl mx-auto leading-relaxed drop-shadow-[0_1px_10px_rgba(0,0,0,0.14)]">
-          คลังผลงานและ <strong>Motion Combo Studio</strong> ของ kleangkao.inc
-          ลองผสมท่าอนิเมชันกับเสียงประกอบจริงได้ทันที
+          <strong>kleangkao.inc</strong> Motion Library &amp; Mixing Pot.
+          Preview 100 video presets, inspect their anatomy, and copy exact recipes for your AI agent.
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -115,7 +115,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             href="#works"
             className="inline-flex items-center justify-center rounded-full min-h-[46px] px-6 text-xs sm:text-sm font-semibold uppercase tracking-wider bg-[#0b2858]/50 hover:bg-[#0b2858]/70 text-white border border-white/25 backdrop-blur-md transition"
           >
-            ดูผลงาน
+            Preset Packs
           </a>
 
           <a
@@ -123,7 +123,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             style={{ backgroundColor: accent.ctaBg, color: accent.ctaText }}
             className="inline-flex items-center gap-2.5 rounded-full min-h-[46px] pl-6 pr-2 text-xs sm:text-sm font-bold uppercase tracking-wider shadow-lg transition hover:brightness-105"
           >
-            <span>ลองผสม Motion</span>
+            <span>Explore 100 Presets</span>
             <span
               style={{ backgroundColor: accent.ctaBadgeBg, color: accent.ctaBadgeText }}
               className="flex h-8 w-8 items-center justify-center rounded-full"
@@ -134,7 +134,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </div>
       </motion.div>
 
-      {/* Interactive 3D Curved Card Wheel — clicking any card loads that real combo! */}
+      {/* Interactive 3D Curved Card Wheel */}
       <div
         className="relative mx-auto mt-8 sm:mt-10 max-w-[920px]"
         onMouseEnter={() => setIsPaused(true)}
@@ -215,18 +215,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <button
             type="button"
             onClick={() => nudgeWheel(1)}
-            aria-label="หมุนวงล้อไปทางซ้าย"
+            aria-label="Rotate wheel left"
             className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0b2858]/45 hover:bg-[#0b2858]/70 border border-white/20 backdrop-blur-md cursor-pointer"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
           </button>
           <span className="opacity-85 drop-shadow-[0_1px_4px_rgba(0,0,0,0.2)]">
-            {isPaused ? 'คลิกการ์ดเพื่อลองท่านี้ทันที' : 'ชี้เมาส์เพื่อหยุด · ลากเพื่อหมุน'}
+            {isPaused ? 'Click any card to open in Studio' : 'Hover to pause · Drag to spin'}
           </span>
           <button
             type="button"
             onClick={() => nudgeWheel(-1)}
-            aria-label="หมุนวงล้อไปทางขวา"
+            aria-label="Rotate wheel right"
             className="flex h-7 w-7 items-center justify-center rounded-full bg-[#0b2858]/45 hover:bg-[#0b2858]/70 border border-white/20 backdrop-blur-md cursor-pointer"
           >
             <ChevronRight className="h-3.5 w-3.5" />
@@ -245,24 +245,24 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div className="inline-flex items-center gap-1.5 font-semibold">
               <Clock className="h-3.5 w-3.5 opacity-75" />
               <span className="font-mono text-sm">{clockStr}</span>
-              <span className="opacity-75">· {palette.labelTh}</span>
+              <span className="opacity-75">· {palette.labelEn}</span>
             </div>
 
             <div className="flex flex-wrap items-center gap-1">
               {[
                 { label: 'Auto', action: onSelectAuto, active: isAutoTime },
                 {
-                  label: 'เช้ามืด',
+                  label: 'Morning',
                   action: () => onScrubHour(6.5),
                   active: !isAutoTime && palette.hour >= 5 && palette.hour < 9,
                 },
                 {
-                  label: 'กลางวัน',
+                  label: 'Midday',
                   action: () => onScrubHour(11.5),
                   active: !isAutoTime && palette.hour >= 9 && palette.hour < 17,
                 },
                 {
-                  label: 'กลางคืน',
+                  label: 'Night',
                   action: () => onScrubHour(21.5),
                   active: !isAutoTime && (palette.hour >= 19 || palette.hour < 5),
                 },
@@ -295,15 +295,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               step={0.05}
               value={palette.hour}
               onChange={(e) => onScrubHour(parseFloat(e.target.value))}
-              aria-label="เลื่อนเวลาเพื่อดูการเปลี่ยนสีท้องฟ้า"
+              aria-label="Scrub 24-hour sky theme"
               className="w-full cursor-pointer"
               style={{ accentColor: accent.ctaBg }}
             />
             <div className="flex justify-between font-mono text-[10px] opacity-60">
-              <span>00:00 กลางคืน</span>
-              <span>06:30 ฟ้าสาง</span>
-              <span>12:00 ส้ม-เหลือง</span>
-              <span>18:00 พลบค่ำ</span>
+              <span>00:00 Night</span>
+              <span>06:30 Dawn</span>
+              <span>12:00 Sunlit</span>
+              <span>18:00 Dusk</span>
               <span>24:00</span>
             </div>
           </div>

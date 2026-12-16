@@ -29,6 +29,7 @@ export interface EntranceDef {
   nameTh: string;
   nameEn: string;
   descTh: string;
+  descEn: string;
   keywords: string;
 }
 
@@ -37,6 +38,7 @@ export interface TimingDef {
   nameTh: string;
   nameEn: string;
   descTh: string;
+  descEn: string;
 }
 
 export interface IdleDef {
@@ -44,32 +46,33 @@ export interface IdleDef {
   nameTh: string;
   nameEn: string;
   descTh: string;
+  descEn: string;
   keywords: string;
 }
 
 export const ENTRANCE_EFFECTS: readonly EntranceDef[] = [
-  { id: 'fadeIn', nameTh: 'เฟดเข้า', nameEn: 'Fade In', descTh: 'ค่อย ๆ ชัดขึ้นจากโปร่งใส', keywords: 'fade opacity เฟด ชัด' },
-  { id: 'slideUp', nameTh: 'สไลด์ขึ้น', nameEn: 'Slide Up', descTh: 'เลื่อนขึ้นมาจากด้านล่าง', keywords: 'slide up ล่าง ขึ้น' },
-  { id: 'slideDown', nameTh: 'สไลด์ลง', nameEn: 'Slide Down', descTh: 'เลื่อนลงมาจากด้านบน', keywords: 'slide down บน ลง' },
-  { id: 'slideLeft', nameTh: 'สไลด์ข้าง', nameEn: 'Slide Side', descTh: 'เลื่อนเข้ามาจากด้านข้าง', keywords: 'slide side left ข้าง' },
-  { id: 'scaleUp', nameTh: 'ขยายเข้า', nameEn: 'Scale Up', descTh: 'ขยายจากเล็กมาขนาดจริง', keywords: 'scale up pop ขยาย เล็ก ใหญ่' },
-  { id: 'scaleDown', nameTh: 'ย่อเข้า', nameEn: 'Scale Down', descTh: 'ย่อจากใหญ่ลงมาพอดีกรอบ', keywords: 'scale down ย่อ กระชับ' },
-  { id: 'rotateIn', nameTh: 'หมุนเข้า', nameEn: 'Rotate In', descTh: 'เอียงหมุนกลับเข้าองศาตรง', keywords: 'rotate spin หมุน เอียง' },
-  { id: 'blurIn', nameTh: 'เบลอชัด', nameEn: 'Blur Clear', descTh: 'จากภาพเบลอค่อย ๆ คมชัด', keywords: 'blur focus เบลอ ชัด' },
+  { id: 'fadeIn', nameTh: 'เฟดเข้า', nameEn: 'Fade In', descTh: 'ค่อย ๆ ชัดขึ้นจากโปร่งใส', descEn: 'Gradually reveals from transparent to solid', keywords: 'fade opacity เฟด ชัด' },
+  { id: 'slideUp', nameTh: 'สไลด์ขึ้น', nameEn: 'Slide Up', descTh: 'เลื่อนขึ้นมาจากด้านล่าง', descEn: 'Slides smoothly upward from below', keywords: 'slide up ล่าง ขึ้น' },
+  { id: 'slideDown', nameTh: 'สไลด์ลง', nameEn: 'Slide Down', descTh: 'เลื่อนลงมาจากด้านบน', descEn: 'Drops smoothly downward from above', keywords: 'slide down บน ลง' },
+  { id: 'slideLeft', nameTh: 'สไลด์ข้าง', nameEn: 'Slide Side', descTh: 'เลื่อนเข้ามาจากด้านข้าง', descEn: 'Glides horizontally from the side', keywords: 'slide side left ข้าง' },
+  { id: 'scaleUp', nameTh: 'ขยายเข้า', nameEn: 'Scale Up', descTh: 'ขยายจากเล็กมาขนาดจริง', descEn: 'Scales up from small to full size', keywords: 'scale up pop ขยาย เล็ก ใหญ่' },
+  { id: 'scaleDown', nameTh: 'ย่อเข้า', nameEn: 'Scale Down', descTh: 'ย่อจากใหญ่ลงมาพอดีกรอบ', descEn: 'Settles down from oversized to frame', keywords: 'scale down ย่อ กระชับ' },
+  { id: 'rotateIn', nameTh: 'หมุนเข้า', nameEn: 'Rotate In', descTh: 'เอียงหมุนกลับเข้าองศาตรง', descEn: 'Rotates from a tilted angle to level', keywords: 'rotate spin หมุน เอียง' },
+  { id: 'blurIn', nameTh: 'เบลอชัด', nameEn: 'Blur Clear', descTh: 'จากภาพเบลอค่อย ๆ คมชัด', descEn: 'Sharpens progressively from soft blur', keywords: 'blur focus เบลอ ชัด' },
 ];
 
 export const TIMING_CURVES: readonly TimingDef[] = [
-  { id: 'normal', nameTh: 'ปกติ', nameEn: 'Linear', descTh: 'ความเร็วคงที่ ไม่ใส่ความเด้ง' },
-  { id: 'smooth', nameTh: 'นุ่มนวล', nameEn: 'Ease-Out', descTh: 'เข้าเร็วแล้วค่อย ๆ ชะลอหยุดนิ่ง' },
-  { id: 'spring', nameTh: 'เด้งสปริง', nameEn: 'Spring', descTh: 'เลยจุดหมายนิดหน่อยแล้วเด้งกลับ' },
-  { id: 'snap', nameTh: 'ฉับไว', nameEn: 'Fast Snap', descTh: 'จบไวกระชับ เหมาะกับคลิปสั้น' },
+  { id: 'normal', nameTh: 'ปกติ', nameEn: 'Linear', descTh: 'ความเร็วคงที่ ไม่ใส่ความเด้ง', descEn: 'Constant velocity with zero overshoot' },
+  { id: 'smooth', nameTh: 'นุ่มนวล', nameEn: 'Ease-Out', descTh: 'เข้าเร็วแล้วค่อย ๆ ชะลอหยุดนิ่ง', descEn: 'Fast entry that decelerates smoothly' },
+  { id: 'spring', nameTh: 'เด้งสปริง', nameEn: 'Spring', descTh: 'เลยจุดหมายนิดหน่อยแล้วเด้งกลับ', descEn: 'Playful physics overshoot and settle' },
+  { id: 'snap', nameTh: 'ฉับไว', nameEn: 'Fast Snap', descTh: 'จบไวกระชับ เหมาะกับคลิปสั้น', descEn: 'Ultra-crisp curve built for short-form clips' },
 ];
 
 export const IDLE_EFFECTS: readonly IdleDef[] = [
-  { id: 'float', nameTh: 'ลอยขึ้นลง', nameEn: 'Float', descTh: 'ลอยขึ้นลงเบา ๆ ต่อเนื่อง', keywords: 'float hover ลอย' },
-  { id: 'slowZoom', nameTh: 'ซูมช้า ๆ', nameEn: 'Slow Zoom', descTh: 'ค่อย ๆ ขยายเข้าแบบภาพยนตร์', keywords: 'zoom scale ken burns ซูม ช้า' },
-  { id: 'tilt', nameTh: 'เอียงเบา ๆ', nameEn: 'Gentle Tilt', descTh: 'โยกเอียงซ้ายขวาเล็กน้อย', keywords: 'tilt wiggle เอียง โยก' },
-  { id: 'pulse', nameTh: 'เต้นจังหวะ', nameEn: 'Soft Pulse', descTh: 'ขยายหดเบา ๆ เป็นจังหวะ', keywords: 'pulse beat เต้น จังหวะ' },
+  { id: 'float', nameTh: 'ลอยขึ้นลง', nameEn: 'Float', descTh: 'ลอยขึ้นลงเบา ๆ ต่อเนื่อง', descEn: 'Gentle continuous vertical hover', keywords: 'float hover ลอย' },
+  { id: 'slowZoom', nameTh: 'ซูมช้า ๆ', nameEn: 'Slow Zoom', descTh: 'ค่อย ๆ ขยายเข้าแบบภาพยนตร์', descEn: 'Subtle cinematic Ken Burns push-in', keywords: 'zoom scale ken burns ซูม ช้า' },
+  { id: 'tilt', nameTh: 'เอียงเบา ๆ', nameEn: 'Gentle Tilt', descTh: 'โยกเอียงซ้ายขวาเล็กน้อย', descEn: 'Soft left-right pendulum sway', keywords: 'tilt wiggle เอียง โยก' },
+  { id: 'pulse', nameTh: 'เต้นจังหวะ', nameEn: 'Soft Pulse', descTh: 'ขยายหดเบา ๆ เป็นจังหวะ', descEn: 'Rhythmic subtle scale heartbeat', keywords: 'pulse beat เต้น จังหวะ' },
 ];
 
 export const EMPTY_COMBO: ComboMotionConfig = {

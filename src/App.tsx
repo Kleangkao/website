@@ -13,18 +13,18 @@ import { WorksShowcase } from './components/WorksShowcase';
 import { RoadmapPage } from './components/RoadmapPage';
 import { DocsPage } from './components/DocsPage';
 import { AtomicGalleryPage } from './components/AtomicGalleryPage';
-import { MixingPotBench } from './components/MixingPotBench';
+import { MixingPotBench, type PotRecipePayload } from './components/MixingPotBench';
 import { PresetGallerySection } from './components/PresetGallerySection';
 
 const STARRED_STORAGE_KEY = 'kleangkao_starred_motions';
 const DEFAULT_STARRED_IDS = ['am-slide-up', 'am-fade', 'am-spring'];
 
 const NAV_TABS: readonly { id: PageTab; label: string }[] = [
-  { id: 'home', label: 'หน้าแรก' },
-  { id: 'gallery', label: 'คลังท่าเดี่ยว' },
-  { id: 'studio', label: 'Combo Studio' },
+  { id: 'home', label: 'Home' },
+  { id: 'gallery', label: 'Atomics' },
+  { id: 'studio', label: 'Studio' },
   { id: 'roadmap', label: 'Roadmap' },
-  { id: 'docs', label: 'คู่มือ Motion' },
+  { id: 'docs', label: 'Docs' },
 ];
 
 function loadStarredIds(): string[] {
@@ -52,6 +52,7 @@ export function App() {
     config: ComboMotionConfig;
     seq: number;
   } | null>(null);
+  const [externalPotRecipe, setExternalPotRecipe] = useState<PotRecipePayload | null>(null);
 
   useEffect(() => {
     const timer = setInterval(() => setLiveHour(getLocalDecimalHour()), 30000);
@@ -91,6 +92,17 @@ export function App() {
   const handleOpenPresetInStudio = (config: ComboMotionConfig) => {
     setSelectedPreset((prev) => ({ config, seq: (prev?.seq ?? 0) + 1 }));
     setStudioView('presets');
+    setActiveTab('studio');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleBreakDownInPot = (name: string, atomicIds: string[]) => {
+    setExternalPotRecipe((prev) => ({
+      name,
+      atomicIds,
+      seq: (prev?.seq ?? 0) + 1,
+    }));
+    setStudioView('pot');
     setActiveTab('studio');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -189,6 +201,7 @@ export function App() {
             <PresetGallerySection
               palette={palette}
               onCustomizePreset={handleOpenPresetInStudio}
+              onBreakDownInPot={handleBreakDownInPot}
               onOpenStudioPot={() => {
                 setStudioView('pot');
                 switchTab('studio');
@@ -212,7 +225,7 @@ export function App() {
 
         {activeTab === 'studio' && (
           <div className="pt-6">
-            {/* Segmented Mode Switch: 32 Presets vs 1→2→3 Mixing Pot */}
+            {/* Segmented Mode Switch: Studio Presets vs Mixing Pot 1→2→3 */}
             <div className="mx-auto max-w-[1160px] px-4 sm:px-6 flex justify-center">
               <div className="inline-flex items-center gap-1 rounded-full bg-[#0b2858]/80 backdrop-blur-md border border-white/15 p-1.5 shadow-lg">
                 <button
@@ -225,7 +238,7 @@ export function App() {
                   }`}
                 >
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>คลังสูตรสำเร็จ (32)</span>
+                  <span>Studio Presets (32)</span>
                 </button>
                 <button
                   type="button"
@@ -237,13 +250,13 @@ export function App() {
                   }`}
                 >
                   <Flame className="w-3.5 h-3.5" />
-                  <span>หม้อปรุง 1→2→3</span>
+                  <span>Mixing Pot 1→2→3</span>
                   {starredIds.length > 0 && (
                     <span
                       className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-mono ${
                         studioView === 'pot'
                           ? 'bg-[#0b2858]/15 text-[#0b2858]'
-                          : 'bg-amber-400/20 text-amber-200'
+                          : 'bg-rose-500/20 text-rose-200'
                       }`}
                     >
                       ❤️ {starredIds.length}
@@ -259,6 +272,7 @@ export function App() {
               <MixingPotBench
                 palette={palette}
                 starredIds={starredIds}
+                externalRecipe={externalPotRecipe}
                 onGoToGallery={() => switchTab('gallery')}
               />
             )}
