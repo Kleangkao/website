@@ -1,6 +1,23 @@
 import type { SfxType } from '../utils/sfx';
 import type { ComboMotionConfig, InsertFrame } from '../types/combo';
-import type { SubtitleStyleMode } from '../components/SubtitleStage';
+
+export type SubtitleStyleMode =
+  | 'popHighlight'
+  | 'highlightBox'
+  | 'beastBounce'
+  | 'oneWord'
+  | 'pillKaraoke'
+  | 'editorialUnderline'
+  | 'neonGlow'
+  | 'cleanPopIn'
+  | 'typewriter'
+  | 'markerSweep'
+  | 'splitReveal'
+  | 'waveBounce'
+  | 'glitchFlash'
+  | 'blurFocus'
+  | 'weightShift'
+  | 'badgeTag';
 
 export type InsertCount = 1 | 2 | 3 | 4;
 export type InsertLayout =

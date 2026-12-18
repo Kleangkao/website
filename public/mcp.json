@@ -1,0 +1,1403 @@
+{
+  "schema": "kleangkao.library.v2",
+  "site": "https://kleangkao.ink",
+  "feedUrl": "https://kleangkao.ink/mcp.json",
+  "hostedMcp": {
+    "status": "coming_soon",
+    "plannedUrl": "https://kleangkao.ink/mcp",
+    "tools": [
+      "search_motions",
+      "get_motion",
+      "compose_motion"
+    ]
+  },
+  "counts": {
+    "total": 51,
+    "scenes": 27,
+    "modifiers": 24
+  },
+  "motions": [
+    {
+      "id": "mp-01",
+      "kind": "scene",
+      "category": "subtitle",
+      "aspect": "9:16",
+      "name": "Hormozi Pop Highlight",
+      "editUseCase": "First 5 seconds of Shorts & Reels where word-level punch holds viewer retention",
+      "proof": {
+        "usedBy": [
+          "Alex Hormozi",
+          "Submagic",
+          "CapCut Pro Vertical Creators"
+        ],
+        "whyItWorks": "Synchronized word highlighting lets silent-scroll viewers parse speech cadence effortlessly.",
+        "format": "9:16 Shorts, Reels & TikTok"
+      },
+      "footageSafe": "high",
+      "modifierIds": [
+        "am-scale-up",
+        "am-spring"
+      ],
+      "params": {
+        "wordsPerChunk": 3,
+        "activeScale": 1.18,
+        "accentHex": "#fde067"
+      }
+    },
+    {
+      "id": "mp-02",
+      "kind": "scene",
+      "category": "subtitle",
+      "aspect": "both",
+      "name": "Sliding Highlight Pill",
+      "editUseCase": "Outdoor vlogs & bright B-roll where bare outlined text loses legibility",
+      "proof": {
+        "usedBy": [
+          "Ali Abdaal",
+          "OpusClip",
+          "Iman Gadzhi Shorts"
+        ],
+        "whyItWorks": "A solid backing pill guarantees WCAG-level contrast regardless of background lighting changes.",
+        "format": "Vlogs, Podcasts & Busy B-Roll"
+      },
+      "footageSafe": "high",
+      "modifierIds": [
+        "am-slide-left",
+        "am-snap"
+      ],
+      "params": {
+        "pillRadiusPx": 8,
+        "snapMs": 200,
+        "contrastMode": "solid-pill"
+      }
+    },
+    {
+      "id": "mp-06",
+      "kind": "scene",
+      "category": "subtitle",
+      "aspect": "both",
+      "name": "Yellow Marker Sweep",
+      "editUseCase": "Video essays & explainers calling out a memorable takeaway sentence",
+      "proof": {
+        "usedBy": [
+          "Vox Explainers",
+          "Johnny Harris",
+          "YouTube Video Essays"
+        ],
+        "whyItWorks": "Borrows the familiar magazine-highlighter metaphor so important lines feel quotable and authoritative.",
+        "format": "16:9 & 9:16 Video Essays"
+      },
+      "footageSafe": "high",
+      "modifierIds": [
+        "am-scale-axis",
+        "am-smooth"
+      ],
+      "params": {
+        "markerHex": "#fde047",
+        "durationMs": 260,
+        "origin": "left"
+      }
+    },
+    {
+      "id": "mp-08",
+      "kind": "scene",
+      "category": "subtitle",
+      "aspect": "both",
+      "name": "Masked Line Stack",
+      "editUseCase": "Minimalist SaaS launch films, product tours & calm narration",
+      "proof": {
+        "usedBy": [
+          "Apple Keynote",
+          "Linear",
+          "MKBHD Editorial"
+        ],
+        "whyItWorks": "Eliminates messy fade overlap and looks effortlessly premium over clean footage.",
+        "format": "Product Films & Minimalist Essays"
+      },
+      "footageSafe": "high",
+      "modifierIds": [
+        "am-slide-mask",
+        "am-smooth"
+      ],
+      "params": {
+        "clipPaddingPx": 4,
+        "durationMs": 360
+      }
+    },
+    {
+      "id": "mp-13",
+      "kind": "scene",
+      "category": "title",
+      "aspect": "both",
+      "name": "3-Beat Kinetic Hook",
+      "editUseCase": "Pattern-interrupt first 3 seconds synced to voiceover cadence or drum hits",
+      "proof": {
+        "usedBy": [
+          "Apple \"Don't Blink\" Commercials",
+          "High-Retention Reels Hooks",
+          "SaaS Trailers"
+        ],
+        "whyItWorks": "Three rhythmic phrases deliver a complete hook premise before viewers consider swiping away.",
+        "format": "3-Second Openers & Launch Trailers"
+      },
+      "footageSafe": "high",
+      "modifierIds": [
+        "am-slide-up",
+        "am-scale-down",
+        "am-spring"
+      ],
+      "params": {
+        "beats": 3,
+        "beatDurationMs": 650
+      }
+    },
+    {
+      "id": "mp-14",
+      "kind": "scene",
+      "category": "title",
+      "aspect": "16:9",
+      "name": "Chapter Title Card",
+      "editUseCase": "Structuring chapters inside long-form YouTube documentaries & tutorials",
+      "proof": {
+        "usedBy": [
+          "MKBHD",
+          "Ali Abdaal",
+          "Long-Form YouTube Documentaries"
+        ],
+        "whyItWorks": "Gives viewers clear structural breathing room between sections and mirrors YouTube chapter markers.",
+        "format": "16:9 Long-Form YouTube"
+      },
+      "footageSafe": "backdrop-dim",
+      "modifierIds": [
+        "am-scale-axis",
+        "am-slide-mask",
+        "am-smooth"
+      ],
+      "params": {
+        "chapterIndex": "01",
+        "dividerWidthPx": 140
+      }
+    },
+    {
+      "id": "mp-18",
+      "kind": "scene",
+      "category": "title",
+      "aspect": "both",
+      "name": "Tracking Blur Focus",
+      "editUseCase": "Brand films, cinematic essays & atmospheric title cards",
+      "proof": {
+        "usedBy": [
+          "A24 Trailers",
+          "Apple Brand Films",
+          "MKBHD Cinematic Intros"
+        ],
+        "whyItWorks": "Pairs cinema lens focus with subtle tracking drift for unmistakable theatrical polish.",
+        "format": "Brand Films & Documentaries"
+      },
+      "footageSafe": "backdrop-dim",
+      "modifierIds": [
+        "am-txt-track",
+        "am-blur",
+        "am-smooth"
+      ],
+      "params": {
+        "startBlurPx": 10,
+        "endTrackingEm": 0.14
+      }
+    },
+    {
+      "id": "mp-21",
+      "kind": "scene",
+      "category": "title",
+      "aspect": "both",
+      "name": "Text-Behind-Subject Depth",
+      "editUseCase": "High-production talking-head hooks using foreground roto/mask separation",
+      "proof": {
+        "usedBy": [
+          "Viral Reels Roto Hooks",
+          "After Effects / Premiere Masking",
+          "YouTube Cold Opens"
+        ],
+        "whyItWorks": "True Z-depth integration turns a simple title into a high-production optical illusion.",
+        "format": "Talking-Head Hooks (16:9 & 9:16)"
+      },
+      "footageSafe": "high",
+      "modifierIds": [
+        "am-slide-mask",
+        "am-smooth"
+      ],
+      "params": {
+        "subjectZIndex": 20,
+        "headlineScale": 1.4
+      }
+    },
+    {
+      "id": "mp-23",
+      "kind": "scene",
+      "category": "insert",
+      "aspect": "both",
+      "name": "Floating Spring Card",
+      "editUseCase": "Dropping a screenshot, book cover, or proof image next to a talking head",
+      "proof": {
+        "usedBy": [
+          "Ali Abdaal",
+          "Matt D'Avella",
+          "Cleo Abram"
+        ],
+        "whyItWorks": "Adds visual proof on screen without cutting away from speaker eye contact.",
+        "format": "Educational & Creator YouTube"
+      },
+      "footageSafe": "high",
+      "modifierIds": [
+        "am-slide-up",
+        "am-spring",
+        "am-float"
+      ],
+      "params": {
+        "floatAmplitudePx": 7,
+        "borderRadiusPx": 18
+      }
+    },
+    {
+      "id": "mp-24",
+      "kind": "scene",
+      "category": "insert",
+      "aspect": "16:9",
+      "name": "3D Screen Tilt Showcase",
+      "editUseCase": "Software launches, product walkthroughs & feature reveal clips",
+      "proof": {
+        "usedBy": [
+          "Screen Studio",
+          "Linear",
+          "Stripe Product Launches"
+        ],
+        "whyItWorks": "Elevates plain screen captures into studio-lit product showcase shots.",
+        "format": "16:9 Product Demos & SaaS Films"
+      },
+      "footageSafe": "high",
+      "modifierIds": [
+        "am-rot-tilt3d",
+        "am-smooth",
+        "am-lp-shimmer"
+      ],
+      "params": {
+        "perspectivePx": 900,
+        "tiltDeg": 18
+      }
+    },
+    {
+      "id": "mp-25",
+      "kind": "scene",
+      "category": "insert",
+      "aspect": "both",
+      "name": "Vox Paper Cutout 12fps",
+      "editUseCase": "Editorial explainers, history stories & handmade collage moments",
+      "proof": {
+        "usedBy": [
+          "Vox Explainers",
+          "Vox Borders",
+          "Editorial Collage Channels"
+        ],
+        "whyItWorks": "12fps posterized motion + paper border immediately signals high-craft storytelling over stock graphics.",
+        "format": "Explainers & Cultural Essays"
+      },
+      "footageSafe": "high",
+      "modifierIds": [
+        "am-rotate",
+        "am-tm-12fps",
+        "am-tilt"
+      ],
+      "params": {
+        "fps": 12,
+        "borderPx": 6,
+        "paperTone": "#f5efe0"
+      }
+    },
+    {
+      "id": "mp-30",
+      "kind": "scene",
+      "category": "insert",
+      "aspect": "both",
+      "name": "Interactive Wipe Slider",
+      "editUseCase": "Color grading, AI upscaling, photography & UI redesign comparisons",
+      "proof": {
+        "usedBy": [
+          "Color-Grading Tutorials",
+          "UI Redesign Breakdowns",
+          "Tech Reviews"
+        ],
+        "whyItWorks": "Lets viewers verify exact pixel improvements in one glance with zero ambiguity.",
+        "format": "Design, Photo & AI Comparisons"
+      },
+      "footageSafe": "high",
+      "modifierIds": [
+        "am-tr-wipe",
+        "am-smooth"
+      ],
+      "params": {
+        "minPct": 18,
+        "maxPct": 82,
+        "cycleSec": 2.8
+      }
+    },
+    {
+      "id": "mp-35",
+      "kind": "scene",
+      "category": "insert",
+      "aspect": "both",
+      "name": "Apple Bento 2×2 Grid",
+      "editUseCase": "Summarizing 4 product specs, key metrics, or takeaways in a single beat",
+      "proof": {
+        "usedBy": [
+          "Apple Keynote",
+          "MKBHD Spec Recaps",
+          "SaaS Feature Reels"
+        ],
+        "whyItWorks": "Packages dense information into an immediately scannable visual rhythm without walls of text.",
+        "format": "Tech Reviews & Product Recaps"
+      },
+      "footageSafe": "backdrop-dim",
+      "modifierIds": [
+        "am-scale-up",
+        "am-spring"
+      ],
+      "params": {
+        "tiles": 4,
+        "staggerMs": 90,
+        "radiusPx": 14
+      }
+    },
+    {
+      "id": "mp-37",
+      "kind": "scene",
+      "category": "transition",
+      "aspect": "both",
+      "name": "Whip Pan Blur",
+      "editUseCase": "High-energy topic jumps & location switches synced to a whoosh",
+      "proof": {
+        "usedBy": [
+          "Sam Kolder",
+          "Daniel Schiffer",
+          "Ali Abdaal"
+        ],
+        "whyItWorks": "Simulates an in-camera whip pan so rapid scene cuts feel physically motivated rather than jarring.",
+        "format": "Travel Films, Vlogs & Fast Explainers"
+      },
+      "footageSafe": "overlay",
+      "modifierIds": [
+        "am-slide-left",
+        "am-blur",
+        "am-snap"
+      ],
+      "params": {
+        "direction": "left",
+        "blurPx": 10,
+        "durationMs": 220
+      }
+    },
+    {
+      "id": "mp-45",
+      "kind": "scene",
+      "category": "transition",
+      "aspect": "both",
+      "name": "Film Burn Light Leak",
+      "editUseCase": "Documentary mood shifts, travel montages & chapter story bridges",
+      "proof": {
+        "usedBy": [
+          "Johnny Harris",
+          "Peter McKinnon",
+          "Super-8 / 16mm Travel Films"
+        ],
+        "whyItWorks": "Organic light bloom adds warmth and emotional continuity between contrasting shots.",
+        "format": "Travel, Storytelling & Documentaries"
+      },
+      "footageSafe": "overlay",
+      "modifierIds": [
+        "am-fade",
+        "am-smooth"
+      ],
+      "params": {
+        "warmthHex": "#f59e0b",
+        "blendMode": "screen"
+      }
+    },
+    {
+      "id": "mp-47",
+      "kind": "scene",
+      "category": "data",
+      "aspect": "both",
+      "name": "Ease-Out Stat Counter",
+      "editUseCase": "Proving revenue, speed benchmarks, subscriber milestones, or conversion wins",
+      "proof": {
+        "usedBy": [
+          "SaaS Launch Films",
+          "Business YouTube",
+          "Finance Explainers"
+        ],
+        "whyItWorks": "Rolling tabular digits turn dry numbers into an immediate suspenseful payoff.",
+        "format": "Case Studies, Finance & Launches"
+      },
+      "footageSafe": "backdrop-dim",
+      "modifierIds": [
+        "am-scale-up",
+        "am-smooth"
+      ],
+      "params": {
+        "startValue": 0,
+        "endValue": 100000,
+        "suffix": "+"
+      }
+    },
+    {
+      "id": "mp-48",
+      "kind": "scene",
+      "category": "data",
+      "aspect": "both",
+      "name": "Staggered Bar Race",
+      "editUseCase": "Comparing benchmarks, model scores, or revenue quarters in 2 seconds",
+      "proof": {
+        "usedBy": [
+          "Vox Data Journalism",
+          "MKBHD Benchmarks",
+          "Kurzgesagt"
+        ],
+        "whyItWorks": "Staggered growth lets viewers anticipate the tallest winner bar without reading an axis table.",
+        "format": "Tech Benchmarks & Data Explainers"
+      },
+      "footageSafe": "backdrop-dim",
+      "modifierIds": [
+        "am-scale-axis",
+        "am-spring"
+      ],
+      "params": {
+        "bars": 4,
+        "staggerMs": 100,
+        "winnerIndex": 3
+      }
+    },
+    {
+      "id": "mp-49",
+      "kind": "scene",
+      "category": "data",
+      "aspect": "16:9",
+      "name": "Animated Line Draw",
+      "editUseCase": "Finance breakdowns, growth trajectories & retention curve analysis",
+      "proof": {
+        "usedBy": [
+          "Wall Street Journal Explainers",
+          "Polymatter",
+          "Finance YouTube"
+        ],
+        "whyItWorks": "Progressive stroke reveal matches voiceover storytelling chronologically from cause to spike.",
+        "format": "16:9 Finance & Strategy Explainers"
+      },
+      "footageSafe": "backdrop-dim",
+      "modifierIds": [
+        "am-tr-wipe",
+        "am-smooth"
+      ],
+      "params": {
+        "strokeWidth": 3.5,
+        "showPeakDot": true
+      }
+    },
+    {
+      "id": "mp-53",
+      "kind": "scene",
+      "category": "data",
+      "aspect": "16:9",
+      "name": "Map Pin & Route Draw",
+      "editUseCase": "Travel stories, geopolitics explainers & supply-chain breakdowns",
+      "proof": {
+        "usedBy": [
+          "Johnny Harris",
+          "Vox Borders",
+          "Travel Documentaries"
+        ],
+        "whyItWorks": "Instantly orients viewers geographically and makes long-distance narratives feel cinematic.",
+        "format": "16:9 Geopolitics & Travel Films"
+      },
+      "footageSafe": "backdrop-dim",
+      "modifierIds": [
+        "am-fade",
+        "am-smooth"
+      ],
+      "params": {
+        "origin": "BKK",
+        "destination": "TYO",
+        "dashed": true
+      }
+    },
+    {
+      "id": "mp-57",
+      "kind": "scene",
+      "category": "callout",
+      "aspect": "both",
+      "name": "Newspaper Marker Highlight",
+      "editUseCase": "Citing headlines, research papers & press articles mid-story",
+      "proof": {
+        "usedBy": [
+          "Vox Explainers",
+          "Iman Gadzhi",
+          "MagnatesMedia"
+        ],
+        "whyItWorks": "Establishes journalistic credibility instantly while guiding the viewer’s eye to one exact line.",
+        "format": "Documentaries, Business & Essays"
+      },
+      "footageSafe": "high",
+      "modifierIds": [
+        "am-scale-axis",
+        "am-smooth",
+        "am-slow-zoom"
+      ],
+      "params": {
+        "highlightHex": "#fde047",
+        "zoomScale": 1.09
+      }
+    },
+    {
+      "id": "mp-58",
+      "kind": "scene",
+      "category": "callout",
+      "aspect": "both",
+      "name": "Hand-Drawn Circle Callout",
+      "editUseCase": "Directing viewers straight to one detail inside a crowded screenshot",
+      "proof": {
+        "usedBy": [
+          "Vox",
+          "Ali Abdaal",
+          "Tutorial Screen Breakdowns"
+        ],
+        "whyItWorks": "Human pen loops cut through dense screens faster than sterile arrows or red boxes.",
+        "format": "Tutorials, Breakdowns & Explainers"
+      },
+      "footageSafe": "high",
+      "modifierIds": [
+        "am-fade",
+        "am-tm-12fps"
+      ],
+      "params": {
+        "strokeHex": "#fde047",
+        "fps": 12
+      }
+    },
+    {
+      "id": "mp-61",
+      "kind": "scene",
+      "category": "callout",
+      "aspect": "both",
+      "name": "Redacted Bar Reveal",
+      "editUseCase": "Plot twists, surprise figures & investigative story reveals",
+      "proof": {
+        "usedBy": [
+          "Lemmino",
+          "ColdFusion",
+          "Investigative Documentaries"
+        ],
+        "whyItWorks": "Builds 1-second micro-curiosity before snapping the hidden fact into view.",
+        "format": "Mystery, Tech History & Reels Hooks"
+      },
+      "footageSafe": "high",
+      "modifierIds": [
+        "am-tr-wipe",
+        "am-snap"
+      ],
+      "params": {
+        "barHex": "#0b192c",
+        "snapMs": 200
+      }
+    },
+    {
+      "id": "mp-63",
+      "kind": "scene",
+      "category": "callout",
+      "aspect": "9:16",
+      "name": "Receipt Proof Popout",
+      "editUseCase": "Highlighting one line of an invoice, contract, or article on vertical Reels",
+      "proof": {
+        "usedBy": [
+          "Reels Documentary Hooks",
+          "Iman Gadzhi",
+          "Case-Study Creators"
+        ],
+        "whyItWorks": "Solves tiny-screen readability by dimming noise and magnifying the single proof line.",
+        "format": "9:16 Proof Hooks & Case Studies"
+      },
+      "footageSafe": "backdrop-dim",
+      "modifierIds": [
+        "am-flt-dim",
+        "am-scale-up",
+        "am-spring"
+      ],
+      "params": {
+        "dimOpacity": 0.68,
+        "liftScale": 1.12
+      }
+    },
+    {
+      "id": "mp-67",
+      "kind": "scene",
+      "category": "ui-camera",
+      "aspect": "both",
+      "name": "iOS Notification Drop",
+      "editUseCase": "Opening hooks, incoming DM story twists & Stripe payout milestones",
+      "proof": {
+        "usedBy": [
+          "Creator Sales Hooks",
+          "Storytime Reels",
+          "DTC Video Ads"
+        ],
+        "whyItWorks": "Triggers instant muscle-memory recognition from real phone notifications.",
+        "format": "Reels Hooks & Storytime Clips"
+      },
+      "footageSafe": "high",
+      "modifierIds": [
+        "am-slide-up",
+        "am-spring"
+      ],
+      "params": {
+        "appLabel": "Stripe",
+        "glassBlurPx": 14
+      }
+    },
+    {
+      "id": "mp-75",
+      "kind": "scene",
+      "category": "ui-camera",
+      "aspect": "both",
+      "name": "Voice Note Waveform",
+      "editUseCase": "Audio quotes, phone call clips & podcast highlights layered over B-roll",
+      "proof": {
+        "usedBy": [
+          "Podcast Clip Channels",
+          "Investigative Audio Stories",
+          "Founder Reels"
+        ],
+        "whyItWorks": "Gives voice-only moments kinetic rhythm so viewers immediately recognize spoken audio.",
+        "format": "Podcast Clips & B-Roll Audio Quotes"
+      },
+      "footageSafe": "high",
+      "modifierIds": [
+        "am-scale-up",
+        "am-smooth",
+        "am-scale-pulse"
+      ],
+      "params": {
+        "barCount": 10,
+        "accentHex": "#8dc9f6"
+      }
+    },
+    {
+      "id": "mp-77",
+      "kind": "scene",
+      "category": "ui-camera",
+      "aspect": "both",
+      "name": "Jump-Cut Punch-In (1.22×)",
+      "editUseCase": "Talking-head YouTube & Reels edits every 5–8 seconds on punchlines",
+      "proof": {
+        "usedBy": [
+          "Ali Abdaal",
+          "MKBHD",
+          "MrBeast",
+          "Every Modern Talking-Head Editor"
+        ],
+        "whyItWorks": "The highest-ROI single-camera trick in YouTube editing: hides cuts and adds instant intimacy.",
+        "format": "All Talking-Head Videos"
+      },
+      "footageSafe": "overlay",
+      "modifierIds": [
+        "am-scale-up",
+        "am-tm-cut"
+      ],
+      "params": {
+        "scaleFactor": 1.22,
+        "durationMs": 0
+      }
+    },
+    {
+      "id": "mp-85",
+      "kind": "scene",
+      "category": "ui-camera",
+      "aspect": "16:9",
+      "name": "Minimal Bar Lower Third",
+      "editUseCase": "Introducing speakers cleanly in interviews, podcasts & documentaries",
+      "proof": {
+        "usedBy": [
+          "MKBHD Interviews",
+          "Bloomberg",
+          "Documentary Broadcast Credits"
+        ],
+        "whyItWorks": "Clean vertical anchor + masked text reads effortlessly without covering the speaker.",
+        "format": "16:9 Interviews, Podcasts & Docs"
+      },
+      "footageSafe": "high",
+      "modifierIds": [
+        "am-scale-axis",
+        "am-slide-mask",
+        "am-tm-stiff"
+      ],
+      "params": {
+        "position": "bottom-left",
+        "accentHex": "#8dc9f6"
+      }
+    },
+    {
+      "id": "am-slide-up",
+      "kind": "modifier",
+      "stage": 1,
+      "group": "position",
+      "name": "Slide Up",
+      "editUseCase": "Floating proof cards, lower-thirds & iOS alerts entering frame",
+      "proof": {
+        "usedBy": [
+          "Ali Abdaal",
+          "MKBHD",
+          "Premiere / CapCut Lower-Thirds"
+        ],
+        "whyItWorks": "Matches natural upward reading flow from the lower frame without stealing eye focus from the speaker.",
+        "format": "Talking-Head YouTube & Reels"
+      },
+      "anatomy": "Y +44px → 0",
+      "conflictSlot": null,
+      "runtime": {
+        "initial": {
+          "y": 44
+        },
+        "animate": {
+          "y": 0
+        }
+      }
+    },
+    {
+      "id": "am-slide-left",
+      "kind": "modifier",
+      "stage": 1,
+      "group": "position",
+      "name": "Slide Side",
+      "editUseCase": "Active highlight pills, lateral callouts & whip-pan directional cuts",
+      "proof": {
+        "usedBy": [
+          "Sam Kolder",
+          "OpusClip Captions",
+          "Ali Abdaal"
+        ],
+        "whyItWorks": "Horizontal momentum reinforces fast topic shifts and directional eye tracking across captions.",
+        "format": "Short-Form Cuts & Active Captions"
+      },
+      "anatomy": "X -64px → 0",
+      "conflictSlot": null,
+      "runtime": {
+        "initial": {
+          "x": -64
+        },
+        "animate": {
+          "x": 0
+        }
+      }
+    },
+    {
+      "id": "am-slide-mask",
+      "kind": "modifier",
+      "stage": 1,
+      "group": "position",
+      "name": "Masked Rise",
+      "editUseCase": "Editorial headlines, chapter titles, lower thirds & depth cutouts",
+      "proof": {
+        "usedBy": [
+          "Apple Keynote",
+          "Linear Launches",
+          "Vox Chapter Cards"
+        ],
+        "whyItWorks": "Hard clip boundaries make type feel architecturally anchored instead of floating loosely over video.",
+        "format": "Keynotes, Essays & Brand Films"
+      },
+      "anatomy": "Clip Box · Y 110% → 0",
+      "conflictSlot": null,
+      "runtime": {
+        "initial": {
+          "y": 68
+        },
+        "animate": {
+          "y": 0
+        },
+        "stageFlag": "overflowClip"
+      }
+    },
+    {
+      "id": "am-scale-up",
+      "kind": "modifier",
+      "stage": 1,
+      "group": "scale",
+      "name": "Scale Pop",
+      "editUseCase": "Hormozi active words, Bento tiles, stat callouts & jump-cut punch-ins",
+      "proof": {
+        "usedBy": [
+          "Alex Hormozi Shorts",
+          "Apple Bento Grids",
+          "Submagic"
+        ],
+        "whyItWorks": "Immediate size contrast creates an unmistakable visual beat synced to spoken emphasis.",
+        "format": "Reels / Shorts & Product Summaries"
+      },
+      "anatomy": "Scale 0.65 → 1.0",
+      "conflictSlot": "scale-enter",
+      "runtime": {
+        "initial": {
+          "scale": 0.65
+        },
+        "animate": {
+          "scale": 1
+        }
+      }
+    },
+    {
+      "id": "am-scale-down",
+      "kind": "modifier",
+      "stage": 1,
+      "group": "scale",
+      "name": "Scale Slam",
+      "editUseCase": "3-beat hook openers, bass-drop title stamps & bold claims",
+      "proof": {
+        "usedBy": [
+          "Apple \"Don't Blink\" Spots",
+          "MrBeast Openers",
+          "Movie Trailers"
+        ],
+        "whyItWorks": "Oversized-to-locked contraction delivers physical punch without needing messy screen shake.",
+        "format": "First-3-Second Hooks & Trailers"
+      },
+      "anatomy": "Scale 1.48 → 1.0",
+      "conflictSlot": "scale-enter",
+      "runtime": {
+        "initial": {
+          "scale": 1.48
+        },
+        "animate": {
+          "scale": 1
+        }
+      }
+    },
+    {
+      "id": "am-scale-axis",
+      "kind": "modifier",
+      "stage": 1,
+      "group": "scale",
+      "name": "Axis Expand",
+      "editUseCase": "Yellow highlighter sweeps, chapter dividers, bar charts & accent bars",
+      "proof": {
+        "usedBy": [
+          "Vox Explainers",
+          "WSJ Data Charts",
+          "Bloomberg Lower-Thirds"
+        ],
+        "whyItWorks": "Mimics a physical highlighter pen or rising chart bar so viewers read left-to-right naturally.",
+        "format": "Explainers, Data Journalism & Interviews"
+      },
+      "anatomy": "ScaleX 0 → 1 · Left",
+      "conflictSlot": "axis-expand",
+      "runtime": {
+        "initial": {
+          "scaleX": 0.08
+        },
+        "animate": {
+          "scaleX": 1
+        },
+        "stageFlag": "originLeft"
+      }
+    },
+    {
+      "id": "am-rotate",
+      "kind": "modifier",
+      "stage": 1,
+      "group": "scale",
+      "name": "Tilt Settle",
+      "editUseCase": "Paper cutouts, polaroid proof cards & tactile editorial stickers",
+      "proof": {
+        "usedBy": [
+          "Vox Borders",
+          "Johnny Harris",
+          "Cleo Abram"
+        ],
+        "whyItWorks": "Subtle angular entry breaks rigid corporate geometry and adds handmade physical warmth.",
+        "format": "Editorial Collages & Documentary Essays"
+      },
+      "anatomy": "Rotate -12° → 0°",
+      "conflictSlot": null,
+      "runtime": {
+        "initial": {
+          "rotate": -12
+        },
+        "animate": {
+          "rotate": 0
+        }
+      }
+    },
+    {
+      "id": "am-rot-tilt3d",
+      "kind": "modifier",
+      "stage": 1,
+      "group": "scale",
+      "name": "3D Perspective In",
+      "editUseCase": "SaaS screen recordings, app UI showcases & dashboard launches",
+      "proof": {
+        "usedBy": [
+          "Screen Studio",
+          "Linear",
+          "Stripe Product Launches"
+        ],
+        "whyItWorks": "Gives flat browser recordings real spatial depth and studio camera polish.",
+        "format": "SaaS Demos & Tech Launches"
+      },
+      "anatomy": "Persp 900 · RotY -22°",
+      "conflictSlot": null,
+      "runtime": {
+        "initial": {
+          "rotateY": -22,
+          "rotateX": 8
+        },
+        "animate": {
+          "rotateY": 0,
+          "rotateX": 0
+        },
+        "stageFlag": "perspective3d"
+      }
+    },
+    {
+      "id": "am-fade",
+      "kind": "modifier",
+      "stage": 1,
+      "group": "optical",
+      "name": "Opacity Fade",
+      "editUseCase": "Film burn bridges, map routes, hand-drawn annotations & soft dissolves",
+      "proof": {
+        "usedBy": [
+          "A24 Trailers",
+          "Johnny Harris",
+          "Cinema Editorial"
+        ],
+        "whyItWorks": "Zero positional noise lets texture, color, or drawn strokes carry the visual story.",
+        "format": "All Formats · Universal Modifier"
+      },
+      "anatomy": "Opacity 0 → 1",
+      "conflictSlot": null,
+      "runtime": {
+        "initial": {
+          "opacity": 0
+        },
+        "animate": {
+          "opacity": 1
+        }
+      }
+    },
+    {
+      "id": "am-blur",
+      "kind": "modifier",
+      "stage": 1,
+      "group": "optical",
+      "name": "Rack Focus",
+      "editUseCase": "Cinematic title cards, cold opens & directional whip-pan cuts",
+      "proof": {
+        "usedBy": [
+          "MKBHD Cold Opens",
+          "A24 Title Cards",
+          "Sam Kolder Whip Cuts"
+        ],
+        "whyItWorks": "Replicates real cinema lens focusing and hides harsh digital edges during fast motion.",
+        "format": "Cinematic YouTube & Commercials"
+      },
+      "anatomy": "Blur 10px → 0px",
+      "conflictSlot": null,
+      "runtime": {
+        "initial": {
+          "filter": "blur(10px)"
+        },
+        "animate": {
+          "filter": "blur(0px)"
+        }
+      }
+    },
+    {
+      "id": "am-flt-dim",
+      "kind": "modifier",
+      "stage": 1,
+      "group": "optical",
+      "name": "Backdrop Dim",
+      "editUseCase": "Reading receipts, invoices, tweets & dense charts over moving video",
+      "proof": {
+        "usedBy": [
+          "Vox Documentaries",
+          "Iman Gadzhi Essays",
+          "Investigative Reels"
+        ],
+        "whyItWorks": "Guarantees instant text contrast over bright or chaotic footage without cutting away.",
+        "format": "Documentary Proof & Dense Overlays"
+      },
+      "anatomy": "BG Dim 68% Focus",
+      "conflictSlot": null,
+      "runtime": {
+        "stageFlag": "backdropDim"
+      }
+    },
+    {
+      "id": "am-txt-track",
+      "kind": "modifier",
+      "stage": 1,
+      "group": "optical",
+      "name": "Tracking Expand",
+      "editUseCase": "Film title cards, brand reveals & calm documentary chapter breaks",
+      "proof": {
+        "usedBy": [
+          "A24 Trailers",
+          "Apple Brand Films",
+          "Netflix Documentary Opens"
+        ],
+        "whyItWorks": "Micro typographic expansion conveys prestige and cinematic breath with minimal movement.",
+        "format": "Brand Films & Documentaries"
+      },
+      "anatomy": "Track -0.05 → 0.08em",
+      "conflictSlot": null,
+      "runtime": {
+        "initial": {
+          "letterSpacing": "-0.05em"
+        },
+        "animate": {
+          "letterSpacing": "0.06em"
+        }
+      }
+    },
+    {
+      "id": "am-tr-wipe",
+      "kind": "modifier",
+      "stage": 1,
+      "group": "mask",
+      "name": "Linear Clip Wipe",
+      "editUseCase": "Before/after sliders, redacted bar reveals & animated trend lines",
+      "proof": {
+        "usedBy": [
+          "Lemmino",
+          "Color-Grading Comparisons",
+          "WSJ Line Charts"
+        ],
+        "whyItWorks": "Reveals information cleanly in place so viewers compare exact pixels without visual shift.",
+        "format": "Comparisons, Charts & Investigative Cuts"
+      },
+      "anatomy": "Inset(0 100%→0%)",
+      "conflictSlot": "clip-mask",
+      "runtime": {
+        "initial": {
+          "clipPath": "inset(0 100% 0 0)"
+        },
+        "animate": {
+          "clipPath": "inset(0 0% 0 0)"
+        }
+      }
+    },
+    {
+      "id": "am-smooth",
+      "kind": "modifier",
+      "stage": 2,
+      "group": "timing",
+      "name": "Expo Ease-Out",
+      "editUseCase": "Editorial explainers, Apple-style UI demos & cinematic titles",
+      "proof": {
+        "usedBy": [
+          "Apple Keynote",
+          "Linear",
+          "After Effects Easy-Ease Graph"
+        ],
+        "whyItWorks": "The gold-standard modern velocity curve: responsive at frame 1, effortless on settle.",
+        "format": "Editorial, SaaS & Documentary"
+      },
+      "anatomy": "Expo Out · 620ms",
+      "conflictSlot": "timing",
+      "runtime": {
+        "transition": {
+          "kind": "bezier",
+          "duration": 0.62,
+          "ease": [
+            0.16,
+            1,
+            0.3,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "am-snap",
+      "kind": "modifier",
+      "stage": 2,
+      "group": "timing",
+      "name": "Fast Snap",
+      "editUseCase": "Reels/Shorts active pills, whip pans & punchy redacted reveals",
+      "proof": {
+        "usedBy": [
+          "OpusClip",
+          "Sam Kolder",
+          "Short-Form Retention Editors"
+        ],
+        "whyItWorks": "Completes inside 5–6 frames at 30fps so motion matches fast speech without lagging behind.",
+        "format": "9:16 Reels, TikTok & Shorts"
+      },
+      "anatomy": "Snap · 200ms",
+      "conflictSlot": "timing",
+      "runtime": {
+        "transition": {
+          "kind": "bezier",
+          "duration": 0.2,
+          "ease": [
+            0.22,
+            1,
+            0.36,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": "am-spring",
+      "kind": "modifier",
+      "stage": 2,
+      "group": "timing",
+      "name": "Bouncy Spring",
+      "editUseCase": "Hormozi pops, iOS notifications, Bento grids & Ali Abdaal cards",
+      "proof": {
+        "usedBy": [
+          "Alex Hormozi",
+          "Ali Abdaal",
+          "iOS Dynamic Island"
+        ],
+        "whyItWorks": "Real mass-spring overshoot feels tactile and energetic without looking cartoonish.",
+        "format": "Creator YouTube, Reels & UI Toast Hooks"
+      },
+      "anatomy": "Spring 320 / 14",
+      "conflictSlot": "timing",
+      "runtime": {
+        "transition": {
+          "kind": "spring",
+          "stiffness": 320,
+          "damping": 14,
+          "mass": 0.9
+        }
+      }
+    },
+    {
+      "id": "am-tm-stiff",
+      "kind": "modifier",
+      "stage": 2,
+      "group": "timing",
+      "name": "Critically Damped",
+      "editUseCase": "Broadcast lower-thirds, financial UI & disciplined product callouts",
+      "proof": {
+        "usedBy": [
+          "Apple iOS UI",
+          "Bloomberg Graphics",
+          "Stripe Demos"
+        ],
+        "whyItWorks": "Gives the organic urgency of spring physics while staying strictly professional and overshoot-free.",
+        "format": "Interviews, Broadcast & B2B Product Videos"
+      },
+      "anatomy": "Stiff Spring · 0 Bounce",
+      "conflictSlot": "timing",
+      "runtime": {
+        "transition": {
+          "kind": "spring",
+          "stiffness": 420,
+          "damping": 32,
+          "mass": 1
+        }
+      }
+    },
+    {
+      "id": "am-tm-12fps",
+      "kind": "modifier",
+      "stage": 2,
+      "group": "timing",
+      "name": "12fps On-Twos",
+      "editUseCase": "Vox paper cutouts, hand-drawn circles & editorial collage graphics",
+      "proof": {
+        "usedBy": [
+          "Vox Explainers",
+          "Spider-Verse Animation",
+          "Johnny Harris"
+        ],
+        "whyItWorks": "Animating on twos instantly replaces sterile vector smoothness with editorial craft.",
+        "format": "Video Essays & Handmade Explainers"
+      },
+      "anatomy": "12fps · steps(6)",
+      "conflictSlot": "timing",
+      "runtime": {
+        "transition": {
+          "kind": "stepped",
+          "duration": 0.55,
+          "steps": 6,
+          "fps": 12
+        },
+        "stageFlag": "stepped12fps"
+      }
+    },
+    {
+      "id": "am-tm-cut",
+      "kind": "modifier",
+      "stage": 2,
+      "group": "timing",
+      "name": "0ms Hard Cut",
+      "editUseCase": "Talking-head jump-cut punch-ins & sudden emphasis reveals",
+      "proof": {
+        "usedBy": [
+          "Ali Abdaal",
+          "MKBHD",
+          "MrBeast",
+          "Every Modern YouTube Channel"
+        ],
+        "whyItWorks": "Zero-frame framing jumps reset viewer attention cleanly without tiring the eye with constant zoom ramps.",
+        "format": "Talking-Head YouTube & Podcasts"
+      },
+      "anatomy": "0ms Hard Cut",
+      "conflictSlot": "timing",
+      "runtime": {
+        "transition": {
+          "kind": "cut",
+          "duration": 0.001
+        }
+      }
+    },
+    {
+      "id": "am-float",
+      "kind": "modifier",
+      "stage": 3,
+      "group": "loop",
+      "name": "Gentle Float",
+      "editUseCase": "Floating book covers, screenshots & visual props over talking-head B-roll",
+      "proof": {
+        "usedBy": [
+          "Ali Abdaal",
+          "Matt D'Avella",
+          "Cleo Abram"
+        ],
+        "whyItWorks": "Keeps static images subtly alive alongside moving video so graphics blend naturally.",
+        "format": "YouTube Inserts & Visual Props"
+      },
+      "anatomy": "Y ±7px · 3.2s Loop",
+      "conflictSlot": null,
+      "runtime": {
+        "loop": {
+          "y": [
+            0,
+            -7,
+            0
+          ]
+        },
+        "loopDuration": 3.2
+      }
+    },
+    {
+      "id": "am-slow-zoom",
+      "kind": "modifier",
+      "stage": 3,
+      "group": "loop",
+      "name": "Ken Burns Push",
+      "editUseCase": "Newspaper quotes, historical photos & archival proof stills",
+      "proof": {
+        "usedBy": [
+          "Vox Explainers",
+          "Johnny Harris",
+          "Netflix Documentaries"
+        ],
+        "whyItWorks": "Turns static press clippings and photos into living documentary shots.",
+        "format": "Documentaries & Video Essays"
+      },
+      "anatomy": "Scale 1 → 1.09×",
+      "conflictSlot": null,
+      "runtime": {
+        "loop": {
+          "scale": [
+            1,
+            1.09,
+            1
+          ]
+        },
+        "loopDuration": 4.8
+      }
+    },
+    {
+      "id": "am-tilt",
+      "kind": "modifier",
+      "stage": 3,
+      "group": "loop",
+      "name": "Micro Wiggle",
+      "editUseCase": "Paper cutouts, collage stickers & playful creator annotations",
+      "proof": {
+        "usedBy": [
+          "Vox Borders",
+          "Cleo Abram",
+          "After Effects Posterize-Time Wiggle"
+        ],
+        "whyItWorks": "Replicates the classic After Effects posterized wiggle expression loved in modern explainers.",
+        "format": "Collage Explainers & Creator Reels"
+      },
+      "anatomy": "Rotate ±2.8° Loop",
+      "conflictSlot": null,
+      "runtime": {
+        "loop": {
+          "rotate": [
+            -2.8,
+            2.8,
+            -2.8
+          ]
+        },
+        "loopDuration": 2.2
+      }
+    },
+    {
+      "id": "am-scale-pulse",
+      "kind": "modifier",
+      "stage": 3,
+      "group": "loop",
+      "name": "Subtle Pulse",
+      "editUseCase": "Voice-note waveforms, live status pills & focal callout badges",
+      "proof": {
+        "usedBy": [
+          "Podcast Clip Channels",
+          "Spotify / Apple Audio Visualizers"
+        ],
+        "whyItWorks": "Signals active playback or spoken emphasis cleanly without distracting bounce.",
+        "format": "Podcast Clips & Audio Quotes"
+      },
+      "anatomy": "Scale 1 ↔ 1.05×",
+      "conflictSlot": null,
+      "runtime": {
+        "loop": {
+          "scale": [
+            1,
+            1.05,
+            1
+          ]
+        },
+        "loopDuration": 1.8
+      }
+    },
+    {
+      "id": "am-lp-shimmer",
+      "kind": "modifier",
+      "stage": 3,
+      "group": "loop",
+      "name": "Specular Sheen",
+      "editUseCase": "SaaS product showcases, dark glass cards & launch hero badges",
+      "proof": {
+        "usedBy": [
+          "Apple Product Films",
+          "Linear",
+          "Stripe Launch Videos"
+        ],
+        "whyItWorks": "Adds optical studio lighting realism to dark glass screens without adding visual clutter.",
+        "format": "Product Launches & Tech Demos"
+      },
+      "anatomy": "Sheen Sweep Loop",
+      "conflictSlot": null,
+      "runtime": {
+        "stageFlag": "specularShimmer"
+      }
+    }
+  ]
+}

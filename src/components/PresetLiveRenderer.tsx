@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import type { MasterPreset } from '../data/masterPresets';
+import type { MotionScene } from '../data/motionLibrary';
 
 /** 3-sentence continuous English script so every Subtitle & Title preset shows REAL ongoing action */
 const SUB_SENTENCES: readonly (readonly string[])[] = [
@@ -1859,7 +1859,7 @@ const OverlayRenderer: React.FC<{ variant: string }> = ({ variant }) => {
   );
 };
 
-export const PresetLiveRenderer: React.FC<{ preset: MasterPreset }> = ({ preset }) => {
+export const PresetLiveRenderer: React.FC<{ preset: MotionScene }> = ({ preset }) => {
   switch (preset.visualKind) {
     case 'sub-seq':
       return <SubtitleSequenceRenderer variant={preset.variant} />;

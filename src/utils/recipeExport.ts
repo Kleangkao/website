@@ -1,132 +1,259 @@
-import type { AtomicMotionItem } from '../data/atomicMotions';
+import {
+  MOTION_LIBRARY,
+  MOTION_MODIFIERS,
+  MOTION_SCENES,
+  type MotionEntry,
+  type MotionModifier,
+  type MotionProof,
+  type SceneCategory,
+} from '../data/motionLibrary';
+import { compileMotionMix } from './motionEngine';
 
-export type ExportFormat = 'prompt' | 'skill' | 'code';
+export type ExportFormat = 'prompt' | 'skill' | 'code' | 'mcp';
+
+export type StudioSubject = 'subtitle' | 'title' | 'insert' | 'data' | 'transition' | 'camera';
+
+export function mapSceneCategoryToSubject(category: SceneCategory): StudioSubject {
+  switch (category) {
+    case 'subtitle':
+      return 'subtitle';
+    case 'title':
+      return 'title';
+    case 'insert':
+    case 'callout':
+      return 'insert';
+    case 'data':
+      return 'data';
+    case 'transition':
+      return 'transition';
+    case 'ui-camera':
+      return 'camera';
+  }
+}
 
 export interface RecipeExportInput {
+  id?: string;
+  kind?: 'scene' | 'modifier' | 'custom-mix';
   title: string;
-  subject: 'subtitle' | 'insert';
+  subject: StudioSubject;
   aspect?: string;
-  items: readonly AtomicMotionItem[];
+  items: readonly MotionModifier[];
   sfx: string;
+  editUseCase?: string;
+  footageSafe?: string;
+  proof?: MotionProof;
   extraNotes?: string;
-}
-
-export function classifyAtomicStage(item: AtomicMotionItem): 1 | 2 | 3 {
-  if (item.group === 'timing') return 2;
-  if (item.group === 'loop' || item.group === 'camera') return 3;
-  return 1;
-}
-
-export function buildMotionConfigSnippet(items: readonly AtomicMotionItem[]): {
-  initial: Record<string, string | number>;
-  animate: Record<string, string | number>;
-  transition: Record<string, string | number | number[]>;
-  loop: Record<string, number[]>;
-} {
-  const has = (id: string) => items.some((m) => m.id === id);
-
-  const initial: Record<string, string | number> = {
-    opacity: has('am-fade') ? 0 : 1,
-    y: has('am-slide-up') || has('am-slide-mask') ? 50 : 0,
-    x: has('am-tr-whip') || has('am-pos-diag') ? -72 : 0,
-    scale: has('am-scale-up') ? 0.45 : has('am-scale-down') ? 1.55 : has('am-cam-crash') ? 0.72 : 1,
-    rotate: has('am-rotate') ? -16 : 0,
-  };
-  if (has('am-blur') || has('am-tr-whip') || has('am-flt-mblur')) {
-    initial.filter = 'blur(9px)';
-  }
-
-  const animate: Record<string, string | number> = {
-    opacity: 1,
-    y: 0,
-    x: 0,
-    scale: has('am-cam-punch') ? 1.15 : has('am-cam-crash') ? 1.2 : 1,
-    rotate: 0,
-  };
-  if (initial.filter) {
-    animate.filter = 'blur(0px)';
-  }
-
-  const transition: Record<string, string | number | number[]> = has('am-spring')
-    ? { type: 'spring', stiffness: 300, damping: 14 }
-    : has('am-snap') || has('am-cam-crash')
-      ? { duration: 0.22, ease: [0.22, 1, 0.36, 1] }
-      : has('am-smooth')
-        ? { duration: 0.65, ease: [0.16, 1, 0.3, 1] }
-        : { duration: 0.5, ease: 'easeOut' };
-
-  const loop: Record<string, number[]> = {};
-  if (has('am-float')) loop.y = [0, -8, 0];
-  if (has('am-slow-zoom') || has('am-cam-dolly')) loop.scale = [1, 1.09, 1];
-  if (has('am-tilt')) loop.rotate = [-3, 3, -3];
-  if (has('am-cam-shake') || has('am-lp-shake')) {
-    loop.x = [-2, 2, -1, 2, 0];
-    loop.y = [1, -2, 2, -1, 0];
-  }
-
-  return { initial, animate, transition, loop };
+  mcpParams?: Readonly<Record<string, string | number | boolean>>;
+  look?: Readonly<Record<string, string | number | boolean>>;
 }
 
 export function buildRecipeExport(input: RecipeExportInput): Record<ExportFormat, string> {
-  const { title, subject, aspect = '16:9 / 9:16', items, sfx, extraNotes } = input;
-  const stage1 = items.filter((m) => classifyAtomicStage(m) === 1);
-  const stage2 = items.filter((m) => classifyAtomicStage(m) === 2);
-  const stage3 = items.filter((m) => classifyAtomicStage(m) === 3);
+  const {
+    id,
+    kind = 'custom-mix',
+    title,
+    subject,
+    aspect = '16:9 · 9:16',
+    items,
+    sfx,
+    editUseCase,
+    footageSafe = 'high',
+    proof,
+    extraNotes,
+    mcpParams,
+    look,
+  } = input;
 
-  const s1Text = stage1.length > 0 ? stage1.map((m) => m.nameEn).join(' + ') : 'Instant Appear';
-  const s2Text = stage2.length > 0 ? stage2.map((m) => m.nameEn).join(' + ') : 'Ease-Out (500ms)';
-  const s3Text = stage3.length > 0 ? stage3.map((m) => m.nameEn).join(' + ') : 'Static Hold';
+  const compiled = compileMotionMix(items.map((m) => m.id));
+  const { stage1, stage2, stage3 } = compiled;
+
+  const s1Text = stage1.length > 0 ? stage1.map((m) => m.name).join(' + ') : 'Direct Appear';
+  const s2Text = stage2 ? stage2.name : 'Expo Ease-Out (620ms)';
+  const s3Text = stage3.length > 0 ? stage3.map((m) => m.name).join(' + ') : 'Static Hold';
   const sfxLine = sfx !== 'none' ? `${sfx} SFX on impact` : 'No SFX';
 
+  const slug =
+    id ??
+    (title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') ||
+      'kleangkao-motion');
+
+  const lookLine =
+    look && Object.keys(look).length > 0
+      ? `Style & Frame: ${Object.entries(look)
+          .map(([k, v]) => `${k}=${String(v)}`)
+          .join(', ')}.`
+      : '';
+
   const prompt = [
-    `Create a 60fps ${subject === 'subtitle' ? 'kinetic subtitle' : 'floating media insert'} animation named "${title}" (${aspect}).`,
-    `1. Entrance: ${s1Text} (${stage1.map((m) => m.anatomy).join('; ') || 'opacity: 1'}).`,
-    `2. Timing: ${s2Text}.`,
-    `3. Ambient / Camera: ${s3Text}.`,
-    `4. Audio: ${sfxLine}.`,
+    `Create a 60fps ${subject} motion named "${title}" (${aspect}).`,
+    lookLine,
+    `1. Enter & Optical: ${s1Text} (${stage1.map((m) => m.anatomy).join('; ') || 'direct'}).`,
+    `2. Timing & Cadence: ${s2Text} (${stage2?.anatomy ?? 'Expo Out · 620ms'}).`,
+    `3. Ambient Loop: ${s3Text}.`,
+    `4. Audio Cue: ${sfxLine}.`,
     extraNotes ? `Notes: ${extraNotes}` : '',
   ]
     .filter(Boolean)
     .join('\n');
 
-  const slug = title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '') || 'kleangkao-motion';
-
   const skill = [
     '---',
     `name: ${slug}`,
-    `description: 60fps ${subject} motion recipe (${s1Text} -> ${s2Text})`,
+    `schema: kleangkao.motion.v2`,
+    `kind: ${kind}`,
+    `description: 60fps ${subject} motion (${s1Text} -> ${s2Text})`,
     '---',
     '',
     `# ${title}`,
     '',
-    '## Pipeline (1 -> 2 -> 3)',
-    `- **1. Entrance & Mask**: ${stage1.map((m) => `\`${m.id}\` (${m.agentTerm})`).join(', ') || 'None'}`,
-    `- **2. Timing & Curve**: ${stage2.map((m) => `\`${m.id}\` (${m.agentTerm})`).join(', ') || 'Default Ease-Out 500ms'}`,
-    `- **3. Ambient Loop / Camera**: ${stage3.map((m) => `\`${m.id}\` (${m.agentTerm})`).join(', ') || 'None'}`,
+    '## Pipeline (01 IN -> 02 FEEL -> 03 LOOP)',
+    `- **01 Enter & Optical**: ${stage1.map((m) => `\`${m.id}\` (${m.agentSpec})`).join(', ') || 'None'}`,
+    `- **02 Timing & Cadence**: ${stage2 ? `\`${stage2.id}\` (${stage2.agentSpec})` : '`am-smooth` (Expo Ease-Out 620ms)'}`,
+    `- **03 Ambient Hold**: ${stage3.map((m) => `\`${m.id}\` (${m.agentSpec})`).join(', ') || 'None'}`,
     `- **Audio Cue**: ${sfxLine}`,
+    editUseCase ? `- **Timeline Use Case**: ${editUseCase}` : '',
+    proof ? `- **Real-World Proof**: ${proof.usedBy.join(', ')} (${proof.format})` : '',
     '',
-    '## Constraints',
-    '- Animate only GPU-composited properties (`transform`, `opacity`, `clip-path`, `filter`).',
-    '- Target 60fps with zero layout shift.',
-  ].join('\n');
+    '## Quality Guarantees',
+    '- GPU-composited properties only (`transform`, `opacity`, `clip-path`, `filter`).',
+    '- Unified kleangkao.motion.v2 spec — deterministic & seek-safe for Remotion, HyperFrames, and Framer Motion.',
+  ]
+    .filter(Boolean)
+    .join('\n');
 
-  const snippet = buildMotionConfigSnippet(items);
-  const hasLoop = Object.keys(snippet.loop).length > 0;
+  const transitionCode =
+    compiled.serializableTransition.type === 'stepped'
+      ? `{ duration: ${compiled.serializableTransition.duration}, ease: (t) => Math.floor(t * ${compiled.serializableTransition.steps}) / ${compiled.serializableTransition.steps} }`
+      : JSON.stringify(
+          compiled.serializableTransition.type === 'spring'
+            ? {
+                type: 'spring',
+                stiffness: compiled.serializableTransition.stiffness,
+                damping: compiled.serializableTransition.damping,
+                mass: compiled.serializableTransition.mass,
+              }
+            : compiled.serializableTransition.type === 'cut'
+              ? { duration: 0.001 }
+              : {
+                  duration: compiled.serializableTransition.duration,
+                  ease: compiled.serializableTransition.ease,
+                }
+        );
+
+  const innerBlock = compiled.hasLoop
+    ? `  <motion.div\n    animate={${JSON.stringify(compiled.loop)}}\n    transition={{ duration: ${compiled.stage3[0]?.runtime.loopDuration ?? 3}, repeat: Infinity, ease: ${compiled.stageFlags.stepped12fps ? '(t) => Math.floor(t * 8) / 8' : "'easeInOut'"} }}\n  >\n    {children}\n  </motion.div>`
+    : `  {children}`;
+
+  const wrapperStart = compiled.stageFlags.overflowClip
+    ? `<div className="overflow-hidden">\n`
+    : compiled.stageFlags.perspective3d
+      ? `<div style={{ perspective: 900 }}>\n`
+      : '';
+  const wrapperEnd =
+    compiled.stageFlags.overflowClip || compiled.stageFlags.perspective3d ? `\n</div>` : '';
+
   const code = [
-    `// ${title} — Framer Motion / Remotion 60fps Recipe`,
-    `<motion.div`,
-    `  initial={${JSON.stringify(snippet.initial)}}`,
-    `  animate={${JSON.stringify(snippet.animate)}}`,
-    `  transition={${JSON.stringify(snippet.transition)}}`,
+    `// ${title} — kleangkao.motion.v2 (Unified Executable Spec)`,
+    `${wrapperStart}<motion.div`,
+    `  initial={${JSON.stringify(compiled.initial)}}`,
+    `  animate={${JSON.stringify(compiled.animate)}}`,
+    `  transition={${transitionCode}}`,
+    compiled.stageFlags.originLeft ? `  style={{ transformOrigin: 'left center' }}` : '',
     `>`,
-    hasLoop
-      ? `  <motion.div\n    animate={${JSON.stringify(snippet.loop)}}\n    transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}\n  >\n    {children}\n  </motion.div>`
-      : `  {children}`,
-    `</motion.div>`,
-  ].join('\n');
+    innerBlock,
+    `</motion.div>${wrapperEnd}`,
+  ]
+    .filter(Boolean)
+    .join('\n');
 
-  return { prompt, skill, code };
+  const mcpPayload = {
+    schema: 'kleangkao.motion.v2',
+    kind,
+    id: slug,
+    name: title,
+    subject,
+    aspect,
+    editUseCase: editUseCase ?? 'Custom composed motion stack',
+    ...(proof ? { proof } : {}),
+    pipeline: {
+      enter: stage1.map((m) => m.id),
+      timing: stage2?.id ?? 'am-smooth',
+      loop: stage3.map((m) => m.id),
+    },
+    runtime: {
+      initial: compiled.initial,
+      animate: compiled.animate,
+      transition: compiled.serializableTransition,
+      loop: compiled.hasLoop ? compiled.loop : null,
+      stageFlags: compiled.stageFlags,
+    },
+    audio: { sfx },
+    ...(look && Object.keys(look).length > 0 ? { look } : {}),
+    ...(mcpParams ? { params: mcpParams } : {}),
+    qualityGate: {
+      executable: true,
+      gpuCompositedOnly: true,
+      footageSafe,
+      verifiedProof: Boolean(proof),
+    },
+  };
+
+  return {
+    prompt,
+    skill,
+    code,
+    mcp: JSON.stringify(mcpPayload, null, 2),
+  };
+}
+
+/**
+ * Unified Agentic MCP Registry Manifest (`kleangkao.library.v2`).
+ * One single tool surface (`search_motions`, `get_motion`, `compose_motion`) across both Scenes & Modifiers.
+ */
+export function buildMcpRegistryManifest() {
+  return {
+    schema: 'kleangkao.library.v2',
+    site: 'https://kleangkao.ink',
+    feedUrl: 'https://kleangkao.ink/mcp.json',
+    hostedMcp: {
+      status: 'coming_soon' as const,
+      plannedUrl: 'https://kleangkao.ink/mcp',
+      tools: ['search_motions', 'get_motion', 'compose_motion'] as const,
+    },
+    counts: {
+      total: MOTION_LIBRARY.length,
+      scenes: MOTION_SCENES.length,
+      modifiers: MOTION_MODIFIERS.length,
+    },
+    motions: MOTION_LIBRARY.map((entry: MotionEntry) =>
+      entry.kind === 'modifier'
+        ? {
+            id: entry.id,
+            kind: 'modifier' as const,
+            stage: entry.stage,
+            group: entry.group,
+            name: entry.name,
+            editUseCase: entry.editUseCase,
+            proof: entry.proof,
+            anatomy: entry.anatomy,
+            conflictSlot: entry.conflictSlot ?? null,
+            runtime: entry.runtime,
+          }
+        : {
+            id: entry.id,
+            kind: 'scene' as const,
+            category: entry.category,
+            aspect: entry.aspect,
+            name: entry.name,
+            editUseCase: entry.editUseCase,
+            proof: entry.proof,
+            footageSafe: entry.footageSafe,
+            modifierIds: entry.modifierIds,
+            params: entry.mcpParams,
+          }
+    ),
+  };
 }

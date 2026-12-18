@@ -1,6 +1,6 @@
 import type { SfxType } from '../utils/sfx';
 
-export type PageTab = 'home' | 'gallery' | 'studio' | 'roadmap' | 'docs';
+export type PageTab = 'home' | 'library' | 'studio';
 export type Category = 'subtitle' | 'insert';
 export type EntranceId =
   | 'fadeIn'

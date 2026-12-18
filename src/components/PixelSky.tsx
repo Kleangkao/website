@@ -66,11 +66,11 @@ interface CloudDef {
   opacityNight: number;
 }
 
-// Sparse, breathable Finagotchi-style pixel clouds (only 2-3 per plane, generous open sky!)
+// Sparse, breathable Finagotchi-style pixel clouds positioned clear of hero headlines
 const FAR_CLOUDS: CloudDef[] = [
-  { shapeIdx: 0, left: '14%', topPx: 210, widthPx: 112, opacityDay: 0.45, opacityNight: 0.14 },
-  { shapeIdx: 2, left: '84%', topPx: 340, widthPx: 164, opacityDay: 0.42, opacityNight: 0.13 },
-  { shapeIdx: 1, left: '18%', topPx: 920, widthPx: 148, opacityDay: 0.44, opacityNight: 0.14 },
+  { shapeIdx: 0, left: '12%', topPx: 330, widthPx: 112, opacityDay: 0.34, opacityNight: 0.14 },
+  { shapeIdx: 2, left: '88%', topPx: 360, widthPx: 164, opacityDay: 0.38, opacityNight: 0.13 },
+  { shapeIdx: 1, left: '18%', topPx: 920, widthPx: 148, opacityDay: 0.42, opacityNight: 0.14 },
 ];
 
 const NEAR_CLOUDS: CloudDef[] = [
@@ -213,14 +213,15 @@ export const PixelSky: React.FC<PixelSkyProps> = ({ palette }) => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // Keep sun & moon arcing cleanly across the upper-right sky so bright discs never sit behind hero copy
   const sunProgress = Math.max(0, Math.min(1, (palette.hour - 5.5) / 13));
-  const sunX = 16 + sunProgress * 68;
-  const sunY = 26 - Math.sin(sunProgress * Math.PI) * 14;
+  const sunX = 64 + sunProgress * 26;
+  const sunY = 17 - Math.sin(sunProgress * Math.PI) * 7.5;
 
   const nightHour = palette.hour >= 18 ? palette.hour - 18 : palette.hour + 6;
   const moonProgress = Math.max(0, Math.min(1, nightHour / 12));
-  const moonX = 18 + moonProgress * 64;
-  const moonY = 24 - Math.sin(moonProgress * Math.PI) * 12;
+  const moonX = 64 + moonProgress * 24;
+  const moonY = 16 - Math.sin(moonProgress * Math.PI) * 6.5;
 
   const cloudFill = rgbStr(palette.cloudFill);
   const cloudShade = rgbStr(palette.cloudShade);

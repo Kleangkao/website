@@ -13,8 +13,53 @@ export interface AdaptiveAccent {
   cardAccentText: string;
 }
 
+export type AdaptiveCiMode = 'cool' | 'warm';
+export type SkyPeriod = 'morning' | 'amber' | 'twilight' | 'midnight';
+
+export interface AdaptiveSurface {
+  /** Primary button (Hero Presets, section primary links) */
+  priBg: string;
+  priText: string;
+  priBorder: string;
+  priShadow: string;
+  /** Secondary button (Hero Mixing Pot, secondary links) */
+  secBg: string;
+  secText: string;
+  secBorder: string;
+  /** Nav active underline & dot accent */
+  navUnderline: string;
+  /** Scrolled floating header glass */
+  headerScrolledBg: string;
+  headerScrolledBorder: string;
+  /** Stage & Timeline rim / shadow / backlight */
+  stageRim: string;
+  stageShadow: string;
+  stageBacklight: string;
+  timelineBg: string;
+  /** Panel CSS class (atmo-panel-*) */
+  panelClass: string;
+  /** Panel text ink & subtle ink */
+  panelTitle: string;
+  panelMuted: string;
+  /** Stage chip / active badge inside panels */
+  subCardBg: string;
+  subCardBorder: string;
+  chipActiveBg: string;
+  chipActiveText: string;
+  chipIdleBg: string;
+  chipIdleText: string;
+  /** Text drop shadow over sky */
+  skyHeadingShadow: string;
+  skyBodyShadow: string;
+  /** Footer tint matching sky mood */
+  footerBg: string;
+  footerText: string;
+}
+
 export interface SkyPalette {
   hour: number;
+  ciMode: AdaptiveCiMode;
+  skyPeriod: SkyPeriod;
   labelTh: string;
   labelEn: string;
   skyTop: [number, number, number];
@@ -32,6 +77,7 @@ export interface SkyPalette {
   starOpacity: number;
   isDarkText: boolean;
   accent: AdaptiveAccent;
+  surface: AdaptiveSurface;
 }
 
 interface Keyframe {
@@ -265,44 +311,185 @@ export function getSkyPaletteAtHour(rawHour: number): SkyPalette {
 
   const isMiddayWarm = hour >= 9.2 && hour < 17;
 
+  let skyPeriod: SkyPeriod = 'midnight';
   let labelTh = 'กลางคืน · น้ำเงินเข้ม';
   let labelEn = 'Midnight Blue';
   if (hour >= 5 && hour < 9.2) {
+    skyPeriod = 'morning';
     labelTh = 'เช้ามืด · ฟ้าสาง';
     labelEn = 'Morning Blue';
   } else if (isMiddayWarm) {
+    skyPeriod = 'amber';
     labelTh = 'กลางวัน · ส้มแดดจ้า';
     labelEn = 'Sunlit Amber';
   } else if (hour >= 17 && hour < 19.2) {
+    skyPeriod = 'twilight';
     labelTh = 'พลบค่ำ · ทไวไลท์';
     labelEn = 'Twilight';
   }
 
-  // Adaptive 4-Color CI:
-  // - Morning & Night: Crisp Ice Blue (#8DC9F6) + Deep Navy (#0B2858)
-  // - Midday Orange-Yellow: Crisp Warm Cream (#FFFDF5) + Deep Navy (#0B2858) so it pops cleanly without blending into orange!
-  const accent: AdaptiveAccent = isMiddayWarm
-    ? {
-        ctaBg: '#fffdf5',
-        ctaText: '#0b2858',
-        ctaBadgeBg: '#0b2858',
-        ctaBadgeText: '#fde067',
-        dotAccent: '#fffdf5',
-        cardAccentBg: 'linear-gradient(135deg, #0b2858 0%, #1d4e9e 100%)',
-        cardAccentText: '#ffffff',
-      }
-    : {
-        ctaBg: '#8dc9f6',
-        ctaText: '#0b2858',
-        ctaBadgeBg: '#0b2858',
-        ctaBadgeText: '#8dc9f6',
-        dotAccent: '#8dc9f6',
-        cardAccentBg: 'linear-gradient(135deg, #2b8cff 0%, #1455b8 100%)',
-        cardAccentText: '#ffffff',
-      };
+  // 4-Period Adaptive CI:
+  // - Morning (05:00–09:15): Airy Sky Blue (#8DC9F6) + Deep Navy (#0B2858)
+  // - Sunlit Amber (09:15–17:00): Option B Warm Tonal Symmetry (#FFF3C4 Cream-Gold + #3D1805 Espresso + Warm Glass)
+  // - Twilight (17:00–19:15): Soft Peach-Gold (#FFE4B5) + Dusk Plum Glass
+  // - Midnight (19:15–05:00): Luminous Ice Blue (#8DC9F6) + Lunar Rim & Backlight
+  const accent: AdaptiveAccent =
+    skyPeriod === 'amber'
+      ? {
+          ctaBg: '#fff3c4',
+          ctaText: '#3d1805',
+          ctaBadgeBg: '#3d1805',
+          ctaBadgeText: '#fff3c4',
+          dotAccent: '#fff3c4',
+          cardAccentBg: 'linear-gradient(135deg, #3d1805 0%, #6b2b0d 100%)',
+          cardAccentText: '#fffdf5',
+        }
+      : skyPeriod === 'twilight'
+        ? {
+            ctaBg: '#ffe6bd',
+            ctaText: '#261433',
+            ctaBadgeBg: '#261433',
+            ctaBadgeText: '#ffe6bd',
+            dotAccent: '#ffd1a3',
+            cardAccentBg: 'linear-gradient(135deg, #3a2d6e 0%, #7d4558 100%)',
+            cardAccentText: '#fff8f0',
+          }
+        : {
+            ctaBg: '#8dc9f6',
+            ctaText: '#0b2858',
+            ctaBadgeBg: '#0b2858',
+            ctaBadgeText: '#8dc9f6',
+            dotAccent: '#8dc9f6',
+            cardAccentBg: 'linear-gradient(135deg, #2b8cff 0%, #1455b8 100%)',
+            cardAccentText: '#ffffff',
+          };
+
+  const surface: AdaptiveSurface =
+    skyPeriod === 'amber'
+      ? {
+          priBg: '#fff3c4',
+          priText: '#3d1805',
+          priBorder: 'rgba(255, 252, 236, 0.92)',
+          priShadow: '0 14px 32px -10px rgba(105, 34, 4, 0.36)',
+          secBg: 'rgba(74, 24, 5, 0.36)',
+          secText: '#fffdf5',
+          secBorder: 'rgba(255, 243, 196, 0.44)',
+          navUnderline: '#fff3c4',
+          headerScrolledBg: 'rgba(54, 19, 5, 0.88)',
+          headerScrolledBorder: 'rgba(255, 243, 196, 0.24)',
+          stageRim: 'rgba(255, 243, 196, 0.48)',
+          stageShadow: 'rgba(110, 38, 8, 0.42)',
+          stageBacklight: 'rgba(255, 226, 132, 0.14)',
+          timelineBg: 'rgba(26, 16, 18, 0.82)',
+          panelClass: 'atmo-panel-warm',
+          panelTitle: '#3d1805',
+          panelMuted: 'rgba(61, 24, 5, 0.62)',
+          subCardBg: 'rgba(255, 253, 246, 0.86)',
+          subCardBorder: 'rgba(61, 24, 5, 0.12)',
+          chipActiveBg: '#3d1805',
+          chipActiveText: '#fff3c4',
+          chipIdleBg: 'rgba(61, 24, 5, 0.08)',
+          chipIdleText: 'rgba(61, 24, 5, 0.82)',
+          skyHeadingShadow: '0 2px 10px rgba(96, 30, 4, 0.42), 0 6px 28px rgba(96, 30, 4, 0.34)',
+          skyBodyShadow: '0 1px 8px rgba(96, 30, 4, 0.38), 0 2px 18px rgba(96, 30, 4, 0.24)',
+          footerBg: '#2b1205',
+          footerText: '#f5dfc4',
+        }
+      : skyPeriod === 'twilight'
+        ? {
+            priBg: '#ffe6bd',
+            priText: '#261433',
+            priBorder: 'rgba(255, 236, 206, 0.72)',
+            priShadow: '0 14px 32px -10px rgba(24, 12, 42, 0.46)',
+            secBg: 'rgba(26, 18, 52, 0.48)',
+            secText: '#fff8f0',
+            secBorder: 'rgba(255, 212, 174, 0.38)',
+            navUnderline: '#ffd1a3',
+            headerScrolledBg: 'rgba(22, 24, 62, 0.90)',
+            headerScrolledBorder: 'rgba(255, 206, 168, 0.24)',
+            stageRim: 'rgba(255, 206, 168, 0.40)',
+            stageShadow: 'rgba(18, 12, 38, 0.58)',
+            stageBacklight: 'rgba(255, 168, 124, 0.22)',
+            timelineBg: 'rgba(18, 20, 48, 0.84)',
+            panelClass: 'atmo-panel-twilight',
+            panelTitle: '#fff7ef',
+            panelMuted: 'rgba(255, 224, 200, 0.72)',
+            subCardBg: 'rgba(14, 16, 42, 0.72)',
+            subCardBorder: 'rgba(255, 206, 168, 0.20)',
+            chipActiveBg: '#ffe6bd',
+            chipActiveText: '#261433',
+            chipIdleBg: 'rgba(255, 255, 255, 0.08)',
+            chipIdleText: 'rgba(255, 240, 228, 0.84)',
+            skyHeadingShadow: '0 4px 26px rgba(14, 10, 34, 0.34)',
+            skyBodyShadow: '0 1px 14px rgba(14, 10, 34, 0.26)',
+            footerBg: '#161736',
+            footerText: '#e6d6ea',
+          }
+        : skyPeriod === 'midnight'
+          ? {
+              priBg: '#8dc9f6',
+              priText: '#0b2858',
+              priBorder: 'rgba(206, 234, 255, 0.60)',
+              priShadow: '0 14px 32px -10px rgba(2, 10, 30, 0.62)',
+              secBg: 'rgba(10, 28, 64, 0.56)',
+              secText: '#f6faff',
+              secBorder: 'rgba(154, 212, 255, 0.36)',
+              navUnderline: '#8dc9f6',
+              headerScrolledBg: 'rgba(9, 27, 62, 0.92)',
+              headerScrolledBorder: 'rgba(154, 212, 255, 0.28)',
+              stageRim: 'rgba(154, 212, 255, 0.44)',
+              stageShadow: 'rgba(2, 8, 24, 0.78)',
+              stageBacklight: 'rgba(92, 174, 255, 0.28)',
+              timelineBg: 'rgba(13, 31, 68, 0.84)',
+              panelClass: 'atmo-panel-midnight',
+              panelTitle: '#f6faff',
+              panelMuted: 'rgba(186, 224, 255, 0.74)',
+              subCardBg: 'rgba(7, 20, 46, 0.78)',
+              subCardBorder: 'rgba(154, 212, 255, 0.24)',
+              chipActiveBg: '#8dc9f6',
+              chipActiveText: '#0b2858',
+              chipIdleBg: 'rgba(255, 255, 255, 0.08)',
+              chipIdleText: 'rgba(232, 244, 255, 0.84)',
+              skyHeadingShadow: '0 4px 26px rgba(2, 10, 28, 0.40)',
+              skyBodyShadow: '0 1px 14px rgba(2, 10, 28, 0.30)',
+              footerBg: '#071634',
+              footerText: '#c7dcf2',
+            }
+          : {
+              // Morning Blue (05:00–09:15)
+              priBg: '#8dc9f6',
+              priText: '#0b2858',
+              priBorder: 'rgba(206, 234, 255, 0.55)',
+              priShadow: '0 14px 32px -10px rgba(6, 22, 58, 0.42)',
+              secBg: 'rgba(9, 26, 58, 0.45)',
+              secText: '#ffffff',
+              secBorder: 'rgba(255, 255, 255, 0.30)',
+              navUnderline: '#8dc9f6',
+              headerScrolledBg: 'rgba(11, 40, 88, 0.90)',
+              headerScrolledBorder: 'rgba(157, 203, 255, 0.22)',
+              stageRim: 'rgba(164, 214, 255, 0.36)',
+              stageShadow: 'rgba(5, 18, 48, 0.46)',
+              stageBacklight: 'rgba(141, 201, 246, 0.14)',
+              timelineBg: 'rgba(8, 20, 44, 0.80)',
+              panelClass: 'atmo-panel-cool',
+              panelTitle: '#f6faff',
+              panelMuted: 'rgba(186, 224, 255, 0.76)',
+              subCardBg: 'rgba(7, 23, 52, 0.72)',
+              subCardBorder: 'rgba(141, 201, 246, 0.22)',
+              chipActiveBg: '#8dc9f6',
+              chipActiveText: '#0b2858',
+              chipIdleBg: 'rgba(255, 255, 255, 0.08)',
+              chipIdleText: 'rgba(255, 255, 255, 0.82)',
+              skyHeadingShadow: '0 4px 26px rgba(4, 16, 40, 0.26)',
+              skyBodyShadow: '0 1px 14px rgba(4, 16, 40, 0.20)',
+              footerBg: '#0b2858',
+              footerText: '#c7dcf2',
+            };
 
   return {
     hour,
+    ciMode: isMiddayWarm ? 'warm' : 'cool',
+    skyPeriod,
     labelTh,
     labelEn,
     skyTop,
@@ -320,5 +507,6 @@ export function getSkyPaletteAtHour(rawHour: number): SkyPalette {
     starOpacity: lerp(k1.starOpacity, k2.starOpacity, s),
     isDarkText,
     accent,
+    surface,
   };
 }

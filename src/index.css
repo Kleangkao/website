@@ -77,25 +77,57 @@
   animation-play-state: paused;
 }
 
-/* Refined Atmospheric Glass Panels */
-.atmo-panel-light {
-  background: rgba(255, 255, 255, 0.8);
+/* Refined Atmospheric Glass Panels (4-Period Adaptive CI) */
+.atmo-panel-light,
+.atmo-panel-warm {
+  background: rgba(255, 251, 238, 0.92);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-color: rgba(255, 252, 236, 0.95);
   box-shadow:
-    0 24px 64px -20px rgba(15, 28, 56, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    0 24px 60px -18px rgba(110, 38, 8, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
-.atmo-panel-dark {
-  background: rgba(9, 26, 58, 0.62);
+.atmo-panel-dark,
+.atmo-panel-cool {
+  background: rgba(8, 24, 54, 0.72);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(157, 203, 255, 0.22);
+  border-color: rgba(141, 201, 246, 0.26);
   box-shadow:
-    0 28px 72px -18px rgba(3, 14, 34, 0.58),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    0 28px 68px -18px rgba(3, 14, 34, 0.54),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.atmo-panel-twilight {
+  background: rgba(18, 20, 50, 0.78);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-color: rgba(255, 206, 168, 0.30);
+  box-shadow:
+    0 28px 68px -18px rgba(14, 10, 34, 0.58),
+    inset 0 1px 0 rgba(255, 230, 206, 0.16);
+}
+
+.atmo-panel-midnight {
+  background: rgba(11, 27, 60, 0.80);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-color: rgba(154, 212, 255, 0.36);
+  box-shadow:
+    0 28px 72px -16px rgba(2, 8, 24, 0.76),
+    0 0 36px -14px rgba(92, 174, 255, 0.22),
+    inset 0 1px 0 rgba(214, 236, 255, 0.20);
+}
+
+/* Hide native scrollbar on horizontal pill strips */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Adaptive Scrolled Header Pill */
@@ -115,6 +147,53 @@
 }
 .aeline-lime-cta:hover {
   background: #e4fc78;
+}
+
+/* Thin Dark-Glass Scrollbar for Studio & Inspector Lists */
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+.thin-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+}
+.thin-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.38);
+}
+
+/* Dark Cinema Stage adapter: keeps light-canvas Preset previews crisp on Dark Cinema Glass */
+.cinema-dark-stage .text-\[\#0f172a\]:not([class*="bg-"]),
+.cinema-dark-stage .text-\[\#0b2858\]:not([class*="bg-"]) {
+  color: #f8fafc;
+}
+.cinema-dark-stage .text-slate-700:not([class*="bg-"]),
+.cinema-dark-stage .text-slate-600:not([class*="bg-"]),
+.cinema-dark-stage .text-slate-500:not([class*="bg-"]) {
+  color: rgba(226, 238, 255, 0.72);
+}
+.cinema-dark-stage .text-slate-400:not([class*="bg-"]) {
+  color: rgba(186, 214, 248, 0.54);
+}
+.cinema-dark-stage .bg-slate-300 {
+  background-color: rgba(255, 255, 255, 0.24);
+}
+.cinema-dark-stage .bg-slate-200 {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+.cinema-dark-stage .bg-slate-100 {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+.cinema-dark-stage .border-slate-200 {
+  border-color: rgba(255, 255, 255, 0.15);
 }
 
 @media (prefers-reduced-motion: reduce) {
